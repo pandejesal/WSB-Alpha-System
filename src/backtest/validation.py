@@ -10,12 +10,22 @@ from tqdm import (
 )
 
 import src.backtest.run_historic_backtest as rb
+from src.backtest.run_historic_backtest import run_backtest_with_params
 from src.alpha import (
     indicators,
 )
 from src.gs_compat.calendar import business_day_offset
+from src.gs_compat import calendar as bc
 
 logger = logging.getLogger(__name__)
+
+# Column contract of the trade frame (audit F6/F8 additions included).
+_EMPTY_TRADE_COLUMNS = [
+    'post_date', 'ticker', 'sentiment_score', 'entry_price', 'exit_price',
+    'return', 'holding_days', 'regime', 'spy_return', 'excess_return',
+    'entry_date', 'exit_date', 'partial_hold', 'exit_type',
+    'benchmark_aligned', 'holding_days_actual',
+]
 
 # E-1 fix (audit): the tearsheet/reporting block previously rebound to the
 # legacy engine (deleted_legacy_backtest), so the weekly report mixed
@@ -70,36 +80,119 @@ def load_base_data():
 
     return posts_df, stock_dfs, spy_close
 
+def _trade_window_dates(trade_row):
+    """Actual entry/exit dates for a trade row (F7).
+
+    run_historic_backtest now writes entry_date/exit_date per trade. Legacy
+    rows without them fall back to post_date + business-day offsets.
+    """
+    entry_date = pd.to_datetime(trade_row.get("entry_date", pd.NaT))
+    exit_date = pd.to_datetime(trade_row.get("exit_date", pd.NaT))
+    if pd.isna(entry_date) or pd.isna(exit_date):
+        post_date = pd.to_datetime(trade_row["post_date"])
+        try:
+            holding = int(trade_row.get("holding_days", 1) or 1)
+        except (TypeError, ValueError):
+            holding = 1
+        entry_date = pd.to_datetime(business_day_offset(post_date, 1))
+        exit_date = pd.to_datetime(business_day_offset(post_date, holding + 1))
+    return entry_date, exit_date
+
+
+def trade_returns_series(trades_df):
+    """F7 (audit) — daily portfolio returns from an explicit trade ledger.
+
+    The old compute_metrics computed cumulative return by SUMMING per-trade
+    returns and built a "daily" series by grouping a full multi-day trade
+    return onto its post_date. Neither is a portfolio equity curve: summed
+    returns aren't compounded, and a 5-day trade contributing its whole
+    return to one date is not a daily return.
+
+    This builder instead:
+      1. allocates each trade's realized return evenly over the business
+         days the position was actually held (entry_date..exit_date — real
+         dates written by the engine, with a post_date+holding fallback for
+         legacy frames),
+      2. treats each day's portfolio return as the equal-weighted average of
+         the open trades' daily allocations (equal notional per position,
+         which respects simultaneous positions without inventing size data),
+      3. produces a daily business-day series that callers compound and
+         annualise (sqrt(252)) via safe_sharpe.
+
+    Equal allocation is an explicit linear-accrual assumption (not an
+    intrabar price path); it preserves each trade's total P&L across its
+    real holding dates while spreading exposure uniformly across them.
+    """
+    if trades_df is None or len(trades_df) == 0:
+        return pd.Series(dtype=float)
+
+    contributions: dict = {}
+    for _idx, t in trades_df.iterrows():
+        try:
+            trade_ret = float(t.get("return"))
+        except (TypeError, ValueError):
+            trade_ret = 0.0
+        if np.isnan(trade_ret):
+            trade_ret = 0.0
+        entry_date, exit_date = _trade_window_dates(t)
+        if pd.isna(entry_date) or pd.isna(exit_date):
+            continue
+        if exit_date < entry_date:
+            continue
+        held_days = max(1, bc.business_day_count(entry_date, exit_date))
+        daily_r = trade_ret / held_days
+        for day in bc.date_range(entry_date, exit_date):
+            contributions.setdefault(pd.Timestamp(day), []).append(daily_r)
+
+    if not contributions:
+        return pd.Series(dtype=float)
+
+    days = sorted(contributions)
+    return pd.Series(
+        [float(np.mean(contributions[d])) for d in days],
+        index=pd.DatetimeIndex(days, name="date"),
+        name="portfolio_return",
+    )
+
+
 def compute_metrics(trades_df):
+    """(cumulative_return, daily Sharpe) from the F7 equity curve.
+
+    Cumulative return is COMPOUNDED from the daily portfolio return series
+    (prod(1+r) − 1), not a naive sum of trade returns. An explicit equity
+    curve from positions and intraday cash is not recoverable at the
+    trade-summary layer (no position sizing is recorded); the equal-notional
+    daily allocation above is the documented, tested approximation, and the
+    tearsheet/SPA series now share this exact series.
+    """
     if len(trades_df) == 0:
         return 0.0, 0.0
     from src.backtest.metrics import safe_sharpe
 
-    # Sorting by post_date to compute accurate cumsum total returns
-    trades_sorted = trades_df.sort_values(by="post_date").reset_index(drop=True)
-    tot_return = trades_sorted["return"].fillna(0).sum()
+    daily_rets = trade_returns_series(trades_df)
+    if daily_rets.empty:
+        return 0.0, 0.0
 
-    # Resample to daily returns for accurate Sharpe calculation
-    daily_rets = trades_sorted.groupby(pd.to_datetime(trades_sorted['post_date']).dt.date)['return'].sum()
-
-    # Use standard daily annualization sqrt(252) instead of arbitrary 100
+    total_return = float(np.prod(1.0 + daily_rets.to_numpy()) - 1.0)
     sharpe = safe_sharpe(daily_rets, periods=252)
-    return tot_return, sharpe
+    return total_return, sharpe
 
 def run_in_sample_test(posts_df, stock_dfs, spy_close):
     print(f"\n--- Running In-Sample Permutation Test ({NUM_PERMUTATIONS} runs) ---")
+    posts_df = posts_df.copy()
+    posts_df["post_date"] = pd.to_datetime(posts_df["post_date"])
 
     # Real run
     real_trades = rb.run_backtest(custom_posts_df=posts_df, stock_dfs_preloaded=stock_dfs, spy_close_preloaded=spy_close)
     real_ret, real_sharpe = compute_metrics(real_trades)
 
-    # Calculate daily returns series for SPA test
+    # Calculate daily returns series for SPA test (F7 equity-curve series:
+    # trade P&L allocated across its real holding days, not lumped on
+    # post_date)
     is_real_ret_series = None
     spy_ret_series = None
     if len(real_trades) > 0:
-        trades_sorted = real_trades.sort_values(by="post_date").reset_index(drop=True)
-        is_real_ret_series = trades_sorted.groupby('post_date')['return'].sum()
-        is_real_ret_series.index = pd.to_datetime(is_real_ret_series.index)
+        is_real_ret_series = trade_returns_series(real_trades)
 
         # Get spy returns for the same dates
         spy_rets = spy_close.pct_change().fillna(0)
@@ -125,18 +218,39 @@ def run_in_sample_test(posts_df, stock_dfs, spy_close):
         else:
             eligible_dates_per_ticker[ticker] = df.index.tolist()
 
+    # Max eligible-date count across tickers — bounds the shared circular offset.
+    _max_cal_len = max((len(d) for d in eligible_dates_per_ticker.values() if d), default=0)
+
     for i in tqdm(range(NUM_PERMUTATIONS), desc="In-Sample Permutations"):
         shuffled_posts = posts_df.copy()
 
-        # Shuffle within each ticker
+        # Circular-shift null (Masters 2018): an IID resample of signal dates
+        # (np.random.choice(..., replace=True)) destroys volatility clustering
+        # and cross-sectional covariance, making the null artificially easy to
+        # beat. Instead shift every signal date by ONE common random offset,
+        # wrapping circularly around each ticker's sorted eligible calendar.
+        # The SAME offset is applied to all tickers (never shuffled per ticker
+        # independently), so signals that co-occurred in time still co-occur
+        # after the shift and the temporal ordering/clustering of signals is
+        # preserved.
+        global_offset = int(np.random.randint(1, max(_max_cal_len, 2)))
+
         for ticker in shuffled_posts["ticker"].unique():
             if ticker not in eligible_dates_per_ticker:
                 continue
             mask = shuffled_posts["ticker"] == ticker
-            n_signals = mask.sum()
-            # Randomly pick n_signals dates from the available dates for this ticker
-            chosen_dates = np.random.choice(eligible_dates_per_ticker[ticker], size=n_signals, replace=True)
-            shuffled_posts.loc[mask, "post_date"] = chosen_dates
+            dates = np.sort(
+                pd.to_datetime(eligible_dates_per_ticker[ticker]).to_numpy(dtype="datetime64[ns]")
+            )
+            if dates.size == 0:
+                continue
+            n_dates = dates.size
+            post_vals = pd.to_datetime(shuffled_posts.loc[mask, "post_date"]).to_numpy(
+                dtype="datetime64[ns]"
+            )
+            pos = np.clip(np.searchsorted(dates, post_vals), 0, n_dates - 1)
+            shifted_pos = (pos + global_offset) % n_dates
+            shuffled_posts.loc[mask, "post_date"] = dates[shifted_pos]
 
         shuffled_trades = rb.run_backtest(custom_posts_df=shuffled_posts, stock_dfs_preloaded=stock_dfs, spy_close_preloaded=spy_close)
         p_ret, p_sharpe = compute_metrics(shuffled_trades)
@@ -146,73 +260,229 @@ def run_in_sample_test(posts_df, stock_dfs, spy_close):
     permuted_rets = np.array(permuted_rets)
     permuted_sharpes = np.array(permuted_sharpes)
 
-    # P-value: fraction of permutations matching or beating real on BOTH return and sharpe
+    # P-value: fraction of permutations at least as extreme as real (beating
+    # it on BOTH return and sharpe). F10 (audit): the empirical permutation
+    # p-value must include the observed run in the tail count —
+    # p = (k + 1) / (N + 1) — so a finite sample can never report exactly 0.
     beat_both = np.sum((permuted_rets >= real_ret) & (permuted_sharpes >= real_sharpe))
-    p_value = beat_both / NUM_PERMUTATIONS
+    p_value = (beat_both + 1) / (NUM_PERMUTATIONS + 1)
     print(f"In-Sample P-Value: {p_value:.4f}")
 
     return real_ret, real_sharpe, permuted_rets, permuted_sharpes, p_value, is_real_ret_series, spy_ret_series
 
 
-def run_walk_forward_test(posts_df, stock_dfs, spy_close):
-    print(f"\n--- Running Walk-Forward Permutation Test ({NUM_PERMUTATIONS} runs) ---")
+DEFAULT_PARAM_GRID = {
+    "holding_days": [3, 5, 7],
+    "min_confluence_score": [2, 3],
+}
 
+# Purge buffer for the train/test boundary (audit F9): posts whose planned
+# exit extends into the test window are dropped from the fitting set so the
+# fit never consumes test-window price data (labels overlapping the boundary).
+PURGE_SAFETY_HOLDING_DAYS = 7
+
+
+def _planned_exit_date(post_date, holding_days):
+    return pd.to_datetime(business_day_offset(post_date, holding_days + 1))
+
+
+def _purged_train_slice(train_posts, window_end, holding_days):
+    """Filter train posts whose trade window crosses the train/test boundary."""
+    if train_posts is None or train_posts.empty:
+        return train_posts
+    exit_dates = train_posts["post_date"].map(lambda d: _planned_exit_date(d, holding_days))
+    return train_posts[exit_dates <= pd.to_datetime(window_end)]
+
+
+def _eval_param_cell(posts_slice, stock_dfs, spy_close, holding_days, min_confluence_score):
+    """Evaluate one parameter cell; returns (total_return, sharpe) or None."""
+    if posts_slice is None or posts_slice.empty:
+        return None
+    trades = run_backtest_with_params(
+        posts_df=posts_slice,
+        stock_dfs=stock_dfs,
+        holding_days=holding_days,
+        rsi_low=30,
+        rsi_high=70,
+        gk_vol_limit=1.20,
+        min_confluence_score=min_confluence_score,
+        spy_close_preloaded=spy_close,
+        stop_loss_pct=0.0,
+    )
+    if trades is None or trades.empty:
+        return None
+    return compute_metrics(trades)
+
+
+def _select_best_param_set(train_posts, window_end, stock_dfs, spy_close, param_grid):
+    """F9: grid-search parameters using ONLY the training window.
+
+    Returns (best_params | None, best_score). Best by cumulative return with
+    Sharpe as the tie-breaker. Training posts are purged per grid cell so no
+    test-window prices leak into the selection (purge/gap across boundary).
+    """
+    best_params = None
+    best_score = (float("-inf"), float("-inf"))
+    for holding_days in param_grid.get("holding_days", [5]):
+        purged = _purged_train_slice(train_posts, window_end, holding_days)
+        if purged is None or purged.empty:
+            continue
+        for min_confluence_score in param_grid.get("min_confluence_score", [5]):
+            cell = _eval_param_cell(purged, stock_dfs, spy_close, holding_days, min_confluence_score)
+            if cell is None:
+                continue
+            total_return, sharpe = cell
+            better = total_return > best_score[0] or (
+                total_return == best_score[0] and sharpe > best_score[1]
+            )
+            if better:
+                best_params = {
+                    "holding_days": holding_days,
+                    "min_confluence_score": min_confluence_score,
+                }
+                best_score = (total_return, sharpe)
+    return best_params, best_score
+
+
+def _eval_frozen_params(test_posts, stock_dfs, spy_close, params):
+    """F9: evaluate the FROZEN fit-window parameters on the unseen test slice."""
+    if test_posts is None or test_posts.empty or params is None:
+        return pd.DataFrame(columns=_EMPTY_TRADE_COLUMNS)
+    trades = run_backtest_with_params(
+        posts_df=test_posts,
+        stock_dfs=stock_dfs,
+        holding_days=params["holding_days"],
+        rsi_low=30,
+        rsi_high=70,
+        gk_vol_limit=1.20,
+        min_confluence_score=params["min_confluence_score"],
+        spy_close_preloaded=spy_close,
+        stop_loss_pct=0.0,
+    )
+    if trades is None:
+        return pd.DataFrame(columns=_EMPTY_TRADE_COLUMNS)
+    return trades
+
+
+def _run_fit_window_series(windows, posts_df, stock_dfs, spy_close, param_grid):
+    """Fit-on-train / evaluate-on-test per window (audit F9).
+
+    For window i: fit params on window i-1's posts (purged), freeze them,
+    then evaluate on window i's posts. Aggregates pooled out-of-sample
+    trades across windows plus per-window OOS returns (None where a window
+    had no fitable train data — e.g. the first window).
+    """
+    prev_window_by_start = {w[1]: w for w in windows}
+    pooled_trades = []
+    window_returns = []
+    for w_start, w_end in windows:
+        test_posts = posts_df[(posts_df["post_date"] >= w_start) & (posts_df["post_date"] < w_end)]
+        prev = prev_window_by_start.get(w_start)
+        if prev is None:
+            window_returns.append(None)
+            continue
+        pt_start, pt_end = prev
+        train_posts = posts_df[(posts_df["post_date"] >= pt_start) & (posts_df["post_date"] < pt_end)]
+        best_params, _score = _select_best_param_set(train_posts, w_end, stock_dfs, spy_close, param_grid)
+        if best_params is None:
+            window_returns.append(None)
+            continue
+        frozen = dict(best_params)
+        oos_trades = _eval_frozen_params(test_posts, stock_dfs, spy_close, frozen)
+        pooled_trades.append(oos_trades)
+        if len(oos_trades) == 0:
+            window_returns.append(0.0)
+        else:
+            total_return, _sh = compute_metrics(oos_trades)
+            window_returns.append(total_return)
+    if pooled_trades and any(len(t) > 0 for t in pooled_trades):
+        pooled = pd.concat([t for t in pooled_trades if len(t) > 0], ignore_index=True)
+    else:
+        pooled = pd.DataFrame(columns=_EMPTY_TRADE_COLUMNS)
+    return pooled, window_returns
+
+
+def run_walk_forward_test(posts_df, stock_dfs, spy_close, param_grid=None, num_permutations=None, window_days=90):
+    """True fit-on-train / evaluate-on-test walk-forward (audit F9).
+
+    Per window i: select parameters on window i-1's posts ONLY (grid search,
+    purged so no post exits into the test window), freeze the winner, then
+    evaluate it on window i's posts — OOS. Advances until post range ends and
+    aggregates ONLY the out-of-sample results. A permutation null goes
+    through the exact same fit-then-test machinery on date-shuffled posts,
+    so permuted runs pay the same selection cost as the real one.
+
+    Returns the same 7-tuple as before: (real_pooled_ret, real_pooled_sharpe,
+    pooled_permuted_rets, pooled_permuted_sharpes, p_value, win_rate,
+    n_windows).
+    """
+    if posts_df is None or posts_df.empty:
+        return 0.0, 0.0, np.array([]), np.array([]), 1.0, 0.0, 0
+
+    grid = dict(DEFAULT_PARAM_GRID) if param_grid is None else param_grid
+    n_perms = NUM_PERMUTATIONS if num_permutations is None else int(num_permutations)
+
+    print(f"\n--- Running Walk-Forward Fit-Then-Test Permutation Test ({n_perms} runs) ---")
+
+    posts_df = posts_df.copy()
+    posts_df["post_date"] = pd.to_datetime(posts_df["post_date"])
+    posts_df = posts_df.sort_values("post_date").reset_index(drop=True)
     start_date = posts_df["post_date"].min()
     end_date = posts_df["post_date"].max()
 
-    # 90-day windows rolling forward
+    # Consecutive business-day windows, rolling forward
     windows = []
     current_start = start_date
     while current_start < end_date:
-        window_end = pd.to_datetime(business_day_offset(current_start, 90))
+        window_end = pd.to_datetime(business_day_offset(current_start, window_days))
         windows.append((current_start, window_end))
         current_start = window_end
 
-    print(f"Total rolling 90-day windows: {len(windows)}")
+    print(f"Total rolling {window_days}-day windows: {len(windows)}")
 
-    # We will pool out-of-sample trades across all windows.
-    # Actually, in a true walk-forward where no parameters are fitted, the out-of-sample is just the whole dataset
-    # evaluated in 90-day chunks.
-    # As instructed: "compute pooled performance across all rolling windows for both real and permuted...
-    # but also report what fraction of individual windows show real beating the permuted median."
-
-    # First, let's get real trades for each window
-    real_trades = rb.run_backtest(custom_posts_df=posts_df, stock_dfs_preloaded=stock_dfs, spy_close_preloaded=spy_close)
-
-    real_window_rets = []
-    real_window_sharpes = []
-    for w_start, w_end in windows:
-        w_trades = real_trades[(real_trades["post_date"] >= w_start) & (real_trades["post_date"] < w_end)]
-        r, s = compute_metrics(w_trades)
-        real_window_rets.append(r)
-        real_window_sharpes.append(s)
-
-    real_pooled_ret, real_pooled_sharpe = compute_metrics(real_trades)
+    # Real walk-forward: fit on each window's predecessor, evaluate frozen on
+    # the window, pool OOS trades across windows.
+    real_oos_trades, real_window_rets = _run_fit_window_series(
+        windows, posts_df, stock_dfs, spy_close, grid)
+    real_pooled_ret, real_pooled_sharpe = compute_metrics(real_oos_trades)
 
     pooled_permuted_rets = []
     pooled_permuted_sharpes = []
 
-    # To keep track of permutations per window
+    # Track permuted window returns per window for the win-rate comparison
     window_permuted_rets = {i: [] for i in range(len(windows))}
 
-    # To do this efficiently, we can shuffle dates within each window.
-    for p in tqdm(range(NUM_PERMUTATIONS), desc="Walk-Forward Permutations"):
+    for p in tqdm(range(n_perms), desc="Walk-Forward Fit-Then-Test Permutations"):
         shuffled_posts = posts_df.copy()
 
-        for w_start, w_end in windows:
-            w_mask = (shuffled_posts["post_date"] >= w_start) & (shuffled_posts["post_date"] < w_end)
+        # Circular-shift null (Masters 2018), matching the in-sample path above.
+        # This previously used np.random.choice(..., replace=True) per ticker,
+        # independently - the IID signal-date resample that the repo's strict
+        # framework explicitly bans. It destroys volatility clustering and,
+        # because each ticker was resampled separately, also destroyed the
+        # cross-sectional covariance of signal dates, making the null
+        # artificially easy to beat.
+        #
+        # Instead: for each window draw ONE offset and apply it to every ticker,
+        # wrapping circularly around that ticker's trading dates inside the
+        # window. Signal count per ticker is preserved (a shift is a bijection,
+        # so it never duplicates or drops a signal) and signals that co-occurred
+        # in time still co-occur after the shift.
+        for wi, (w_start, w_end) in enumerate(windows):
+            w_mask = (shuffled_posts["post_date"].notna()) & (shuffled_posts["post_date"] >= w_start) & (shuffled_posts["post_date"] < w_end)
             if not w_mask.any():
                 continue
+
+            window_offset: int | None = None
 
             for ticker in shuffled_posts.loc[w_mask, "ticker"].unique():
                 if ticker not in stock_dfs:
                     continue
                 t_mask = w_mask & (shuffled_posts["ticker"] == ticker)
-                n_signals = t_mask.sum()
+                n_signals = int(t_mask.sum())
                 if n_signals == 0:
                     continue
 
-                # Eligible dates within the window — handles DatetimeIndex and Date column
                 _df = stock_dfs[ticker]
                 if isinstance(_df.index, pd.DatetimeIndex):
                     t_dates = _df.index
@@ -222,39 +492,62 @@ def run_walk_forward_test(posts_df, stock_dfs, spy_close):
                     t_dates = pd.to_datetime(_df["date"])
                 else:
                     t_dates = _df.index
-                t_dates_in_w = t_dates[(t_dates >= w_start) & (t_dates < w_end)]
+                t_dates_in_w = np.sort(
+                    pd.to_datetime(t_dates[(t_dates >= w_start) & (t_dates < w_end)]).to_numpy(
+                        dtype="datetime64[ns]"
+                    )
+                )
                 if len(t_dates_in_w) == 0:
-                    continue # Fallback, shouldn't really happen if signals were generated
+                    continue
 
-                chosen_dates = np.random.choice(t_dates_in_w, size=n_signals, replace=True)
-                shuffled_posts.loc[t_mask, "post_date"] = chosen_dates
+                # One offset per window, shared by every ticker, so the
+                # cross-sectional timing structure survives the permutation.
+                if window_offset is None:
+                    window_offset = int(np.random.randint(1, max(len(t_dates_in_w), 2)))
 
-        p_trades = rb.run_backtest(custom_posts_df=shuffled_posts, stock_dfs_preloaded=stock_dfs, spy_close_preloaded=spy_close)
-        pr, ps = compute_metrics(p_trades)
+                post_vals = pd.to_datetime(
+                    shuffled_posts.loc[t_mask, "post_date"]
+                ).to_numpy(dtype="datetime64[ns]")
+                pos = np.clip(np.searchsorted(t_dates_in_w, post_vals), 0, len(t_dates_in_w) - 1)
+                shifted_pos = (pos + window_offset) % len(t_dates_in_w)
+                shuffled_posts.loc[t_mask, "post_date"] = t_dates_in_w[shifted_pos]
+
+        # The permuted null goes through the SAME fit-then-test machinery
+        permuted_oos_trades, permuted_window_rets = _run_fit_window_series(
+            windows, shuffled_posts, stock_dfs, spy_close, grid)
+        pr, ps = compute_metrics(permuted_oos_trades)
         pooled_permuted_rets.append(pr)
         pooled_permuted_sharpes.append(ps)
 
-        for i, (w_start, w_end) in enumerate(windows):
-            pw_trades = p_trades[(p_trades["post_date"] >= w_start) & (p_trades["post_date"] < w_end)]
-            pwr, _pws = compute_metrics(pw_trades)
-            window_permuted_rets[i].append(pwr)
+        for wi, wr in enumerate(permuted_window_rets):
+            if wr is not None:
+                window_permuted_rets[wi].append(wr)
 
     pooled_permuted_rets = np.array(pooled_permuted_rets)
     pooled_permuted_sharpes = np.array(pooled_permuted_sharpes)
 
-    beat_both = np.sum((pooled_permuted_rets >= real_pooled_ret) & (pooled_permuted_sharpes >= real_pooled_sharpe))
-    p_value = beat_both / NUM_PERMUTATIONS
+    # F10 (audit): empirical permutation p-value includes the observation —
+    # p = (k + 1) / (N + 1); never exactly zero.
+    if len(pooled_permuted_rets) == 0:
+        p_value = 1.0
+    else:
+        beat_both = np.sum(
+            (pooled_permuted_rets >= real_pooled_ret) & (pooled_permuted_sharpes >= real_pooled_sharpe)
+        )
+        p_value = (beat_both + 1) / (len(pooled_permuted_rets) + 1)
 
-    windows_won = 0
-    for i in range(len(windows)):
-        p_median = np.median(window_permuted_rets[i])
-        if real_window_rets[i] > p_median:
-            windows_won += 1
-
-    win_rate = windows_won / len(windows)
+    # Win rate: fraction of evaluable windows where real OOS return beats the
+    # median permuted OOS return for that same window
+    evaluable = [
+        i for i in range(len(windows)) if real_window_rets[i] is not None and window_permuted_rets[i]
+    ]
+    windows_won = sum(
+        1 for i in evaluable if real_window_rets[i] > np.median(window_permuted_rets[i])
+    )
+    win_rate = windows_won / len(evaluable) if evaluable else 0.0
 
     print(f"Walk-Forward Pooled P-Value: {p_value:.4f}")
-    print(f"Windows Won vs Permuted Median: {windows_won}/{len(windows)} ({win_rate*100:.1f}%)")
+    print(f"Windows Won vs Permuted Median: {windows_won}/{len(evaluable)} ({win_rate*100:.1f}%)")
 
     return real_pooled_ret, real_pooled_sharpe, pooled_permuted_rets, pooled_permuted_sharpes, p_value, win_rate, len(windows)
 
@@ -328,9 +621,9 @@ def main():
 
         real_trades = TEARSHEET_ENGINE.run_backtest(custom_posts_df=posts_df, stock_dfs_preloaded=stock_dfs, spy_close_preloaded=spy_close)
         if len(real_trades) > 0:
-            real_trades_sorted = real_trades.sort_values(by="post_date").reset_index(drop=True)
-            returns_series = real_trades_sorted.groupby('post_date')['return'].sum()
-            returns_series.index = pd.to_datetime(returns_series.index)
+            # F7: daily portfolio returns from the shared equity-curve model,
+            # not a post_date grouping of whole trade returns
+            returns_series = trade_returns_series(real_trades)
 
             os.makedirs("docs/reports", exist_ok=True)
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")  # noqa: DTZ005 - Timezone not critical for this usage

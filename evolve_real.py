@@ -486,14 +486,25 @@ def stat_screens(net: pd.Series, pos: pd.Series, close: pd.Series,
         actual = float(safe_sharpe(net))
         pv = np.asarray(pos.fillna(0.0).values, dtype=float)
         rv = np.asarray(close.pct_change().fillna(0.0).values, dtype=float)
+        # Single cost function, applied identically to the real run and the
+        # permutation null. A flat 5bps null while the real path pays tiered
+        # costs (7.5-9.5bps eq / 17.5-27.5bps BTC) penalizes the real strategy
+        # more than its null, which inflates the pass rate (biases perm_p
+        # toward FALSE ACCEPT). The null must pay the exact same per-bar cost.
+        cost_bps = _tiered_cost_bps(close, family)
+        fb = _fallback_cost_bps(family)
+        cost_rate = np.asarray(
+            cost_bps.reindex(close.index).fillna(fb).clip(lower=fb).values,
+            dtype=float,
+        ) / 10000.0
         rng = np.random.default_rng(7)
         wins = 0
         K = 200
         for _ in range(K):
             shift = int(rng.integers(1, len(pv)))
             ps = np.roll(pv, shift)
-            tn = pd.Series(rv * ps).sub(
-                pd.Series(np.abs(np.diff(ps, prepend=ps[0]))) * (slippage_bps / 10000.0))
+            turnover = np.abs(np.diff(ps, prepend=ps[0]))
+            tn = pd.Series(rv * ps - turnover * cost_rate)
             if float(safe_sharpe(tn)) >= actual:
                 wins += 1
         perm_p = wins / K
