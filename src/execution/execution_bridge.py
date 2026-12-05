@@ -32,10 +32,20 @@ class ExecutionBridge:
             return {"status": "rejected", "reason": str(e)}
 
 
-        sizing = self.sizer.calculate_size(current_equity, entry_price, atr, confidence_score=strategy_confidence, regime=regime)
-        if sizing.get("quantity", 0) <= 0:
+        # PositionSizer exposes size_position(...) -> PositionResult(size=...).
+        # The previous call to a non-existent calculate_size() raised AttributeError
+        # on every signal, so this path could never place an order.
+        sizing = self.sizer.size_position(
+            trade_stats=None,
+            price=entry_price,
+            regime=regime,
+            account_value=current_equity,
+        )
+        quantity = int(getattr(sizing, "size", 0) or 0)
+        if quantity <= 0:
             return {"status": "rejected", "reason": "Zero quantity"}
 
         side = "buy" if signal == 1 else "sell"
-        order_res = self.broker.place_order(ticker, qty=sizing["quantity"], side=side, order_type="market")
-        return {"status": "executed", "broker_response": order_res}
+        order_res = self.broker.place_order(ticker, qty=quantity, side=side, order_type="market")
+        return {"status": "executed", "broker_response": order_res, "quantity": quantity,
+                "sizing_method": getattr(sizing, "method", "unknown")}
