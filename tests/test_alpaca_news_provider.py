@@ -151,5 +151,49 @@ class TestWindowValidation(unittest.TestCase):
             self.assertIn(col, df.columns)
 
 
+class TestSdkCompatibility(unittest.TestCase):
+    """Guards the alpaca-py surface this provider depends on.
+
+    requirements.txt pins alpaca-py==0.35.0, but 0.45.0 is what is installed in
+    the dev environment, so a provider written against one can break on the
+    other. Every field used here was verified present on BOTH versions
+    (0.35.0 checked in an isolated venv). If an upgrade removes or renames one,
+    this fails loudly instead of failing at runtime in a live fetch.
+    """
+
+    def test_news_request_exposes_every_field_we_use(self):
+        from alpaca.data.requests import NewsRequest
+
+        fields = set(NewsRequest.model_fields)
+        required = {
+            "start",
+            "end",
+            "sort",
+            "symbols",
+            "limit",
+            "include_content",
+            "exclude_contentless",
+            "page_token",
+        }
+        self.assertEqual(required - fields, set(), f"missing on this alpaca-py: {required - fields}")
+
+    def test_symbols_must_be_a_string_not_a_list(self):
+        """The provider comma-joins a list because the SDK rejects a list.
+        If a future version accepts a list, this test documents the change."""
+        from alpaca.data.requests import NewsRequest
+        from pydantic import ValidationError
+
+        with self.assertRaises(ValidationError):
+            NewsRequest(symbols=["AAPL"], limit=10)
+
+    def test_news_set_and_news_models_expose_expected_fields(self):
+        from alpaca.data.models.news import News, NewsSet
+
+        self.assertIn("data", NewsSet.model_fields)
+        self.assertIn("next_page_token", NewsSet.model_fields)
+        for f in ("id", "headline", "created_at", "symbols"):
+            self.assertIn(f, News.model_fields)
+
+
 if __name__ == "__main__":
     unittest.main()

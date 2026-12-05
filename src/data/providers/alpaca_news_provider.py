@@ -127,9 +127,10 @@ class AlpacaNewsProvider(BaseDataProvider):
         client = self._require_client()
         from alpaca.data.requests import NewsRequest
 
-        # NewsRequest.symbols is Optional[str], NOT a list - alpaca-py 0.45.0
-        # rejects a list with a pydantic ValidationError. Multiple tickers must
-        # be passed as one comma-joined string.
+        # NewsRequest.symbols is Optional[str], NOT a list - alpaca-py rejects a
+        # list with a pydantic ValidationError. Verified on both the pinned
+        # 0.35.0 (requirements.txt) and the installed 0.45.0. Multiple tickers
+        # must be passed as one comma-joined string.
         if symbols is None:
             symbols_param = None
         elif isinstance(symbols, str):
