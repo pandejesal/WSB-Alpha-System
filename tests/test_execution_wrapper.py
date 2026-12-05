@@ -122,5 +122,47 @@ class TestFailureEnvelope(unittest.TestCase):
         self.assertNotEqual(res.get("status"), "success")
 
 
+class TestMockedDependencySafety(unittest.TestCase):
+    """Regression: several tests in this repo install
+    ``sys.modules['ccxt'] = MagicMock()``. That makes ``ccxt.NetworkError`` a
+    MagicMock attribute rather than a class, and putting it in an ``except``
+    clause raises "catching classes that do not inherit from BaseException is
+    not allowed" - turning a recoverable broker error into a hard failure and
+    skipping the fail-closed path."""
+
+    def setUp(self):
+        patcher = mock.patch("src.execution.execution_wrapper.time.sleep")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_transient_types_survive_a_mocked_ccxt(self):
+        from src.execution.execution_wrapper import _transient_types
+
+        fake = mock.MagicMock()
+        with mock.patch.dict("sys.modules", {"ccxt": fake}):
+            types = _transient_types()
+
+        self.assertTrue(types, "must never return an empty retry set")
+        for t in types:
+            self.assertIsInstance(t, type)
+            self.assertTrue(issubclass(t, BaseException), f"{t!r} is not an exception class")
+
+    def test_retries_still_work_with_a_mocked_ccxt(self):
+        broker = _Broker(exc=TimeoutError("read timed out"))
+        w = ExecutionWrapper(broker, max_retries=2, base_timeout=0.0)
+        with mock.patch.dict("sys.modules", {"ccxt": mock.MagicMock()}):
+            res = w.place_order("AAPL", 1.0, "buy")
+        self.assertEqual(broker.calls, 3, "TimeoutError must still retry")
+        self.assertEqual(res["status"], "failed")
+
+    def test_non_transient_still_not_retried_with_a_mocked_ccxt(self):
+        broker = _Broker(exc=ValueError("bad qty"))
+        w = ExecutionWrapper(broker, max_retries=3, base_timeout=0.0)
+        with mock.patch.dict("sys.modules", {"ccxt": mock.MagicMock()}):
+            res = w.place_order("AAPL", 1.0, "buy")
+        self.assertEqual(broker.calls, 1)
+        self.assertIn("ValueError", res["error"])
+
+
 if __name__ == "__main__":
     unittest.main()

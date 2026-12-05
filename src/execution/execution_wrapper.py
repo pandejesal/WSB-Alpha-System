@@ -22,20 +22,54 @@ TRANSIENT_EXCEPTIONS: tuple[type[BaseException], ...] = (
 # Import lazily so the concrete broker/HTTP exception types are only resolved
 # when the libraries are actually installed, and never hard-fail this module.
 def _transient_types() -> tuple[type[BaseException], ...]:
-    types: list[type[BaseException]] = list(TRANSIENT_EXCEPTIONS)
+    """Exception types worth retrying, filtered to real exception classes.
+
+    ``ccxt`` and ``requests`` are optional, and several tests in this repo
+    install ``sys.modules['ccxt'] = MagicMock()`` to stub the heavy dependency.
+    In that case ``ccxt.NetworkError`` is a MagicMock attribute, not a class, and
+    using it in an ``except`` clause raises
+    ``TypeError: catching classes that do not inherit from BaseException is not
+    allowed`` - which would convert a recoverable broker error into a hard
+    failure and skip the fail-closed path entirely.
+
+    So every candidate is checked with ``issubclass(..., BaseException)`` before
+    it is admitted, and a non-class is dropped with a warning.
+    """
+    candidates: list[Any] = list(TRANSIENT_EXCEPTIONS)
+
     try:
         import requests
 
-        types.extend([requests.exceptions.Timeout, requests.exceptions.ConnectionError])
+        candidates.extend(
+            [requests.exceptions.Timeout, requests.exceptions.ConnectionError]
+        )
     except ImportError:  # optional dependency, absence is not an error
         pass
+    except Exception as exc:  # noqa: BLE001 - a broken stub must not break retries
+        logger.warning("Could not resolve requests transient types: %s", exc)
+
     try:
         import ccxt
 
-        types.extend([ccxt.NetworkError, ccxt.ExchangeNotAvailable, ccxt.RequestTimeout])
+        candidates.extend(
+            [ccxt.NetworkError, ccxt.ExchangeNotAvailable, ccxt.RequestTimeout]
+        )
     except ImportError:  # optional dependency, absence is not an error
         pass
-    return tuple(types)
+    except Exception as exc:  # noqa: BLE001 - a broken stub must not break retries
+        logger.warning("Could not resolve ccxt transient types: %s", exc)
+
+    safe: list[type[BaseException]] = []
+    for cand in candidates:
+        if isinstance(cand, type) and issubclass(cand, BaseException):
+            safe.append(cand)
+        else:
+            logger.warning(
+                "Dropping %r from the retry set: not an exception class "
+                "(likely a mocked dependency).",
+                cand,
+            )
+    return tuple(safe)
 
 
 class ExecutionWrapper:
