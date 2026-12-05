@@ -32,8 +32,16 @@ class AlpacaBroker(BaseBroker):
             self.logger.error(f"Failed to initialize Alpaca TradingClient: {e}")
 
     def get_account_balance(self) -> dict:
+        # Fail closed. This previously returned a synthetic
+        # {'equity': initial_capital, 'cash': initial_capital} when the client
+        # was missing (bad/absent API keys), so the circuit breaker saw a valid
+        # $100 equity and would never trip. place_order already raises in this
+        # situation; match that behaviour here.
         if not self.client:
-            return {'equity': config.trading.initial_capital, 'cash': config.trading.initial_capital}
+            raise ConnectionError(
+                "Alpaca TradingClient not initialized - cannot read account balance. "
+                "Check ALPACA_API_KEY / ALPACA_SECRET_KEY."
+            )
 
         acct = self.client.get_account()
         return {
@@ -42,8 +50,14 @@ class AlpacaBroker(BaseBroker):
         }
 
     def get_positions(self) -> list[dict]:
+        # Same reasoning as get_account_balance: an empty list is
+        # indistinguishable from "no positions" and would let a reconciliation
+        # step conclude the book is clean when it simply could not be read.
         if not self.client:
-            return []
+            raise ConnectionError(
+                "Alpaca TradingClient not initialized - cannot read positions. "
+                "Check ALPACA_API_KEY / ALPACA_SECRET_KEY."
+            )
 
         positions = self.client.get_all_positions()
         return [

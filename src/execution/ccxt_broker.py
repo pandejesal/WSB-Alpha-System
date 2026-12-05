@@ -52,9 +52,18 @@ class CCXTBroker(BaseBroker):
             raise ConnectionError("CCXT exchange not initialized.")
 
         balance = self.exchange.fetch_balance()
-        # For simplicity, assuming USD/USDT is the base currency
-        total_equity = balance.get('total', {}).get('USDT', config.trading.initial_capital)
-        free_cash = balance.get('free', {}).get('USDT', config.trading.initial_capital)
+        # For simplicity, assuming USD/USDT is the base currency.
+        # Fail closed: falling back to config.trading.initial_capital when the
+        # USDT key is absent fabricated a synthetic balance, so a downstream
+        # risk check could not distinguish "no money" from "could not read".
+        total_equity = balance.get('total', {}).get('USDT')
+        free_cash = balance.get('free', {}).get('USDT')
+        if total_equity is None or free_cash is None:
+            raise ConnectionError(
+                "CCXT balance response is missing the USDT 'total'/'free' keys - "
+                "refusing to substitute initial_capital. Raw keys: "
+                f"total={list(balance.get('total', {}).keys())[:10]}"
+            )
 
         return {
             'equity': float(total_equity),
