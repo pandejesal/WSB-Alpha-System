@@ -19,20 +19,24 @@ threshold, no trade history) return 0.0 — never an oversized position.
 
 from __future__ import annotations
 
+import logging
 from typing import Any, Optional
 
 import numpy as np
+
+logger = logging.getLogger(__name__)
 
 
 class KellySizer:
     """
     Dynamic position sizing via the Kelly criterion.
 
-    Replaces static risk-per-trade with edge-adjusted sizing. The GBDT
-    prediction model is a placeholder: until enough trade history exists
-    (``lookback_window`` samples), ``predict_edge_and_variance`` falls back
-    to historical averages, and with no history at all returns a
-    conservative (0.0 edge, 1.0 variance) pair.
+    Replaces static risk-per-trade with edge-adjusted sizing.
+
+    IMPORTANT: no predictive model is implemented. ``predict_edge_and_variance``
+    always returns the historical-mean fallback and ignores any features passed
+    to it. With no trade history it returns a conservative (0.0 edge, 1.0
+    variance) pair, which ``kelly_size`` turns into a zero position.
     """
 
     def __init__(
@@ -49,8 +53,9 @@ class KellySizer:
         self.lookback_window = lookback_window
         self.retrain_interval = retrain_interval
         self.trade_history: list[dict[str, Any]] = []
-        self.model: Any = None  # GBDT model placeholder
+        self.model: Any = None  # no model is implemented; see predict_edge_and_variance
         self._retrain_count = 0
+        self._warned_unused_features = False
 
     def kelly_size(
         self,
@@ -98,28 +103,71 @@ class KellySizer:
             self._retrain_model()
 
     def _retrain_model(self) -> None:
-        """Retrain GBDT model on recent trade history (placeholder)."""
+        """Record that a retrain was due. No model is trained.
+
+        There is no GBDT here. ``self.model`` is never assigned anywhere in this
+        module, so this method cannot fit anything and previously only
+        incremented a counter while its docstring implied training. That made
+        ``_retrain_count`` read as evidence of a working model pipeline when no
+        such pipeline exists.
+
+        Kept as an explicit no-op with a warning so the gap is visible in logs
+        rather than silently papered over. Implementing a real model requires:
+        point-in-time features, a training target, and a validation split -
+        none of which exist for the OHLCV-only data available here.
+        """
         if len(self.trade_history) < self.lookback_window:
             return  # not enough data yet
-        # Placeholder: feature engineering + GBDT training (sklearn/xgboost/lightgbm)
-        # would happen here. The retraining signal is surfaced for observability.
         self._retrain_count += 1
+        logger.warning(
+            "KellySizer retrain #%d was due but no model is implemented. "
+            "predict_edge_and_variance continues to use the historical-mean "
+            "fallback. Do not treat _retrain_count as evidence of a trained model.",
+            self._retrain_count,
+        )
 
-    def predict_edge_and_variance(self, features: dict[str, Any]) -> tuple[float, float]:
+    @property
+    def model_available(self) -> bool:
+        """Whether a predictive model is actually present. Currently always False."""
+        return self.model is not None
+
+    def predict_edge_and_variance(self, features: dict[str, Any] | None = None) -> tuple[float, float]:
         """
-        Predict edge and variance for a new trade.
+        Estimate (edge, variance) for a new trade.
+
+        No predictive model exists in this module, so this ALWAYS returns the
+        historical-mean fallback, regardless of ``features``.
+
+        ``features`` is accepted for interface compatibility but is NOT used.
+        A caller passing features would otherwise believe they were being
+        scored by a model; the previous version accepted and silently discarded
+        them, which is a claim the code does not honour. Passing a non-empty
+        dict logs a warning so the discrepancy is visible.
+
+        Args:
+            features: Ignored. See above.
 
         Returns:
-            (edge_estimate, variance)
+            (edge_estimate, variance). With no trade history this is the
+            conservative (0.0, 1.0) pair, which ``kelly_size`` turns into a
+            zero position.
         """
-        if self.model is None:
-            # Fallback: use historical averages
-            return self._historical_fallback()
-        # Model inference placeholder
+        if features:
+            if not self._warned_unused_features:
+                logger.warning(
+                    "predict_edge_and_variance received features %s but no model "
+                    "is implemented; they are ignored and the historical-mean "
+                    "fallback is returned.",
+                    sorted(features)[:10],
+                )
+                self._warned_unused_features = True
+
+        # Both branches previously returned _historical_fallback(), making the
+        # `if self.model is None` test dead code. Kept as one honest path.
         return self._historical_fallback()
 
     def _historical_fallback(self) -> tuple[float, float]:
-        """Fallback when no model is trained yet."""
+        """Historical-mean edge and variance. The only estimator implemented."""
         if not self.trade_history:
             return (0.0, 1.0)  # conservative: zero edge, unit variance
 
