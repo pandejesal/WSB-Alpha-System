@@ -207,16 +207,124 @@ class TestBrokerageSchedules:
             IndianCostModel("not-a-broker")
 
 
+class TestStrEnumCoercion:
+    """Audit F2/F3: str-Enum identity checks silently take the wrong branch.
+
+    ``Segment``/``Side`` subclass ``str``, so ``"delivery" == Segment.DELIVERY``
+    is True but ``"delivery" is Segment.DELIVERY`` is False. Before coercion a
+    plain string mispriced three things at once: delivery on the intraday
+    schedule, sell-side STT on a buy leg, and the DP fee dropped. Measured at a
+    Rs1,000 delivery sell: Rs1.39 instead of Rs16.38 -- a 91.5% UNDERSTATEMENT,
+    the direction that makes a dead strategy look profitable.
+    """
+
+    def test_string_side_matches_enum_side(self):
+        m = IndianCostModel("zerodha")
+        enum_leg = m.leg(1_000, Side.SELL, Segment.DELIVERY)
+        str_leg = m.leg(1_000, "sell", "delivery")
+        assert str_leg.total == pytest.approx(enum_leg.total)
+        assert str_leg.dp_charge == pytest.approx(15.34)
+        assert str_leg.stt == pytest.approx(1.0)
+
+    def test_string_side_does_not_drop_dp_fee(self):
+        m = IndianCostModel("zerodha")
+        assert m.leg(1_000, "sell", "delivery").dp_charge == pytest.approx(15.34)
+        assert m.leg(1_000, "buy", "delivery").dp_charge == 0.0
+
+    def test_string_segment_uses_correct_schedule(self):
+        m = IndianCostModel("zerodha")
+        assert m.leg(100_000, "buy", "delivery").stt == pytest.approx(100.0)
+        assert m.leg(100_000, "buy", "intraday").stt == 0.0
+        assert m.leg(100_000, "sell", "intraday").stt == pytest.approx(25.0)
+
+    def test_round_trip_bps_accepts_string_segment(self):
+        m = IndianCostModel("zerodha")
+        assert m.round_trip_bps(100_000, "delivery") == pytest.approx(
+            m.round_trip_bps(100_000, Segment.DELIVERY)
+        )
+
+    def test_stt_rate_for_accepts_strings(self):
+        """Audit F3: a string side used to skip the regime table entirely."""
+        assert IndianCostModel.stt_rate_for(
+            "2025-06-01", "futures", "sell"
+        ) == pytest.approx(0.0002)
+        assert IndianCostModel.stt_rate_for(
+            "2020-01-01", "options", "sell"
+        ) == pytest.approx(0.000625)
+
+
+class TestNonFiniteValue:
+    """Audit F4: the `value <= 0` guard let NaN and inf through.
+
+    ``leg(nan)`` returned a NaN cost that poisoned every downstream sum:
+    IndianPaperBroker.buy with a NaN price reported FillStatus.FILLED,
+    cost_rupees=nan, cash=nan, and rejected_fills=0.
+    """
+
+    @pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
+    def test_non_finite_value_raises(self, bad):
+        m = IndianCostModel("zerodha")
+        with pytest.raises(ValueError, match="finite and positive"):
+            m.leg(bad, Side.BUY)
+
+    def test_zero_and_negative_still_raise(self):
+        m = IndianCostModel("zerodha")
+        with pytest.raises(ValueError, match="finite and positive"):
+            m.leg(0, Side.BUY)
+        with pytest.raises(ValueError, match="finite and positive"):
+            m.leg(-100, Side.BUY)
+
+    def test_broker_rejects_nan_price(self):
+        from src.execution.india_paper_broker import IndianPaperBroker
+
+        b = IndianPaperBroker(initial_cash=100_000)
+        with pytest.raises(ValueError):
+            b.buy("FAKE", 10, float("nan"), "2026-12-04")
+
+
+class TestStatutoryBpsExcludesBrokerageGst:
+    """Audit F5: statutory_bps reused self.gst, which includes brokerage GST."""
+
+    def test_statutory_bps_excludes_brokerage_gst(self):
+        m = IndianCostModel("groww")
+        leg = m.leg(2_000, Side.BUY, Segment.INTRADAY)
+        # Groww intraday Rs2,000: brokerage is non-zero, so full GST exceeds
+        # the statutory-only GST.
+        stat_gst = 0.18 * (leg.exchange + leg.sebi)
+        expected = (
+            leg.stt + leg.exchange + leg.sebi + leg.stamp_duty + stat_gst
+        ) / leg.value * 10_000
+        assert leg.statutory_bps == pytest.approx(expected)
+        assert leg.statutory_bps < leg.total_bps
+
+    def test_statutory_bps_equals_total_for_zero_brokerage(self):
+        """Zerodha delivery has zero brokerage, so the two must coincide
+        apart from the DP fee."""
+        m = IndianCostModel("zerodha")
+        leg = m.leg(100_000, Side.BUY, Segment.DELIVERY)
+        assert leg.brokerage == 0.0
+        assert leg.statutory_bps == pytest.approx(leg.total_bps)
+
+
+class TestUpstoxFlatFee:
+    """Audit F6: (1.0, 20.0, 0.0) returned min(value, 20), not a flat Rs20."""
+
+    @pytest.mark.parametrize("value", [1.0, 5.0, 10.0, 19.99, 20.0, 100.0, 500_000.0])
+    def test_flat_rs20_for_any_positive_value(self, value):
+        m = IndianCostModel("upstox")
+        assert m.leg(value, Side.BUY, Segment.DELIVERY).brokerage == pytest.approx(20.0)
+
+
 class TestFailClosed:
     def test_zero_value_raises(self):
         """A zero-cost leg on a zero trade would book phantom P&L."""
         m = IndianCostModel("zerodha")
-        with pytest.raises(ValueError, match="must be positive"):
+        with pytest.raises(ValueError, match="finite and positive"):
             m.leg(0, Side.BUY)
 
     def test_negative_value_raises(self):
         m = IndianCostModel("zerodha")
-        with pytest.raises(ValueError, match="must be positive"):
+        with pytest.raises(ValueError, match="finite and positive"):
             m.leg(-100, Side.BUY)
 
     def test_bps_on_zero_value_raises(self):
@@ -252,6 +360,46 @@ class TestSttRegimes:
             assert IndianCostModel.stt_rate_for(
                 date, Segment.DELIVERY, Side.SELL
             ) == pytest.approx(0.001)
+
+    def test_pre_2024_date_uses_the_historical_baseline(self):
+        """Regression: a date before ANY regime change must not get today's rate.
+
+        Before the baseline row was added, stt_rate_for("2020-01-01", FUTURES,
+        SELL) fell through to the current 0.0005, overstating historical F&O
+        costs by 4x.
+        """
+        assert IndianCostModel.stt_rate_for(
+            "2020-01-01", Segment.FUTURES, Side.SELL
+        ) == pytest.approx(0.000125)
+        assert IndianCostModel.stt_rate_for(
+            "2020-01-01", Segment.OPTIONS, Side.SELL
+        ) == pytest.approx(0.000625)
+        assert IndianCostModel.stt_rate_for(
+            "2024-09-30", Segment.FUTURES, Side.SELL
+        ) == pytest.approx(0.000125)
+
+    def test_each_regime_boundary_is_exact(self):
+        """The rate must change on the boundary date, not a day either side."""
+        cases = [
+            ("2024-09-30", Segment.FUTURES, 0.000125),
+            ("2024-10-01", Segment.FUTURES, 0.0002),
+            ("2026-03-31", Segment.FUTURES, 0.0002),
+            ("2026-04-01", Segment.FUTURES, 0.0005),
+            ("2024-09-30", Segment.OPTIONS, 0.000625),
+            ("2024-10-01", Segment.OPTIONS, 0.0010),
+            ("2026-03-31", Segment.OPTIONS, 0.0010),
+            ("2026-04-01", Segment.OPTIONS, 0.0015),
+        ]
+        for date, seg, expected in cases:
+            got = IndianCostModel.stt_rate_for(date, seg, Side.SELL)
+            assert got == pytest.approx(expected), f"{date} {seg.value}: {got} != {expected}"
+
+    def test_buy_side_is_always_zero_for_fno(self):
+        for date in ("2020-01-01", "2025-06-01", "2026-06-01"):
+            assert IndianCostModel.stt_rate_for(
+                date, Segment.FUTURES, Side.BUY) == 0.0
+            assert IndianCostModel.stt_rate_for(
+                date, Segment.OPTIONS, Side.BUY) == 0.0
 
 
 class TestConvenienceApi:

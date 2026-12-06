@@ -8,7 +8,7 @@ in two ways that both bias a backtest toward accepting dead strategies:
 
 1. **Statutory charges are ~2/3 government tax, not broker/impact.** Delivery
    STT is 0.1% on *both* legs, stamp duty 0.015% on the buy, plus exchange and
-   SEBI turnover fees. Statutory floor is 22.25 bps round trip (24.11 bps if
+   SEBI turnover fees. Statutory floor is 22.25 bps round trip (24.58 bps if
    the SEBI fee is wrongly modelled as 0.0001 instead of 10/1e7 — a real trap,
    since 0.0001 reads as "a tenth of a basis point" but is 1 bp).
 2. **A flat rupee DP fee dominates small tickets.** The depository charge on a
@@ -33,12 +33,13 @@ Design notes
 * Rates are NOT date-varying in this model. A multi-year backtest that spans
   a rate change will use the current rate. This is a known, documented
   conservatism for delivery (unchanged since 2012) and an unmodelled
-  inaccuracy for F&O. ``CostModel.stt_rate_for`` exposes the regime table so
+  inaccuracy for F&O. ``IndianCostModel.stt_rate_for`` exposes the regime table so
   a caller that cares can do better.
 """
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from enum import Enum
 
@@ -104,11 +105,21 @@ _GST_RATE = 0.18
 
 # STT regime changes. A backtest spanning these dates is regime-dependent for
 # F&O. Delivery has been 0.1%/0.1% since 2012 and is unaffected.
+#
+# The FIRST entry is the pre-Oct-2024 baseline. Without it, a date before any
+# change falls through to the current rate and a historical backtest silently
+# overstates F&O costs -- verified as a real bug: stt_rate_for("2020-01-01",
+# FUTURES, SELL) returned 0.0005 (today's rate) instead of 0.000125.
 STT_REGIME_CHANGES: tuple[tuple[str, Segment, float], ...] = (
-    ("2024-10-01", Segment.FUTURES, 0.0002),   # 0.0125% -> 0.02%
-    ("2024-10-01", Segment.OPTIONS, 0.0010),   # 0.0625% -> 0.10%
-    ("2026-04-01", Segment.FUTURES, 0.0005),   # 0.02% -> 0.05%
-    ("2026-04-01", Segment.OPTIONS, 0.0015),   # 0.10% -> 0.15%
+    # Baseline in force before 1 Oct 2024 (Budget Jul 2024 rates).
+    ("1900-01-01", Segment.FUTURES, 0.000125),  # 0.0125%
+    ("1900-01-01", Segment.OPTIONS, 0.000625),  # 0.0625%
+    # 1 Oct 2024: Budget Jul 2024 took effect.
+    ("2024-10-01", Segment.FUTURES, 0.0002),    # 0.0125% -> 0.02%
+    ("2024-10-01", Segment.OPTIONS, 0.0010),    # 0.0625% -> 0.10%
+    # 1 Apr 2026: Finance Act 2026.
+    ("2026-04-01", Segment.FUTURES, 0.0005),    # 0.02% -> 0.05%
+    ("2026-04-01", Segment.OPTIONS, 0.0015),    # 0.10% -> 0.15%
 )
 
 
@@ -120,9 +131,17 @@ class BrokerSchedule:
     ``min(rate * value, cap)`` then raised to ``floor`` if non-zero. Zerodha
     and Dhan are (0, 0, 0) i.e. free delivery.
 
-    ``dp_charge`` is the depository fee on a delivery SELL, GST-inclusive,
-    charged per scrip per day (Zerodha/Upstox) or per sell instruction
-    (Dhan/Groww/Angel One). It is zero for intraday and F&O.
+    ``dp_charge`` is the depository fee on a delivery SELL, GST-inclusive.
+    It is zero for intraday and F&O.
+
+    DP CHARGE GRANULARITY, stated honestly: ``leg()`` is stateless and adds
+    the fee on EVERY sell call. Zerodha and Upstox actually charge once per
+    scrip per DAY regardless of how many times you sell it, so two same-day
+    sells of one scrip are overcharged by one fee here. Dhan, Groww and Angel
+    One charge per sell instruction, so for them the per-call model is exact.
+    The bias direction is cost OVERSTATEMENT, which kills real edges rather
+    than flattering dead ones. A caller that splits orders intraday should
+    dedup on (scrip, date) itself.
     """
 
     name: str
@@ -139,8 +158,11 @@ BROKERS: dict[str, BrokerSchedule] = {
     # Groww / Angel One: 0.1% or Rs20, whichever lower, minimum Rs5.
     "groww": BrokerSchedule("groww", (0.001, 20.0, 5.0), (0.001, 20.0, 5.0), 20.0, 23.60),
     "angelone": BrokerSchedule("angelone", (0.001, 20.0, 5.0), (0.001, 20.0, 5.0), 20.0, 23.60),
-    # Upstox: flat Rs20 on delivery, no percentage cap.
-    "upstox": BrokerSchedule("upstox", (1.0, 20.0, 0.0), (0.001, 20.0, 0.0), 20.0, 23.60),
+    # Upstox: flat Rs20 on delivery, no percentage cap. Encoded with a floor of
+    # Rs20 so it is exact for ANY positive value; the earlier (1.0, 20.0, 0.0)
+    # form returned min(1.0*value, 20), which is Rs20 only for value >= 20 and
+    # undercharges below that (Rs5 -> Rs5). Found by audit.
+    "upstox": BrokerSchedule("upstox", (1.0, 20.0, 20.0), (0.001, 20.0, 0.0), 20.0, 23.60),
 }
 
 
@@ -173,17 +195,33 @@ class CostBreakdown:
 
     @property
     def total_bps(self) -> float:
-        """Total cost in basis points of the leg's value. Infinite if value<=0."""
+        """Total cost in basis points of the leg's value.
+
+        Raises ``ValueError`` if ``value`` is not positive. Returns NaN if
+        ``value`` is NaN, which cannot happen through ``leg()`` because it
+        rejects NaN up front.
+        """
         if self.value <= 0:
             raise ValueError(f"value must be positive, got {self.value}")
         return self.total / self.value * 10_000.0
 
     @property
     def statutory_bps(self) -> float:
-        """Statutory-only portion (no brokerage, no DP) in bps."""
+        """Statutory-only portion (no brokerage, no DP) in bps.
+
+        GST here is recomputed on (exchange + SEBI) only. Reusing ``self.gst``
+        would include the 18% charged on brokerage, which is not statutory and
+        overstates the figure by up to +667% on a small Groww intraday ticket.
+        """
         if self.value <= 0:
             raise ValueError(f"value must be positive, got {self.value}")
-        stat = self.stt + self.exchange + self.sebi + self.stamp_duty + self.gst
+        stat = (
+            self.stt
+            + self.exchange
+            + self.sebi
+            + self.stamp_duty
+            + _GST_RATE * (self.exchange + self.sebi)
+        )
         return stat / self.value * 10_000.0
 
 
@@ -226,12 +264,27 @@ class IndianCostModel:
     ) -> CostBreakdown:
         """Cost of ONE leg (one order), in rupees.
 
-        Raises on non-positive value rather than returning a silent zero: a
-        zero-cost leg on a zero-value trade is indistinguishable from a free
-        trade and would let a backtest book phantom P&L.
+        ``side`` and ``segment`` are coerced to their enum members first.
+        ``Segment`` and ``Side`` subclass ``str``, so ``"delivery" ==
+        Segment.DELIVERY`` is True but ``"delivery" is Segment.DELIVERY`` is
+        False. Without coercion a plain string silently takes the wrong branch
+        on three counts at once -- delivery priced on the intraday schedule,
+        sell-side STT charged on a buy leg, and the DP fee dropped. Measured at
+        a Rs1,000 delivery sell: Rs1.39 instead of Rs16.38, understating cost
+        by 91.5%, which is exactly the direction that makes a dead strategy
+        look profitable. Found by adversarial audit; no current call site
+        passes strings, but a refactor away from doing so.
+
+        Raises on non-positive, NaN or infinite value rather than returning a
+        silent zero or a NaN: a zero-cost leg on a zero-value trade is
+        indistinguishable from a free trade and would book phantom P&L, and a
+        NaN cost poisons every downstream sum.
         """
-        if value <= 0:
-            raise ValueError(f"trade value must be positive, got {value}")
+        side = Side(side)
+        segment = Segment(segment)
+
+        if not (value > 0) or math.isinf(value):
+            raise ValueError(f"trade value must be finite and positive, got {value}")
 
         brok = self._brokerage(segment, value)
 
@@ -295,7 +348,14 @@ class IndianCostModel:
 
         The instance ``leg()`` uses the *current* rate. A backtest spanning a
         regime change should call this instead if it wants date accuracy.
+
+        ``segment`` and ``side`` are coerced to enum members. Without that, a
+        string side leaves ``rate`` at the current value and skips the regime
+        table entirely -- ``stt_rate_for("2025-06-01", "futures", "sell")``
+        returned 0.0005 instead of 0.0002, a 2.5x overstatement.
         """
+        segment = Segment(segment)
+        side = Side(side)
         stt_buy, stt_sell, _ = _STT[segment]
         rate = stt_buy if side is Side.BUY else stt_sell
         if segment in (Segment.FUTURES, Segment.OPTIONS) and side is Side.SELL:
