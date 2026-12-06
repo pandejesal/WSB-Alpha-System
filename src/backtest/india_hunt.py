@@ -233,12 +233,26 @@ def simulate(
     zero trades for any strategy -- which then read as an instant
     HONEST_ABANDON rather than as the bug it was.
 
+    Performance: the panel is converted to numpy once, up front. Profiling
+    showed per-bar pandas ``.iloc`` row extraction dominated the loop
+    (``isinstance``, ``__finalize__``, ``fast_xs`` and ``Series.__getitem__``
+    were the top hotspots), and ``simulate`` is ~96% of trial time because it
+    runs 203 times per trial (200 permutations + 3 walk-forward folds). This
+    is a CPU-scalar, sequential, stateful loop -- there is no dense matrix for
+    a GPU to accelerate, because bar t+1 depends on bar t's holdings.
+
     Returns a dict with a daily net return series, trade count, and the
     per-trade notional, all net of the ticket-size-aware cost model.
     """
     cost_model = IndianCostModel(config.broker)
     idx = close.index
     rebal = set(_rebalance_dates(idx, config.rebalance_days))
+
+    # One numpy conversion instead of 2,941 .iloc calls per run.
+    close_arr = close.to_numpy(dtype=float, copy=False)
+    sig_arr = signal.to_numpy(dtype=float, copy=False)
+    uni_arr = universe.to_numpy(dtype=bool, copy=False)
+    col_names = list(close.columns)
 
     # Default bankroll: enough for top_n tickets plus a small buffer, so the
     # book is actually invested rather than perpetually cash-bound.
@@ -248,9 +262,9 @@ def simulate(
         else config.ticket_rupees * config.top_n * 1.5
     )
     starting_cash = cash
-    holdings: dict[str, int] = {}
-    last_buy_date: dict[str, pd.Timestamp] = {}
-    last_price: dict[str, float] = {}
+    holdings: dict[int, int] = {}
+    last_buy_date: dict[int, pd.Timestamp] = {}
+    last_price: dict[int, float] = {}
     equity: list[float] = []
     trades = 0
     notionals: list[float] = []
@@ -258,11 +272,11 @@ def simulate(
     zero_qty_skips = 0
 
     for i, dt in enumerate(idx):
-        px_row = close.iloc[i]
+        px_row = close_arr[i]
 
         mtm = 0.0
-        for sym, qty in holdings.items():
-            px = px_row.get(sym, np.nan)
+        for sym_i, qty in holdings.items():
+            px = px_row[sym_i]
             if np.isfinite(px):
                 mtm += qty * px
             else:
@@ -279,50 +293,57 @@ def simulate(
                 #     crashes, i.e. a fabricated loss.
                 # Carry the last known price. The capital stays committed,
                 # which is the honest treatment, and it is reported.
-                mtm += qty * last_price[sym]
+                mtm += qty * last_price[sym_i]
         equity.append(cash + mtm)
 
         if dt not in rebal or i == 0:
             continue
 
-        elig = universe.iloc[i]
-        sig_row = signal.iloc[i]
-        cand = sig_row[elig & sig_row.notna()].dropna()
-        if cand.empty:
+        sig_row = sig_arr[i]
+        mask = uni_arr[i] & np.isfinite(sig_row)
+        if not mask.any():
             continue
-        target = list(cand.nlargest(config.top_n).index)
+        cand_idx = np.flatnonzero(mask)
+        cand_vals = sig_row[cand_idx]
+        k = min(config.top_n, len(cand_idx))
+        order = np.argsort(-cand_vals, kind="stable")[:k]
+        target = [int(cand_idx[j]) for j in order]
+        target_set = set(target)
 
         # Exits first, so proceeds fund entries.
-        for sym in list(holdings):
-            age = (dt - last_buy_date.get(sym, dt)).days
-            if sym not in target or age >= config.max_holding_days:
-                px = px_row.get(sym, np.nan)
+        for sym_i in list(holdings):
+            age = (dt - last_buy_date.get(sym_i, dt)).days
+            if sym_i not in target_set or age >= config.max_holding_days:
+                px = px_row[sym_i]
                 if not np.isfinite(px) or px <= 0:
                     # No tradable price today. Keep holding at the carried
                     # price and wait for a bar; do not fabricate a fill or a
                     # loss. If the name never returns, the position stays open
                     # to the end of the run at its last price, which is the
                     # correct representation of an untradeable holding.
-                    stranded.append({"symbol": sym, "date": str(dt.date()),
-                                     "qty": holdings[sym],
-                                     "carried_price": last_price[sym]})
+                    stranded.append({
+                        "symbol": str(col_names[sym_i]),
+                        "date": str(dt.date()),
+                        "qty": holdings[sym_i],
+                        "carried_price": last_price[sym_i],
+                    })
                     continue
-                notional = holdings[sym] * px
+                notional = holdings[sym_i] * px
                 if notional <= 0:
                     continue
                 cost = cost_model.leg(notional, Side.SELL, Segment.DELIVERY).total
                 cash += notional - cost
-                del holdings[sym]
-                last_buy_date.pop(sym, None)
-                last_price.pop(sym, None)
+                del holdings[sym_i]
+                last_buy_date.pop(sym_i, None)
+                last_price.pop(sym_i, None)
                 trades += 1
                 notionals.append(notional)
 
         # Entries, whole shares at the configured ticket size.
-        for sym in target:
-            if sym in holdings:
+        for sym_i in target:
+            if sym_i in holdings:
                 continue
-            px = px_row.get(sym, np.nan)
+            px = px_row[sym_i]
             if not np.isfinite(px) or px <= 0:
                 continue
             qty = int(config.ticket_rupees / px)
@@ -337,9 +358,9 @@ def simulate(
             if cash < notional + cost:
                 continue
             cash -= notional + cost
-            holdings[sym] = qty
-            last_buy_date[sym] = dt
-            last_price[sym] = float(px)
+            holdings[sym_i] = qty
+            last_buy_date[sym_i] = dt
+            last_price[sym_i] = float(px)
             trades += 1
             notionals.append(notional)
 
