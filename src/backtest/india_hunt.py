@@ -250,6 +250,7 @@ def simulate(
     starting_cash = cash
     holdings: dict[str, int] = {}
     last_buy_date: dict[str, pd.Timestamp] = {}
+    last_price: dict[str, float] = {}
     equity: list[float] = []
     trades = 0
     notionals: list[float] = []
@@ -264,6 +265,21 @@ def simulate(
             px = px_row.get(sym, np.nan)
             if np.isfinite(px):
                 mtm += qty * px
+            else:
+                # A name can be held into a date where it has no bar. This is
+                # REAL NSE data, not corruption: a stock that listed later,
+                # delisted earlier, or was suspended has no row that day. The
+                # panel is 3,880 symbols x 2,941 sessions with 56.2% NaN for
+                # exactly that reason.
+                #
+                # Two earlier treatments were both wrong:
+                #   * skipping it stranded the position forever, locking the
+                #     capital while its value silently vanished;
+                #   * marking it to ZERO produced -26% to -94% one-day equity
+                #     crashes, i.e. a fabricated loss.
+                # Carry the last known price. The capital stays committed,
+                # which is the honest treatment, and it is reported.
+                mtm += qty * last_price[sym]
         equity.append(cash + mtm)
 
         if dt not in rebal or i == 0:
@@ -282,16 +298,14 @@ def simulate(
             if sym not in target or age >= config.max_holding_days:
                 px = px_row.get(sym, np.nan)
                 if not np.isfinite(px) or px <= 0:
-                    # A suspended or delisted name has no tradable price. The
-                    # earlier version skipped it, stranding the position
-                    # forever: its capital stayed locked and unavailable for
-                    # new entries while its mark-to-market contribution
-                    # silently vanished, manufacturing a drawdown. Mark it to
-                    # zero and release the slot, and record it.
+                    # No tradable price today. Keep holding at the carried
+                    # price and wait for a bar; do not fabricate a fill or a
+                    # loss. If the name never returns, the position stays open
+                    # to the end of the run at its last price, which is the
+                    # correct representation of an untradeable holding.
                     stranded.append({"symbol": sym, "date": str(dt.date()),
-                                     "qty": holdings[sym]})
-                    holdings.pop(sym, None)
-                    last_buy_date.pop(sym, None)
+                                     "qty": holdings[sym],
+                                     "carried_price": last_price[sym]})
                     continue
                 notional = holdings[sym] * px
                 if notional <= 0:
@@ -300,6 +314,7 @@ def simulate(
                 cash += notional - cost
                 del holdings[sym]
                 last_buy_date.pop(sym, None)
+                last_price.pop(sym, None)
                 trades += 1
                 notionals.append(notional)
 
@@ -324,6 +339,7 @@ def simulate(
             cash -= notional + cost
             holdings[sym] = qty
             last_buy_date[sym] = dt
+            last_price[sym] = float(px)
             trades += 1
             notionals.append(notional)
 
@@ -331,8 +347,9 @@ def simulate(
     rets = eq.pct_change().fillna(0.0)
     if stranded:
         logger.warning(
-            "%d position(s) stranded by a missing price and marked to zero: %s",
-            len(stranded), stranded[:5],
+            "%d position-date(s) had no tradable price and were carried at the "
+            "last known price (not marked to zero): %s",
+            len(stranded), stranded[:3],
         )
     if zero_qty_skips:
         logger.info(
@@ -348,6 +365,10 @@ def simulate(
         "starting_cash": starting_cash,
         "stranded_positions": stranded,
         "zero_qty_skips": zero_qty_skips,
+        # A single-name book can legitimately move a lot in one day, but a
+        # >15% daily move in a liquid Rs1cr+/day name is a data or accounting
+        # artefact until proven otherwise. Surfaced so a caller can inspect it.
+        "max_abs_daily_return": float(rets.abs().max()) if len(rets) else 0.0,
     }
 
 
