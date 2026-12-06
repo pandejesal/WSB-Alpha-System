@@ -1,0 +1,57 @@
+{
+  "family": "india_near_52w_high",
+  "spec_path": "strategies/india_52wh_h1.yaml",
+  "verdict": "HONEST_ABANDON",
+  "failed_gates": [
+    "G3_oos_tstat",
+    "G4_permutation",
+    "G5_walk_forward",
+    "G6_excess",
+    "G7_decay",
+    "G9_dsr"
+  ],
+  "n_trials": 18,
+  "best_params": {
+    "lookback_days": 126,
+    "skip_days": 0,
+    "top_n": 5,
+    "rebalance_days": 63
+  },
+  "best_metrics": {
+    "is_sharpe": 0.592962442806698,
+    "oos_sharpe": 0.8541341195836696,
+    "oos_tstat": 1.7247203338415305,
+    "hac_lags": 189,
+    "max_drawdown": 0.10994559629846568,
+    "perm_p": 0.2736318407960199,
+    "perm_n": 200,
+    "perm_method": "circular_shift_signal_ranks",
+    "excess_bps": -580.0499401463841,
+    "dsr": 0.5065440455300803,
+    "n_trials": 18,
+    "expected_live_sharpe": 0.35873633022514123,
+    "n_trades": 356,
+    "oos_bars": 1211,
+    "cost_ticket_rupees": 3500.0,
+    "stranded_positions": 33,
+    "zero_qty_skips": 16,
+    "framework": "india-venue-2026-12-06"
+  },
+  "best_gates": {
+    "G1_is_sharpe": true,
+    "G2_max_drawdown": true,
+    "G3_oos_tstat": false,
+    "G4_permutation": false,
+    "G5_walk_forward": false,
+    "G6_excess": false,
+    "G7_decay": false,
+    "G8_min_trades": true,
+    "G9_dsr": false,
+    "ALL": false
+  },
+  "framework": "india-venue-2026-12-06",
+  "data": "NSE bhavcopy 2015-01-01..2026-11-30, 2941 sessions, 3880 symbols",
+  "elapsed_min": 10.9,
+  "paper_only": true,
+  "live_trading_enabled": false
+}
