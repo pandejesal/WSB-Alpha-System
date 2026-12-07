@@ -1,0 +1,63 @@
+{
+  "family": "momentum_longshort",
+  "id": "mom_ls_30stk",
+  "cycle": 33,
+  "pre_registration_ref": "docs/data/cycle33_prereg_mom_ls.md",
+  "code_sha16": "400a66f2f65b5408",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1 + 3pct-ann short borrow",
+  "metrics": {
+    "sharpe": 0.26391154282776513,
+    "cagr": 0.03385476188982195,
+    "max_dd": 0.32637379059860727,
+    "oos": 0.12881056269728094,
+    "trips": 57,
+    "trades": 114,
+    "excess": -216.8,
+    "tmin": 0.9785,
+    "n_bars": 1910,
+    "dsr": 0.089,
+    "dsr_100": 0.0356,
+    "perm_p": 0.495,
+    "boot_p": 0.225,
+    "wf_status": "FAILED",
+    "wf_reason": "avg 0.2011 < threshold 0.4; consistency 9.9360 >= 1.5; positive 13/26 < 18 (2/3)",
+    "check_tracks": [],
+    "params": {
+      "lookback": 126,
+      "skip": 21,
+      "top_n": 3,
+      "w_unit": 0.16666666666666666,
+      "borrow_ann": 0.03
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 0.2010916918301709,
+    "consistency_score": 9.935962953120331,
+    "windows_tested": 26,
+    "positive_windows": 13,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "avg 0.2011 < threshold 0.4; consistency 9.9360 >= 1.5; positive 13/26 < 18 (2/3)"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "Sharpe 0.26 < 0.8",
+    "OOS 0.13 < 0.5",
+    "excess -217 (shorts bled in bull)",
+    "perm 0.495 + boot 0.225 (no edge, correctly detected)",
+    "WF FAILED"
+  ],
+  "gates_table": {
+    "G1": "0.26 FAIL",
+    "G2": "0.326 PASS",
+    "G3": "0.13 FAIL",
+    "G4": "57 PASS",
+    "G5_perm": "0.495 FAIL",
+    "G5_SPY": "-217 FAIL"
+  },
+  "taboo_shape": "mom long-short top3/bottom3 on 30-stock mega-cap panel",
+  "meta": "perm test VALIDATED: on null-immune book it reads 0.5 = test discriminates; c31/c32 perm 0.44s were true no-edge verdicts"
+}

@@ -1,0 +1,64 @@
+{
+  "family": "statarb_pairs",
+  "id": "dist_pairs_top5",
+  "cycle": 36,
+  "pre_registration_ref": "docs/data/cycle36_prereg_dist_pairs.md",
+  "code_sha16": "b7e85019707f8dc7",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1 + 3pct-ann short borrow",
+  "metrics": {
+    "sharpe": 0.273071212451404,
+    "cagr": 0.0028501461550975993,
+    "max_dd": 0.026712999681527218,
+    "oos": -0.38918421904151645,
+    "trips": 131,
+    "trades": 262,
+    "excess": -243.32,
+    "tmin": 0.8455,
+    "n_bars": 1910,
+    "books": 13,
+    "dsr": 0.0931,
+    "dsr_100": 0.0376,
+    "perm_p": 0.08,
+    "boot_p": 0.175,
+    "wf_status": "FAILED",
+    "wf_reason": "avg 0.0922 < threshold 0.4; consistency 21.7099 >= 1.5; positive 15/26 < 18 (2/3)",
+    "check_tracks": [],
+    "params": {
+      "formation": 252,
+      "trading": 126,
+      "top_pairs": 5,
+      "enter_z": 2.0,
+      "exit_z": 0.5
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 0.09224145363844631,
+    "consistency_score": 21.709925071448602,
+    "windows_tested": 26,
+    "positive_windows": 15,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "avg 0.0922 < threshold 0.4; consistency 21.7099 >= 1.5; positive 15/26 < 18 (2/3)"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "Sharpe 0.27 (pairs decay; CAGR 0.3pct after costs)",
+    "OOS -0.39",
+    "excess -243",
+    "perm 0.08 closest yet but FAIL",
+    "WF FAILED"
+  ],
+  "gates_table": {
+    "G1": "0.27 FAIL",
+    "G2": "0.027 PASS",
+    "G3": "-0.39 FAIL",
+    "G4": "131 PASS",
+    "G5_perm": "0.08 FAIL",
+    "G5_SPY": "-243 FAIL",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "distance pairs top-5 12m/6m on mega-cap panel"
+}

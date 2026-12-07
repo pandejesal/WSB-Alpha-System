@@ -3,7 +3,7 @@ name: "Tail Risk Sentinel H9 (SPY->duration/metals-4 stress rotation, looser -8%
 family: tail_risk_sentinel
 venue: alpaca
 universe: "SPY + fixed duration/metals defensive sleeve [TLT, GLD, SLV, HYG, UUP] from market_data_2019_2026/ohlcv/*.csv, daily OHLCV 2019-01-02..2026-08-07, T=1910 bars; local CSVs only"
-pre_registration_ref: "docs/data/cycle24_prereg_tail_risk_sentinel.md (freeze BEFORE backtest; bytes frozen)"
+pre_registration_ref: "docs/data/cycle24_prereg_tail_risk_sentinel.md"
 gates_passed: "0/5"
 verdict: "PENDING"
 eval_records: "hunts/tail_risk_sentinel/20260911-h9-tailsentinel/results/eval_tail_risk_sentinel_h9.json"

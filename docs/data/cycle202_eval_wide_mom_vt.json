@@ -1,0 +1,70 @@
+{
+  "family": "wide_momentum_voltarget",
+  "id": "wide_mom_voltarget",
+  "cycle": 202,
+  "parent": "wide_mom_top10 (cycle173, sole-fail perm 0.115)",
+  "pre_registration_ref": "docs/data/cycle202_prereg_wide_mom_vt.md",
+  "code_sha16": "6d23f4f098e988ab",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.15879619218753,
+    "cagr": 0.24842693683083983,
+    "max_dd": 0.2133880109155067,
+    "oos": 1.0116518381659978,
+    "trips": 1569,
+    "trades": 3138,
+    "excess": 192.04,
+    "tmin": 0.9785,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.8669,
+    "dsr_100": 0.7436,
+    "perm_p": 0.155,
+    "boot_p": 0.0,
+    "wf_status": "PASSED",
+    "wf_reason": "",
+    "check_tracks": [
+      "core_timing_overlay",
+      "drawdown_warrior",
+      "conservative_timing",
+      "tail_risk_sentinel",
+      "absolute_return_focus",
+      "risk_adjusted_discipline"
+    ],
+    "params": {
+      "lookback": 126,
+      "skip": 21,
+      "top_n": 10,
+      "vol_target": 0.2
+    }
+  },
+  "wf": {
+    "status": "PASSED",
+    "average_metric": 1.322404844266612,
+    "consistency_score": 1.417385159121489,
+    "windows_tested": 26,
+    "positive_windows": 20,
+    "required_positive": 18,
+    "threshold": 0.4
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "perm_p 0.155 > 0.05 (worse than unscaled 0.115; third VT datapoint breaks preserve-pattern)"
+  ],
+  "gates_table": {
+    "G1": "1.159 PASS",
+    "G2": "0.213 PASS",
+    "G3": "1.01 PASS",
+    "G4": "1569 PASS",
+    "G5_perm": "0.155 FAIL",
+    "G5_boot": "0.0 PASS",
+    "G5_SPY": "+192 PASS",
+    "G5_dsr": "0.87 PASS",
+    "WF": "PASSED",
+    "tracks": "6 cleared"
+  },
+  "taboo_shape": "wide MOM top-10 + 20pct vol-target (106-stock)"
+}

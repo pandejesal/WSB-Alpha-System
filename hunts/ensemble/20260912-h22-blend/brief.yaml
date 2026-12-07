@@ -1,0 +1,40 @@
+family: ensemble
+run_id: 20260912-h22-blend
+variant: ensemble_h22
+universe: "Sleeve D = H20 frozen drift (34-symbol market_data_2019_2026/ohlcv/instruments.csv panel x SPY 1910-bar master 2019-01-02..2026-08-07, local ONLY) + Sleeve T = H11 frozen tilt (31-symbol rotation_universe panel, dropna-aligned, T~1910 bars) via evolve_real.load_csv lineage; blend measured on identical-window intersection; SPY identical-window twin for excess"
+hypothesis: "Returns-level risk-parity blend of the two highest-Sharpe verified sleeves — sleeve D = H20 frozen slow drift (recomputed z>=+2.5 positive-only, LONG only, N=21 hold, K=20 equal slots earliest-first cap, T+1, SPY-fill always-invested, per-leg W5; recorded cycle188/h20: sharpe 1.1432/dd 0.3247/excess +156.38/perm 0.025 PASS, HONEST_ABANDON on dsr 0.5678) and sleeve T = H11 frozen continuous inv-vol tilt (vol63 base, 252-21 momentum z-tilt gain 0.5 clip [0.25,2.0], monthly, all-31 always held; recorded cycle27/h11: sharpe 1.2455/dd 0.3098/excess +153.71, HONEST_ABANDON on dsr 0.7369/perm 0.295) — clears Track 5 where H14's correlated blend failed (sharpe 1.214 underperformed sleeveB 1.246 at rho 0.96) and H15 double-killed (sleeveB perm 0.12 + rho 0.66, zero backtest). Mechanism: drift is an episodic event-holder (mean 4.85/20 legs active, 448 episodes over 1910 bars) while tilt is a continuous cross-sectional allocator (all 31 held every bar); the drift sleeve's return stream is driven by idiosyncratic post-jump episodes, structurally different from the tilt's always-on factor exposure, so inter-sleeve daily net-return correlation rho < 0.50 on the identical window; at rho < 0.50 risk-parity weights (inverse mean trailing-63d vol, FROZEN pre-backtest, numeric values in candidate spec before prereg freeze) diversify idiosyncratic risk and lift combined Sharpe above the PC-calibrated ~1.29 bar for DSR >= 0.90 at N>=215/T=1910, while excess stays >= +0.05pp, DD <= 0.35, tmin >= 0.70. Combination mechanism is new (episodic-drift + continuous-tilt returns blend) — NOT H14's correlated momentum-momentum blend, NOT H15's momentum+defensive blend, NOT another top-N pick, NOT intra-family bagging."
+acceptance: "Each sleeve independently rebuilt standalone from frozen params and re-verified vs its recorded eval (sleeve D vs h20 eval sharpe 1.1432/dd 0.3247/oos 1.4214/excess +156.38/trips 448/perm 0.025/n 1910; sleeve T vs h11 eval sharpe 1.2455/dd 0.3098/oos 1.5030/excess +153.71/trips 12/perm 0.295/n 1910); inter-sleeve rho measured on identical window with PROCEED only if rho < 0.50; risk-parity weights from trailing-63d vol FROZEN in candidate spec before prereg freeze; edge claim pre-registered via preregister freeze BEFORE blend backtest and verified; YAML validates via strategy_registry.validate_spec(spec, filepath) 2-arg; WF OOS>=0.50, Sharpe>=0.75, maxDD<=0.35, excess>=0.05pp, DSR>=0.90 (lineage cross-family N via _dsr_n_trials, fail-closed), tmin>=0.70, trips>=6, perm_p<=0.05, boot_p<=0.05 (GATESPEC38 Track 5 high_exposure_momentum); L1 Sharpe>=0.50 DD<=0.35 excess>0; WF 3-fold overlay mean fold OOS>=0.50; CPCV-proxy overlay (4 blocks/6 paths, returns-level, no embargo, disclosed); verdict recorded via BARE preregister.py record (HONEST_ABANDON allowed and honorable)."
+kill_criteria: "Either sleeve fails standalone reconstruction vs its recorded eval (unverifiable sleeve, no blend); inter-sleeve rho >= 0.50 (no diversification, hypothesis dead) -> HONEST_ABANDON pre-freeze of blend backtest, blend retired to TABOO ledger; any Track 5 term fails on blend (incl. DD>35% or DSR<0.90 on lineage N, or perm/boot p>0.05); WF mean OOS<0.50; no silent overwrite, registry.json promotion only via BARE record tool path (inactive row on abandon, matching H14/H15 precedent)."
+edge_gate_params:
+  track: high_exposure_momentum
+  primary_track: high_exposure_momentum
+  sharpe_min: 0.75
+  max_dd_max: 0.35
+  oos_min: 0.50
+  excess_min: 0.05
+  dsr_min: 0.90
+  tmin_min: 0.70
+  trips_min: 6
+  perm_p_max: 0.05
+  boot_p_max: 0.05
+  corr_proceed_max: 0.50
+  param_grid:
+    sleeve_D: [H20_frozen_z2.5-positive-only_N21_K20_T1_SPYfill_W5]
+    sleeve_T: [H11_frozen_vol63_mom252-21_gain0.5_monthly_all31]
+    weight_rule: [risk_parity_inverse_trailing63d_vol_frozen_pre_backtest]
+  tried_combos_taboo:
+    - {combo: H11_vol63_mom252-21_gain0.5_monthly, verdict: HONEST_ABANDON, source: cycle27_h11, sharpe: 1.2455, dd: 0.3098, dsr: 0.7369, perm: 0.295}
+    - {combo: H20_z2.5_N21_K20_longonly, verdict: HONEST_ABANDON, source: cycle188_h20, sharpe: 1.1432, dd: 0.3247, dsr: 0.5678, perm: 0.025}
+    - {combo: H14_H6_H11_50_50_weights_blend, verdict: HONEST_ABANDON, source: cycle37, sharpe: 1.214, dd: 0.2696, dsr: 0.7082, perm: 0.445, rho: 0.9609}
+    - {combo: H15_H11_tailv3_riskparity_blend, verdict: HONEST_ABANDON, source: cycle183, rho: 0.6636, sleeveB_perm: 0.12}
+    - {combo: GA_bagged_tilt_ensemble_intra_family, verdict: HONEST_ABANDON, source: GA-impl, sharpe: 1.183, dd: 0.31, dsr: 0.68, perm: 0.51}
+    - {combo: H13_breadth_combo, verdict: HONEST_ABANDON, source: cycle29, sharpe: 0.886, dd: 0.3324, dsr: 0.3616, perm: 0.685}
+  h22_params:
+    blend_level: returns
+    exec_delay: 1
+    fam_trials_N: lineage_cross_family_via_dsr_n_trials
+    weight_rule: "w_i proportional to 1/mean(rolling63d vol of sleeve i net returns); normalized; numeric values frozen in candidate spec before prereg freeze; any post-hoc tuning voids prereg"
+    trips_rule: "trips = trips_T(12) + episodes_D(448) per H15 precedent, disclosed"
+  cost_model: "tiered W5 per sleeve (equities 5-7bps slippage + 2.5bp commission, vol_scalar=rolling_std(20)/median_60 scale 2 cap 2, fallback 7.5bps; BTC tier for BTC/ETH drift legs via same selector): sleeve T via evolve_real._rotation_result lineage on panel weights; sleeve D via H20 lineage (per-leg _tiered_cost_bps on leg's own closes, turnover incl. initial build); blend at returns level sums sleeve nets (each sleeve trades separately, no cross-sleeve netting claimed); T+1 via shift(1)+ffill; NaN-init before ffill"
+  benchmarks: ["SPY identical window", "WF 3-fold (frozen params)", "CPCV-proxy 4 blocks/6 paths returns-level", "blend-schedule circular-shift perm K=200 (lineage)", "stationary bootstrap block21 (lineage)"]
+dedup: "Registry READ ONLY (engine-owned; BARE record tool path only, H14/H15 precedent). TABOO check: H14 50/50 correlated momentum-momentum blend and H15 momentum+defensive risk-parity blend are taboo and NOT reused (H22 differs on BOTH sleeves: episodic drift + continuous tilt, neither H14 nor H15 sleeve pair); no new jump-threshold search (H20 params reused FROZEN as blend component only); no SMA-ladder; no formation rotation re-pick (H6 NOT used); no per-name SMA own-trend; no breakout-persistence; standalone drift/tilt NOT promoted (reused frozen as components only); no dual-trend regime; no bagged-tilt (GA intra-family differs from H22 inter-family drift+tilt blend); no H13 breadth combo; no VIX-grid search."

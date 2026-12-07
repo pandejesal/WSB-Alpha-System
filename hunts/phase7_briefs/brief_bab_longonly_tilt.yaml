@@ -1,0 +1,68 @@
+family: bab_longonly_tilt
+venue: alpaca
+universe: "31-symbol rotation_universe panel + SPY, daily OHLCV 2019-2026 (T=1910 bars); beta from trailing-252d vs SPY"
+hypothesis: "BAB adapted as LONG-ONLY low-beta tilt (no leverage, no shorts): overweighting lowest-beta tercile vs cap-weight improves Sharpe/DD vs SPY net of costs. Standing lesson: BAB needs leverage+shorts for full premium, so claim is tilt improvement, not BAB replication."
+mechanism: "Monthly month-end: rank trailing-252d beta, hold equal-weight lowest-beta tercile (k=10) with SPY-fill for missing; vol-target 15% deleverage-only [0.5,1.0]; T+1."
+parameter_grid:
+  beta_lookback: [252]
+  tercile: ["lowest"]
+  top_k: [10]
+  rebalance: ["monthly_month_end"]
+  vol_target_ann: [0.15]
+  scale_min: [0.5]
+  scale_max: [1.0]
+parameter_selection_rule: "max OOS Sharpe, DSR-deflated"
+indicator_definitions:
+  beta: "trailing-252d beta vs SPY (past-only)"
+  tilt: "equal-weight lowest-beta tercile"
+gate_thresholds:
+  G1_sharpe_min: 0.5
+  G2_max_dd: 0.35
+  G3_oos_sharpe_min: 0.5
+  G4_perm_p_max: 0.05
+  G5_wf_min: true
+  G6_excess_min: 0.0
+  G7_decay_sharpe_min: 0.5
+benchmark_definition: "SPY identical-window twin (1910 bars)"
+fee_model_spec:
+  commission: 0.0
+  slippage_bps: 5
+  settlement: "T+1"
+sample_split_rule:
+  is_start: "2019-01-02"
+  is_end: "2026-08-07"
+  oos_split: 0.3
+  wf_folds: 3
+  wf_purge: 21
+  wf_embargo: 21
+trial_count: 12
+multiple_testing_correction: "Benjamini-Hochberg FDR"
+permutation_details:
+  method: "circular_shift_entry_signals"
+  n_permutations: 200
+  block_size: 21
+walk_forward_windows:
+  n_folds: 3
+  purge: 21
+  embargo: 21
+  expanding: true
+data_version: "market_data_2019_2026_v1"
+universe_hash: "bab_tilt_v1"
+point_in_time_flag: true
+code_version: "git_sha_placeholder"
+seed: 7
+replication_instructions: "Monthly lowest-beta tercile equal-weight + 15% deleverage-only vol target"
+cost_sensitivity: [0.5, 1.0, 2.0]
+regime_notes: "Low-beta outperforms in bears, lags in strong bulls; no leverage so premium muted by design"
+known_limitations: "No short leg (half the BAB premium); beta estimation noise; crowding in low-vol post-2015"
+kill_criteria: "HONEST_ABANDON unless OOS Sharpe >= 0.5 AND maxDD <= 0.35 AND excess > 0 vs SPY; else tilt retired"
+parent_hunt: "none (scrape-to-strategy BAB adaptation per standing lessons)"
+sources:
+  - "Standing lesson: BAB needs leverage+shorts; adapt as long-only low-beta tilt"
+  - "CFM decay (mechanical factors crowd fastest; monitor capacity)"
+skipped_standalone:
+  - "turn-of-month (dead)"
+  - "short-term-reversal (Fideto breakeven 7.1bps, holdout 16% of pre-pub; dead)"
+  - "sell-in-May (dead)"
+  - "accruals (needs point-in-time fundamentals we lack)"
+  - "five-factor OOS (needs PIT fundamentals; staged after factor_engine)"

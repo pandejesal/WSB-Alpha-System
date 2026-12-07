@@ -1,0 +1,61 @@
+{
+  "family": "wide_momentum_sector_neutral",
+  "id": "wide_mom_sectneut",
+  "cycle": 189,
+  "parent": "wide_mom_top10 (cycle173, sole-fail perm 0.115)",
+  "pre_registration_ref": "docs/data/cycle189_prereg_wide_sectneut.md",
+  "code_sha16": "493807376fd04621",
+  "panel": "alpaca sector-mapped subset, 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.1950308293329968,
+    "cagr": 0.30690949452474237,
+    "max_dd": 0.3788096371372198,
+    "oos": 1.2821796186669414,
+    "trips": 58,
+    "trades": 116,
+    "excess": 414.99,
+    "tmin": 0.9785,
+    "n_bars": 1910,
+    "names": 105,
+    "dsr": 0.8871,
+    "dsr_100": 0.7745,
+    "perm_p": 0.125,
+    "boot_p": 0.0,
+    "wf_status": "PASSED",
+    "wf_reason": "",
+    "check_tracks": [],
+    "params": {
+      "lookback": 126,
+      "skip": 21,
+      "rule": "top2-per-sector(4+)/top1(2-3)"
+    }
+  },
+  "wf": {
+    "status": "PASSED",
+    "average_metric": 1.5529494173599974,
+    "consistency_score": 1.2999482047657813,
+    "windows_tested": 26,
+    "positive_windows": 21,
+    "required_positive": 18,
+    "threshold": 0.4
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "maxDD 0.379 > 0.35 (BREACH: sector-neutral picks crash together anyway)",
+    "perm_p 0.125 > 0.05 (worse than 0.115)"
+  ],
+  "gates_table": {
+    "G1": "1.195 PASS",
+    "G2": "0.379 FAIL",
+    "G3": "1.28 PASS",
+    "G4": "58 PASS",
+    "G5_perm": "0.125 FAIL",
+    "G5_SPY": "+415 PASS",
+    "G5_dsr": "0.89 PASS",
+    "WF": "PASSED"
+  },
+  "taboo_shape": "wide sector-neutral MOM (105-stock, 7 sectors)"
+}

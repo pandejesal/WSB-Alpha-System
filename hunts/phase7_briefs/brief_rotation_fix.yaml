@@ -1,0 +1,82 @@
+family: rotation_perm_fix
+venue: alpaca
+universe: "31-name rotation_universe broad panel + SPY + fixed sleeve [TLT, GLD, SLV, HYG, UUP], daily OHLCV 2019-2026 (dropna-aligned, T=1910 bars)"
+hypothesis: "Rotation timing edge via dispersion-gated entries + extended stress hold periods (30d minimum) reduces whipsaw entries and improves permutation p-value below 0.05 while maintaining decay-adjusted Sharpe > 0.5"
+mechanism: "Dispersion filter admits only high-conviction stress entries; 30-day minimum stress hold prevents overstaying costs; portfolio vol-target stabilizes returns"
+parameter_grid:
+  calm_lookback: [252]
+  calm_skip: [21]
+  calm_decile: [0.1]
+  calm_top_n: [4]
+  calm_slots: [5]
+  fill_asset: ["SPY"]
+  calm_vol_target_ann: [0.15]
+  calm_vol_lookback: [63]
+  calm_scale_min: [0.5]
+  calm_scale_max: [1.0]
+  port_vol_target_ann: [0.15]
+  port_vol_lookback: [63]
+  port_scale_min: [0.5]
+  port_scale_max: [1.0]
+  stress_sma_slow: [200]
+  stress_trigger_60d: [-0.08, -0.10]
+  stress_beta_lookback: [252]
+  stress_defensive_k: [4]
+  stress_defensive_sleeve: [["TLT", "GLD", "SLV", "HYG", "UUP"]]
+  stress_selection: ["monthly_month_end"]
+  dispersion_fast_window: [63]
+  dispersion_fast_stat: ["mean"]
+  dispersion_slow_window: [252]
+  dispersion_slow_stat: ["median"]
+  dispersion_scope: ["calm_to_stress_entries_only"]
+  exit_delay_trading_days: [21, 30, 42]
+  fam_trials_N: [60]
+parameter_selection_rule: "max OOS Sharpe, then deflate for N trials via DSR"
+indicator_definitions:
+  formation_return: "252d cumulative return with 21d skip"
+  dispersion_filter: "trailing-63d mean > trailing-252d median at trigger close"
+  exit_delay: "forward-N-bar dilation of gated stress series (past-only shifts)"
+gate_thresholds:
+  G1_sharpe_min: 0.5
+  G2_max_dd: 0.35
+  G3_oos_sharpe_min: 0.5
+  G4_perm_p_max: 0.05
+  G5_wf_min: true
+  G6_excess_min: 0.0
+  G7_decay_sharpe_min: 0.5
+benchmark_definition: "SPY identical-window twin (1910 bars)"
+fee_model_spec:
+  commission: 0.0
+  slippage_bps: 5
+  vol_scalar_scale: 2
+  vol_scalar_cap: 2
+  settlement: "T+1"
+sample_split_rule:
+  is_start: "2019-01-02"
+  is_end: "2026-08-07"
+  oos_split: 0.3
+  wf_folds: 3
+  wf_purge: 21
+  wf_embargo: 21
+trial_count: 60
+multiple_testing_correction: "Benjamini-Hochberg FDR"
+permutation_details:
+  method: "circular_shift_entry_signals"
+  n_permutations: 200
+  block_size: 21
+walk_forward_windows:
+  n_folds: 3
+  purge: 21
+  embargo: 21
+  expanding: true
+data_version: "market_data_2019_2026_v1"
+universe_hash: "rotation_universe_v1"
+point_in_time_flag: true
+code_version: "git_sha_placeholder"
+seed: 7
+replication_instructions: "Run hunt_rotation_H29.py with exit_delay=30,42"
+cost_sensitivity: [0.5, 1.0, 2.0]
+regime_notes: "Dispersion filter reduces whipsaw; 30d exit delay prevents overstaying"
+known_limitations: "Small-N timing change; perm may move either way"
+next_steps: "If G4 passes, test 42d exit delay; if fails, test regime-filtered entries only"
+parent_hunt: "rotation_h29"

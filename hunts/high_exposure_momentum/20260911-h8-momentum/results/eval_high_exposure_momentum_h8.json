@@ -8,27 +8,27 @@
     "signal_refresh": "monthly"
   },
   "metrics": {
-    "sharpe": 1.1465635070318958,
-    "cagr": 0.17098483692749045,
-    "max_dd": 0.24608378383149054,
-    "oos_sharpe": 1.3639263619990079,
-    "excess": -14.7,
-    "tmin": 0.9885,
-    "dsr": 0.6415,
-    "dsr_fam_N56": 0.7974,
-    "dsr_lineage": 0.6415,
+    "sharpe": 1.253098942410196,
+    "cagr": 0.17749197742206668,
+    "max_dd": 0.2456929959099807,
+    "oos_sharpe": 1.5976531077388607,
+    "excess": 110.21,
+    "tmin": 0.9925,
+    "dsr": 0.8993,
+    "dsr_fam_N56": 0.9597,
+    "dsr_lineage": 0.8993,
     "trips": 12,
     "trades": 12,
-    "perm_p": 0.695,
+    "perm_p": 0.305,
     "boot_p": 0.0,
-    "n_bars": 1910,
+    "n_bars": 2663,
     "fam_trials": 56,
     "regime_coverage": {
-      "bull_sharpe": 1.8534,
-      "covid_sharpe": -0.7254,
-      "bear_sharpe": -0.713,
-      "bull_2023_2024_sharpe": 2.2894,
-      "sideways_sharpe": -0.713
+      "bull_sharpe": 2.2095,
+      "covid_sharpe": -0.7296,
+      "bear_sharpe": -0.7129,
+      "bull_2023_2024_sharpe": 2.2893,
+      "sideways_sharpe": -0.7129
     },
     "regime_warn": true
   },
@@ -40,7 +40,7 @@
         "sharpe_min": true,
         "max_dd_max": true,
         "oos_min": true,
-        "excess_min": false,
+        "excess_min": true,
         "dsr_min": false,
         "tmin_min": true
       },
@@ -49,26 +49,26 @@
   },
   "overlays": {
     "wf_3fold_oos": [
-      1.3278,
-      0.7746,
-      1.4293
+      1.7141,
+      0.8116,
+      1.6619
     ],
-    "wf_mean_oos": 1.1772,
+    "wf_mean_oos": 1.3959,
     "wf_ok": true,
     "cpcv_proxy_paths": [
-      0.8812,
-      1.3645,
-      1.126,
-      1.2161,
-      0.8793,
-      1.7045
+      1.3664,
+      1.3898,
+      1.8433,
+      0.9044,
+      1.1678,
+      1.1344
     ],
-    "cpcv_mean": 1.1953,
-    "cpcv_min": 0.8793,
+    "cpcv_mean": 1.301,
+    "cpcv_min": 0.9044,
     "cpcv_frac_pos": 1.0,
     "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge"
   },
-  "L1_pass": false,
+  "L1_pass": true,
   "L2_Track5_pass": false,
   "verdict": "HONEST_ABANDON",
   "paper_only": true

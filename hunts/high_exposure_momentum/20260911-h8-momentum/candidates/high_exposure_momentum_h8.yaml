@@ -3,7 +3,7 @@ name: "High-Exposure Momentum H8 (per-name SMA50/200 own-trend long/half, monthl
 family: high_exposure_momentum
 venue: alpaca
 universe: "31-symbol rotation_universe panel (config/universe.json; SPY excluded, twin benchmark only), daily OHLCV 2019-2026"
-pre_registration_ref: "docs/data/cycle23_prereg_high_exposure_momentum.md (freeze BEFORE backtest; bytes frozen)"
+pre_registration_ref: "docs/data/cycle23_prereg_high_exposure_momentum.md"
 gates_passed: "0/5"
 verdict: "PENDING"
 eval_records: "hunts/high_exposure_momentum/20260911-h8-momentum/results/eval_high_exposure_momentum_h8.json"

@@ -1,0 +1,17 @@
+{
+  "spec_id": "spy_sma200_vol20cap25",
+  "failure": "L1 sharpe/DD/excess",
+  "metrics": {
+    "sharpe": 0.9577219518811185,
+    "cagr": 0.10869568378858308,
+    "max_dd": 0.2106053102189156,
+    "oos": 1.5108417912074403,
+    "trips": 47,
+    "trades": 94,
+    "excess": -154.39,
+    "tmin": 0.7732,
+    "n_bars": 2663,
+    "dsr": 0.7854,
+    "perm_p": 0.075,
+    "boot_p": 0.0,
+    "net": 

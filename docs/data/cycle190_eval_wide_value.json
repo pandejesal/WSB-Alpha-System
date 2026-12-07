@@ -1,0 +1,64 @@
+{
+  "family": "wide_value",
+  "id": "wide_value_top10",
+  "cycle": 190,
+  "parent": "wide_factor_top10 (cycle186, composite)",
+  "pre_registration_ref": "docs/data/cycle190_prereg_wide_value.md",
+  "code_sha16": "d5d42d1989999454",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 0.7276858810139467,
+    "cagr": 0.2610134302276117,
+    "max_dd": 0.6315920982139434,
+    "oos": 0.8524236975705103,
+    "trips": 52,
+    "trades": 104,
+    "excess": 234.5,
+    "tmin": 0.889,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.4715,
+    "dsr_100": 0.2985,
+    "perm_p": 0.55,
+    "boot_p": 0.04,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 2.5193 >= 1.5",
+    "check_tracks": [],
+    "params": {
+      "sma": 200,
+      "top_n": 10,
+      "grid": "monthly"
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 0.8141478824240079,
+    "consistency_score": 2.5193008206972656,
+    "windows_tested": 26,
+    "positive_windows": 19,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 2.5193 >= 1.5"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "Sharpe 0.73 < 0.8 (near-miss)",
+    "maxDD 0.63 (2020 lockdown value crash: traps)",
+    "perm_p 0.55",
+    "WF FAILED"
+  ],
+  "gates_table": {
+    "G1": "0.73 FAIL",
+    "G2": "0.63 FAIL",
+    "G3": "0.85 PASS",
+    "G4": "52 PASS",
+    "G5_perm": "0.55 FAIL",
+    "G5_SPY": "+235 PASS",
+    "G5_dsr": "0.47 PASS",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "wide deep-value top-10 (106-stock)"
+}

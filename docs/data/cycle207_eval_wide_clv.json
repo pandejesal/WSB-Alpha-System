@@ -1,0 +1,62 @@
+{
+  "family": "accumulation_clv",
+  "id": "wide_clv_accum",
+  "cycle": 207,
+  "parent": "none (virgin micro-content)",
+  "pre_registration_ref": "docs/data/cycle207_prereg_wide_clv.md",
+  "code_sha16": "70b62459175a57f7",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 0.8161206736816846,
+    "cagr": 0.19291128466345153,
+    "max_dd": 0.43466650604429824,
+    "oos": 0.9264204337426254,
+    "trips": 59,
+    "trades": 118,
+    "excess": 35.3,
+    "tmin": 0.9885,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.568,
+    "dsr_100": 0.3875,
+    "perm_p": 0.67,
+    "boot_p": 0.005,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 1.9601 >= 1.5; positive 17/26 < 18 (2/3)",
+    "check_tracks": [],
+    "params": {
+      "clv_window": 63,
+      "top_n": 10
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 1.003537913620115,
+    "consistency_score": 1.9601393239255267,
+    "windows_tested": 26,
+    "positive_windows": 17,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 1.9601 >= 1.5; positive 17/26 < 18 (2/3)"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "maxDD 0.435 > 0.35",
+    "perm_p 0.67",
+    "WF FAILED consistency 1.96"
+  ],
+  "gates_table": {
+    "G1": "0.816 PASS",
+    "G2": "0.435 FAIL",
+    "G3": "0.93 PASS",
+    "G4": "59 PASS",
+    "G5_perm": "0.67 FAIL",
+    "G5_SPY": "+35 PASS",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "wide CLV-accumulation top-10 (106-stock)",
+  "window_note": "Recorded run uses prereg 1910-bar 2019+ window. A prior 1954-bar run (extended files loaded by mistake) gave near-identical DD (0.43466) and is discarded as superseded; prereg window governs."
+}

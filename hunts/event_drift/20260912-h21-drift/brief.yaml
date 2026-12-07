@@ -1,0 +1,45 @@
+family: event_drift
+run_id: 20260912-h21-drift
+variant: event_drift_h21
+universe: "Post-jump drift windows on LOCAL panel: 34-symbol market_data_2019_2026/ohlcv/instruments.csv panel x current-vintage OHLCV, jumps recomputed as z>=+2.5 positive-only on lineage master-aligned closes; master calendar = SPY 1910 bars 2019-01-02..2026-08-07; identical-window SPY twin for excess; local ONLY, no network"
+hypothesis: "H20 long-only drift (|z|>=2.5 positive, N=21, K=20, T+1, SPY-fill, W5) GATED by dispersion regime: take jump-drift positions ONLY when trailing-63d mean dispersion is above its trailing-252d median (high-dispersion regime, past-only at event close), otherwise hold SPY (never cash). DH1 verified: dispersion Spearman IC +0.07 p=0.040 (high cross-sectional vol -> positive drift); features hunts/data_hunt_20260911/breadth_features_20260912.csv. H20 (cycle188, HONEST_ABANDON) is closest Track-8 run (sharpe 1.1432/dd 0.3247/oos/excess +156.38pp/perm 0.025 PASS, ONLY dsr 0.5678 FAIL; streak dsr 0.41->0.50->0.57). Thesis, economically motivated not tuned: drift alpha concentrates when cross-sectional vol is high (verified IC direction); filtering low-dispersion episodes cuts dead-weight trades, lifting net Sharpe toward 1.29 while keeping trips>=10. Regime rule FROZEN pre-backtest, one config, zero search: regime at event close = mean(disp[prior 63 bars incl event bar]) > median(disp[prior 252 bars incl event bar]); needs >=252 prior dispersion bars else regime=False (SPY fill, fail-closed past-only). Pre-freeze inventory (mechanical scan, no backtest): H20 448 usable N=21 episodes cut by regime filter; expect high-dispersion fraction ~50% (~220 usable) >> 15-episode starvation bar -> PROCEED to freeze; if filtered usable <15, ABANDON pre-freeze with reason and zero backtest."
+acceptance: "Edge claim pre-registered via preregister freeze BEFORE backtest and verified; YAML validates via strategy_registry.validate_spec(spec, filepath) 2-arg; GATESPEC38 Track 8 absolute_return_focus full conjunction: sharpe >= 0.65 AND max_dd <= 0.35 AND oos >= 0.40 AND excess >= +0.20pp AND dsr >= 0.75 (fail-closed min of lineage-N and program-N=383 per H16 precedent) AND trips >= 10 (trips = completed FILTERED event holding episodes, each a genuine entry+exit round trip; REPORT filtered-episode count + sleeve occupancy + turnover_bars vs H20 448-episode unfiltered baseline); perm_p <= 0.05 AND boot_p <= 0.05 (event-schedule circular-shift K=200 seed 7 = lineage perm generalized to event time incl regime gate recomputed on shifted schedule past-only, + lineage-identical stationary bootstrap on net); WF 3-fold overlay mean fold OOS >= 0.40; CPCV-proxy overlay (4 blocks/6 paths, no embargo, disclosed); verdict recorded via BARE preregister.py record (HONEST_ABANDON allowed). Promote ONLY on full conjunction, status PAPER ONLY, atomic tmp+replace. Track 5 high_exposure_momentum carried as watch (tmin>=0.70 structural; dsr>=0.90 harder)."
+kill_criteria: "Any Track 8 term fails (in particular DSR < 0.75 multiple-testing wall), or perm/boot p > 0.05, or WF mean OOS < 0.40, or usable filtered episodes <10 (pre-freeze starvation <15) -> HONEST_ABANDON, family retired to TABOO ledger, no silent overwrite, registry.json untouched by hand (BARE record may append one inert inactive row per sanctioned path, zero live impact)."
+dedup: "H17 combo (N=10/K=10/filed-|z|>=3.671 long-only), H18 combo (N=10/K=20/recomputed-z2.5-positive-only long-only, 448 episodes), H19 combo (N=10/K=20-per-side long-short both-tails), H20 combo (N=21/K=20/recomputed-z2.5-positive-only long-only UNFILTERED, 448 episodes) are TABOO and NOT reused: H21 differs by dispersion-regime gating (high-dispersion episodes only, past-only 63d-mean vs 252d-median rule, otherwise SPY) on the H20 N=21/K=20/T+1/W5/SPY-fill base. Registry READ ONLY, engine-owned, never hand-edited. Nearest other row us_pead_top5/event_driven/ported is EARNINGS-CALENDAR-driven (yfinance earnings dates + EPS-surprise>=0 + hold-5d + max-5 + cash remainder); H21 differs on EVERY dimension: event source (exogenous price jumps incl macro/crash, not earnings dates), direction rule (jump-direction continuation long-positive-only, not surprise-filtered), holding (21d slow-drift, not 5d), fill (SPY always-invested tmin=1.0, not cash), plus dispersion-regime gate (verified breadth feature, not price rule). H1-H16 TABOO contains no jump-event signal: H2/H4/H6/H8/H10/H11/H12 momentum/formation/SMA/breakout/inv-vol/dual-trend (continuous-price rules); H1/H3/H5/H7/H9 tail-sentinel stress-rotation INTO-legs; H13 breadth-timing (uses breadth features as TIMING overlay, not as event-regime gate on jumps); H14/H15 ensembles; H16 spy_ltrend w298; GA bagged-tilt-ensemble; C-series factor/wsb/mom-LS/xasset/stress/pairs/wide-mom."
+edge_gate_params:
+  track: absolute_return_focus
+  primary_track: absolute_return_focus
+  watch_track: high_exposure_momentum
+  sharpe_min: 0.65
+  max_dd_max: 0.35
+  oos_min: 0.40
+  excess_min: 0.20
+  dsr_min: 0.75
+  trips_min: 10
+  perm_p_max: 0.05
+  boot_p_max: 0.05
+  h21_params:
+    event_universe: instruments_csv_34_symbol_panel_current_vintage
+    jump_definition: recomputed_z_ge_2.5_positive_only_master_aligned
+    jump_formula: r_is_pct_change_sigma20_is_rolling20_std_ddof1_min20_incl_event_bar
+    hold_days_N: 21
+    max_concurrent_K: 20
+    kcap_rule: earliest_entry_first_ties_event_date_symbol_overflow_SPY_filled
+    direction: jump_continuation_long_positive_only
+    negative_nonpositive_rule: SPY_fill_no_shorts_mandate
+    regime_gate: dispersion_high_only_trailing63d_mean_gt_trailing252d_median_past_only_event_close_otherwise_SPY
+    regime_feature: hunts/data_hunt_20260911/breadth_features_20260912.csv_dispersion
+    regime_windows: trailing63d_mean_vs_trailing252d_median_min252_bars_else_SPY_fill
+    excluded_pre_freeze: universe_guard_11_via_lineage_load_csv_W13_filter_incl_VIX_spot_plus_tail_N21
+    starvation_bar: 15
+    exec_delay: 1
+    fill: SPY_always_invested_tmin_1.0_never_cash
+    fam_trials_N: lineage_via_dsr_n_trials_AND_program_383_failclosed_min
+  cost_model: "tiered W5 per-leg on leg's own closes (equity tier; BTC tier for BTC/ETH legs via same _tiered_cost_bps selector for BTC/ETH), SPY-fill equity tier, turnover incl. initial build (lineage mirror)"
+  benchmarks: ["SPY identical window twin", "WF 3-fold", "CPCV-proxy 4 blocks/6 paths", "event-schedule circular-shift perm K=200 seed 7 incl regime-gate recompute", "stationary bootstrap (lineage fn)"]
+honesty_notes:
+  - "sigma20 INCLUDES the event bar (C_scan_events.py window i-19..i, lineage rolling-20 min-20 ddof=1): close-knowable at the event close, so T+1 entry has zero lookahead. Disclosed, not redefined."
+  - "Regime uses dispersion values up to and INCLUDING the event bar only (past-only at event close, knowable before T+1 entry): no future dispersion, no future returns. Regime series from verified DH1 breadth CSV reindexed to master with ffill; first master bar NaN -> regime False (SPY fill, fail-closed)."
+  - "Jumps recomputed on the lineage master-aligned (ffill) closes, NOT on symbols' own-bar calendars: for 1910-bar symbols identical when calendars match; crypto weekend bars fold via ffill (lineage mirror). Mechanical frozen rule, zero search."
+  - "Full 34-symbol panel scanned with NO top-120 cap and NO amp trigger (pure z>=+2.5, positive-only): 11 symbols unloadable via lineage W13 universe filter (^VIX spot among them, auto-excluded as unholdable). N=21 needs 21 post-event master bars (tail-cutoff); regime gate further filters to high-dispersion episodes only; pre-freeze count decides PROCEED vs ABANDON."
+  - "ONE frozen config, zero post-freeze search: DSR gated at fail-closed min(lineage-N, program-N=383). N=21 from 1-month trading calendar (PEAD first-month window); 63d/252d regime windows from 3-month/half-year trading calendar (standard lookbacks), NOT from backtest tuning."

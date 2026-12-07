@@ -20,19 +20,27 @@
     "dd_cap_choice": "(c) looser -8% single-trigger + 0.5x INTO-leg cap on sleeve 60d DD>10%"
   },
   "metrics": {
-    "sharpe": 1.0043984081033293,
-    "cagr": 0.13754020269111056,
-    "max_dd": 0.3050065745887335,
-    "oos_sharpe": 1.419562418190139,
-    "excess": -79.93,
-    "tmin": 0.9995,
-    "dsr": 0.6733,
-    "trips": 23,
-    "trades": 47,
-    "perm_p": 0.185,
-    "boot_p": 0.005,
-    "n_bars": 1910,
-    "fam_trials": 55
+    "sharpe": 0.9186791541615124,
+    "cagr": 0.12185034364036484,
+    "max_dd": 0.3033227612841952,
+    "oos_sharpe": 1.4944572307244472,
+    "excess": -114.89,
+    "tmin": 0.9996,
+    "dsr": 0.7488,
+    "trips": 27,
+    "trades": 55,
+    "perm_p": 0.165,
+    "boot_p": 0.0,
+    "n_bars": 2663,
+    "fam_trials": 55,
+    "perm_n": 200,
+    "perm_method": "circular-shift joint position matrix K=200 seed 7",
+    "strict_framework": "strict-2026-09-22",
+    "strict_missing": [
+      "oos_tstat (HAC)",
+      "cost_haircut (net/gross)",
+      "cpcv_signal_level+purge/embargo"
+    ]
   },
   "tracks_cleared": [],
   "tracks": {
@@ -63,22 +71,22 @@
   },
   "overlays": {
     "wf_3fold_oos": [
-      1.5626,
-      -0.0699,
-      1.4324
+      1.0889,
+      0.3553,
+      1.4491
     ],
-    "wf_mean_oos": 0.975,
+    "wf_mean_oos": 0.9644,
     "wf_ok": true,
     "cpcv_proxy_paths": [
-      0.681,
-      1.3454,
-      1.3002,
-      0.6734,
-      0.6137,
-      1.4047
+      1.1062,
+      0.5942,
+      1.4443,
+      0.5082,
+      1.2013,
+      0.713
     ],
-    "cpcv_mean": 1.0031,
-    "cpcv_min": 0.6137,
+    "cpcv_mean": 0.9279,
+    "cpcv_min": 0.5082,
     "cpcv_frac_pos": 1.0,
     "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge"
   },

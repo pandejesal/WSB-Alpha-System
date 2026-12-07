@@ -1,0 +1,16 @@
+{
+  "strategies": [
+    {
+      "id": "rotation_h26",
+      "name": "Rotation H26 (H24 vol-persistence calm x duration/metals-4 stress, H9-loose trigger + 2-day confirmation, always-invested)",
+      "family": "high_exposure_momentum",
+      "venue": "alpaca",
+      "spec_file": "hunts/rotation/20260912-h26-rotation/candidates/rotation_h26.yaml",
+      "gates_passed": "0/5",
+      "rank": 1,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data\\cycle194_eval_high_exposure_momentum_HONEST_ABANDON-6b387705.json"
+    }
+  ]
+}

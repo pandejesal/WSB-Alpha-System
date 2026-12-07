@@ -1,0 +1,88 @@
+{
+  "id": "spy_ltrend_h16",
+  "family": "spy_ltrend",
+  "params": {
+    "window": 298,
+    "exec_delay": 1,
+    "warmup_bars": 298
+  },
+  "metrics": {
+    "sharpe": 1.0730360378091535,
+    "cagr": 0.12780794453117728,
+    "max_dd": 0.18740354453674446,
+    "oos_sharpe": 1.4317401942782877,
+    "excess": -96.62,
+    "tmin": 0.6906,
+    "dsr": 0.49143511036814247,
+    "dsr_N1": 0.9984,
+    "dsr_N215": 0.5639,
+    "dsr_N383": 0.4914,
+    "dsr_lineage": 0.5639,
+    "trips": 10,
+    "trades": 21,
+    "perm_p": 0.055,
+    "boot_p": 0.0,
+    "n_bars": 1910,
+    "fam_trials": "honest_selection_N383_and_lineage",
+    "regime_coverage": {
+      "bull_sharpe": 0.0,
+      "covid_sharpe": -2.2229,
+      "bear_sharpe": -1.5352,
+      "bull_2023_2024_sharpe": 1.6293,
+      "sideways_sharpe": -1.5352
+    },
+    "regime_warn": true
+  },
+  "tracks_cleared": [],
+  "tracks": {
+    "high_exposure_momentum": {
+      "passed": false,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": true,
+        "oos_min": true,
+        "excess_min": false,
+        "dsr_min": false,
+        "tmin_min": false
+      },
+      "archetype": "High time-in-market momentum / trend-following"
+    },
+    "tail_risk_sentinel_watch": {
+      "passed": false,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": true,
+        "oos_min": true,
+        "excess_min": false,
+        "dsr_min": false,
+        "trips_min": true
+      },
+      "archetype": "Asymmetric downside hedge / crisis alpha overlay"
+    }
+  },
+  "overlays": {
+    "wf_3fold_oos": [
+      1.3574,
+      0.3665,
+      1.4417
+    ],
+    "wf_mean_oos": 1.0552,
+    "wf_ok": true,
+    "cpcv_proxy_paths": [
+      0.7121,
+      1.1545,
+      1.1237,
+      1.0208,
+      1.0135,
+      1.411
+    ],
+    "cpcv_mean": 1.0726,
+    "cpcv_min": 0.7121,
+    "cpcv_frac_pos": 1.0,
+    "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge"
+  },
+  "L1_pass": false,
+  "L2_Track5_pass": false,
+  "verdict": "HONEST_ABANDON",
+  "paper_only": true
+}

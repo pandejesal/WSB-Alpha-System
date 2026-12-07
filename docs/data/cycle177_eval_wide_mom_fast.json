@@ -1,0 +1,64 @@
+{
+  "family": "wide_momentum",
+  "id": "wide_mom_fast63",
+  "cycle": 177,
+  "parent": "wide_mom_top10 (cycle173, sole-fail perm 0.115)",
+  "pre_registration_ref": "docs/data/cycle177_prereg_wide_mom_fast.md",
+  "code_sha16": "ed58fc09a7f833c3",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.0458520283240147,
+    "cagr": 0.34665426266307575,
+    "max_dd": 0.39740845025765464,
+    "oos": 1.176461476988609,
+    "trips": 58,
+    "trades": 116,
+    "excess": 608.84,
+    "tmin": 0.9785,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.7887,
+    "dsr_100": 0.6349,
+    "perm_p": 0.17,
+    "boot_p": 0.0,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 1.5706 >= 1.5",
+    "check_tracks": [],
+    "params": {
+      "lookback": 63,
+      "skip": 10,
+      "top_n": 10
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 1.2911579143709713,
+    "consistency_score": 1.5705813778316258,
+    "windows_tested": 26,
+    "positive_windows": 20,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 1.5706 >= 1.5"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "maxDD 0.397 > 0.35 (BREACH)",
+    "perm_p 0.17 > 0.05 (worse than 0.115)",
+    "WF FAILED consistency 1.57",
+    "trips 58 ~= parent 57: speed mechanism never engaged"
+  ],
+  "gates_table": {
+    "G1": "1.046 PASS",
+    "G2": "0.397 FAIL",
+    "G3": "1.18 PASS",
+    "G4": "58 PASS",
+    "G5_perm": "0.17 FAIL",
+    "G5_SPY": "+609 PASS",
+    "G5_dsr": "0.79 PASS",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "wide MOM 63d/skip10 fast formation (106-stock)"
+}

@@ -1,0 +1,66 @@
+{
+  "family": "mean_reversion_rsi2",
+  "id": "wide_rsi2_oversold",
+  "cycle": 183,
+  "parent": "none (new family per user other-way order)",
+  "pre_registration_ref": "docs/data/cycle183_prereg_wide_rsi2.md",
+  "code_sha16": "0a36994fddd43910",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 0.4935003828951196,
+    "cagr": 0.11480042360104914,
+    "max_dd": 0.5983528685884478,
+    "oos": 0.29882886554466864,
+    "trips": 1903,
+    "trades": 3806,
+    "excess": -117.56,
+    "tmin": 0.9979,
+    "n_bars": 1910,
+    "names": 106,
+    "turnover_day": 1.0509,
+    "dsr": 0.2372,
+    "dsr_100": 0.1205,
+    "perm_p": 0.04,
+    "boot_p": 0.13,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 4.2608 >= 1.5; positive 15/26 < 18 (2/3)",
+    "check_tracks": [],
+    "params": {
+      "rsi_n": 2,
+      "top_n": 10,
+      "grid": "daily"
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 0.51727381613991,
+    "consistency_score": 4.260770974170558,
+    "windows_tested": 26,
+    "positive_windows": 15,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 4.2608 >= 1.5; positive 15/26 < 18 (2/3)"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "Sharpe 0.49 (turnover 105pct/day eats edge)",
+    "maxDD 0.60 (knives)",
+    "OOS 0.30",
+    "excess -118",
+    "boot 0.13 + WF FAILED"
+  ],
+  "gates_table": {
+    "G1": "0.49 FAIL",
+    "G2": "0.60 FAIL",
+    "G3": "0.30 FAIL",
+    "G4": "1903 PASS",
+    "G5_perm": "0.04 PASS (first ever)",
+    "G5_SPY": "-118 FAIL",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "wide RSI(2) oversold top-10 daily (106-stock)",
+  "method_win": "perm CONFIRMED passable on wide panel (loser-buying nulls bleed at 0.04). A perm pass does not imply profitability."
+}

@@ -139,5 +139,50 @@ def main_loop():
             time.sleep(1)
         log(f"iter {iteration} done, sleep 30s")
         time.sleep(30)
+def normalize_spec_pointer(ypath, root=None):
+    """Canonical spec pointer: posix-style path of ypath relative to root.
+
+    Contract (tests/test_engine_prune_hygiene.py): the returned pointer must
+    contain no backslashes and must resolve to a real file under root.
+    Fail-closed: pointers escaping root fall back to the plain posix name.
+    """
+    p = pathlib.Path(ypath)
+    if root is not None:
+        try:
+            return p.resolve().relative_to(pathlib.Path(root).resolve()).as_posix()
+        except Exception:
+            pass
+    return p.as_posix().replace("\\", "/")
+
+
+def append_promotion(reg_path, entry, root=None):
+    """Append a promotion entry to a registry file iff its spec YAML exists.
+
+    Returns True and persists the entry only when entry["spec_file"]
+    resolves to a real file under root; otherwise appends nothing and
+    returns False (fail-closed: ghosts never enter the registry).
+    """
+    try:
+        ptr = (entry.get("spec_file") or "").replace("\\", "/")
+        if not ptr:
+            return False
+        base = pathlib.Path(root) if root is not None else ROOT
+        candidate = pathlib.Path(ptr)
+        spec_path = candidate if candidate.is_absolute() else base / ptr
+        if not spec_path.is_file():
+            return False
+        reg_path = pathlib.Path(reg_path)
+        reg = json.loads(reg_path.read_text(encoding="utf-8"))
+        if not isinstance(reg.get("strategies"), list):
+            return False
+        stored = dict(entry)
+        stored["spec_file"] = ptr
+        reg["strategies"].append(stored)
+        reg_path.write_text(json.dumps(reg, indent=2), encoding="utf-8")
+        return True
+    except Exception:
+        return False
+
+
 if __name__=="__main__":
     main_loop()

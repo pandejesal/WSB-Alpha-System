@@ -1,0 +1,68 @@
+{
+  "family": "wide_momentum_kelly",
+  "id": "wide_mom_kelly",
+  "cycle": 191,
+  "parent": "wide_mom_top10 (cycle173, sole-fail perm 0.115)",
+  "pre_registration_ref": "docs/data/cycle191_prereg_wide_mom_kelly.md",
+  "code_sha16": "ceccbf1667a05d6d",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 0.8676847999444968,
+    "cagr": 0.23003631729761964,
+    "max_dd": 0.3266704265097416,
+    "oos": 0.9301172160162804,
+    "trips": 371,
+    "trades": 742,
+    "excess": 134.86,
+    "tmin": 0.9785,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.6229,
+    "dsr_100": 0.4427,
+    "perm_p": 0.275,
+    "boot_p": 0.02,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 2.0371 >= 1.5; positive 17/26 < 18 (2/3)",
+    "check_tracks": [],
+    "params": {
+      "lookback": 126,
+      "skip": 21,
+      "top_n": 10,
+      "kelly": "half-63d",
+      "clip": [
+        0.25,
+        1.0
+      ]
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 1.0173224849163534,
+    "consistency_score": 2.037075530462922,
+    "windows_tested": 26,
+    "positive_windows": 17,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 2.0371 >= 1.5; positive 17/26 < 18 (2/3)"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "perm_p 0.275 > 0.05 (worse than 0.115, as prereg predicted likely)",
+    "WF FAILED consistency 2.04",
+    "Kelly whipsaw scale + 371 trips drag: Sharpe 0.868 below parent 1.226"
+  ],
+  "gates_table": {
+    "G1": "0.868 PASS",
+    "G2": "0.327 PASS",
+    "G3": "0.93 PASS",
+    "G4": "371 PASS",
+    "G5_perm": "0.275 FAIL",
+    "G5_SPY": "+135 PASS",
+    "G5_dsr": "0.62 PASS",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "wide MOM top-10 + half-Kelly trailing scaling (106-stock)"
+}

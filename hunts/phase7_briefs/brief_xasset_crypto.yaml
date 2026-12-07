@@ -1,0 +1,64 @@
+family: xasset_crypto_regime
+venue: alpaca
+universe: "5 cross-asset ETFs [SPY, TLT, GLD, HYG, UUP] + crypto [BTC-USD, ETH-USD] from market_data_2019_2026/ohlcv/*.csv, daily OHLCV 2019-2026 (dropna-aligned, T=1910 bars)"
+hypothesis: "Cross-asset risk-parity trend following (own 200d SMA gate + inverse 63d vol weighting) with crypto inclusion captures diversification benefit across equity/bond/commodity/crypto regimes; always-invested with SPY fallback"
+mechanism: "Own-trend gate per asset (close > SMA200) filters regime; inverse-vol weighting allocates to trending assets; crypto adds uncorrelated return stream; SPY fallback ensures always-invested"
+parameter_grid:
+  legs: [["SPY", "TLT", "GLD", "HYG", "UUP", "BTC-USD", "ETH-USD"]]
+  trend_sma: [200]
+  vol_lookback: [63]
+  fam_trials_N: [1]
+  rebalance: ["monthly_month_end"]
+  exec_delay: [1]
+  zero_pass_fallback: ["equal_weight_all_7"]
+  warmup_fallback: ["SPY_1"]
+parameter_selection_rule: "max OOS Sharpe, then deflate for N trials via DSR"
+indicator_definitions:
+  trend_gate: "close > SMA200 (past-only, shift1)"
+  vol_weight: "1 / trailing_63d_daily_vol (floor 1e-6)"
+  fallback: "equal weight all passing legs; zero passing -> equal weight all"
+gate_thresholds:
+  G1_sharpe_min: 0.5
+  G2_max_dd: 0.35
+  G3_oos_sharpe_min: 0.5
+  G4_perm_p_max: 0.05
+  G5_wf_min: true
+  G6_excess_min: 0.0
+  G7_decay_sharpe_min: 0.5
+benchmark_definition: "SPY identical-window twin (1910 bars)"
+fee_model_spec:
+  commission: 0.0
+  slippage_bps: 5
+  vol_scalar_scale: 2
+  vol_scalar_cap: 2
+  settlement: "T+1"
+  crypto_funding_bps: 10
+sample_split_rule:
+  is_start: "2019-01-02"
+  is_end: "2026-08-07"
+  oos_split: 0.3
+  wf_folds: 3
+  wf_purge: 21
+  wf_embargo: 21
+trial_count: 1
+multiple_testing_correction: "Benjamini-Hochberg FDR"
+permutation_details:
+  method: "circular_shift_entry_signals"
+  n_permutations: 200
+  block_size: 21
+walk_forward_windows:
+  n_folds: 3
+  purge: 21
+  embargo: 21
+  expanding: true
+data_version: "market_data_2019_2026_v1"
+universe_hash: "xasset_crypto_v1"
+point_in_time_flag: true
+code_version: "git_sha_placeholder"
+seed: 7
+replication_instructions: "Run hunt_xasset_H33.py with crypto legs added"
+cost_sensitivity: [0.5, 1.0, 2.0]
+regime_notes: "Crypto data starts 2021; warmup fallback SPY=1 for 2019-2020"
+known_limitations: "Crypto data shorter history; funding costs not modeled in backtest"
+next_steps: "If passes, test dynamic crypto allocation; if fails, test equity-only with crypto hedge"
+parent_hunt: "xasset_h33"

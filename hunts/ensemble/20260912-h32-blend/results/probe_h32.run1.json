@@ -1,0 +1,172 @@
+{
+  "sleeve_L": {
+    "params": {
+      "window": 298,
+      "exec_delay": 1,
+      "warmup_bars": 298,
+      "signal": "1[close>SMA298.shift1]_warmup298flat_T1_W5"
+    },
+    "verify_vs_recorded": {
+      "sharpe": {
+        "rerun": 1.0730360378091524,
+        "recorded": 1.0730360378091524
+      },
+      "max_dd": {
+        "rerun": 0.18740354453674446,
+        "recorded": 0.18740354453674446
+      },
+      "oos": {
+        "rerun": 1.431740194278287,
+        "recorded": 1.431740194278287
+      },
+      "excess": {
+        "rerun": -96.62,
+        "recorded": -96.62
+      },
+      "tmin": {
+        "rerun": 0.6906,
+        "recorded": 0.6906
+      },
+      "trips": {
+        "rerun": 10,
+        "recorded": 10
+      },
+      "perm_p": {
+        "rerun": 0.055,
+        "recorded": 0.055
+      },
+      "boot_p": {
+        "rerun": 0.0,
+        "recorded": 0.0
+      },
+      "n_bars": {
+        "rerun": 1910,
+        "recorded": 1910
+      }
+    },
+    "match": true,
+    "metrics": {
+      "sharpe": 1.0730360378091524,
+      "cagr": 0.12780794453117728,
+      "max_dd": 0.18740354453674446,
+      "oos": 1.431740194278287,
+      "excess": -96.62,
+      "tmin": 0.6906,
+      "dsr": 0.4914,
+      "trips": 10,
+      "perm_p": 0.055,
+      "boot_p": 0.0,
+      "n_bars": 1910
+    }
+  },
+  "sleeve_R": {
+    "params": {
+      "calm_lookback": 252,
+      "calm_skip": 21,
+      "calm_decile": 0.1,
+      "calm_top_n": 4,
+      "calm_slots": 5,
+      "fill_asset": "SPY",
+      "calm_vol_target_ann": 0.15,
+      "calm_vol_lookback": 63,
+      "calm_scale_min": 0.5,
+      "calm_scale_max": 1.0,
+      "port_vol_target_ann": 0.15,
+      "port_vol_lookback": 63,
+      "port_scale_min": 0.5,
+      "port_scale_max": 1.0,
+      "stress_sma_slow": 200,
+      "stress_trigger_60d": -0.08,
+      "stress_beta_lookback": 252,
+      "stress_k": 4,
+      "disp_fast": 63,
+      "disp_slow": 252,
+      "deep_r60": -0.15,
+      "shallow_stress_w": 0.5,
+      "shallow_calm_w": 0.5,
+      "defensive_sleeve": [
+        "TLT",
+        "GLD",
+        "SLV",
+        "HYG",
+        "UUP"
+      ],
+      "fam_trials_N": 61
+    },
+    "verify_vs_recorded": {
+      "sharpe": {
+        "rerun": 1.5925245164129316,
+        "recorded": 1.5925245164129316
+      },
+      "max_dd": {
+        "rerun": 0.20795603874804505,
+        "recorded": 0.20795603874804505
+      },
+      "oos": {
+        "rerun": 1.7295596273265168,
+        "recorded": 1.7295596273265168
+      },
+      "excess": {
+        "rerun": 234.37,
+        "recorded": 234.37
+      },
+      "tmin": {
+        "rerun": 0.9995,
+        "recorded": 0.9995
+      },
+      "trips": {
+        "rerun": 12,
+        "recorded": 12
+      },
+      "perm_p": {
+        "rerun": 0.075,
+        "recorded": 0.075
+      },
+      "boot_p": {
+        "rerun": 0.0,
+        "recorded": 0.0
+      },
+      "n_bars": {
+        "rerun": 1910,
+        "recorded": 1910
+      }
+    },
+    "match": true,
+    "metrics": {
+      "sharpe": 1.5925245164129316,
+      "cagr": 0.2609751301333867,
+      "max_dd": 0.20795603874804505,
+      "oos": 1.7295596273265168,
+      "excess": 234.37,
+      "tmin": 0.9995,
+      "dsr": 0.9433,
+      "trips": 12,
+      "perm_p": 0.075,
+      "boot_p": 0.0,
+      "n_bars": 1910
+    },
+    "diag": {
+      "deep_eps": 3,
+      "shallow_eps": 11,
+      "admitted": 14,
+      "usable_admitted": 14
+    }
+  },
+  "identical_window_n": 1910,
+  "inter_sleeve_rho_all": 0.6646,
+  "inter_sleeve_rho_covid": 0.0504,
+  "inter_sleeve_rho_bear2022": 0.4144,
+  "corr_gate": {
+    "threshold": 0.5,
+    "pass": false
+  },
+  "risk_parity": {
+    "volL_trail63": 0.1021,
+    "volR_trail63": 0.1506,
+    "wL": 0.5959,
+    "wR": 0.4041
+  },
+  "decision": "ABANDON",
+  "reason": "ABANDON: inter-sleeve rho 0.6646 >= 0.5 (no diversification; ensemble thesis dead for this pair)",
+  "paper_only": true
+}

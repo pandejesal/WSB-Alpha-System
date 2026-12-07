@@ -1,0 +1,98 @@
+{
+  "id": "event_drift_h17",
+  "family": "event_drift",
+  "params": {
+    "hold_days_N": 10,
+    "max_concurrent_K": 10,
+    "exec_delay": 1,
+    "direction": "jump_continuation_long_positive_only",
+    "jump_definition": "filed_events_all_as_is_effective_|z|>=3.671",
+    "fill": "SPY_always_invested"
+  },
+  "bridge": {
+    "filed": 120,
+    "negative_kind_spyfill": 46,
+    "universe_guard": 11,
+    "date_missing": 2,
+    "tail_cutoff": 2,
+    "episodes": 59
+  },
+  "metrics": {
+    "sharpe": 0.9955019738778765,
+    "cagr": 0.1890417118321548,
+    "max_dd": 0.33793819113402723,
+    "oos_sharpe": 1.3898420003873586,
+    "excess": 25.76,
+    "tmin": 1.0,
+    "dsr": 0.40741752055060587,
+    "dsr_N1": 0.9969,
+    "dsr_lineage": 0.4793,
+    "dsr_N383": 0.4074,
+    "dsr_lineage_N": 215,
+    "trips_episodes": 59,
+    "perm_p": 0.125,
+    "boot_p": 0.0,
+    "n_bars": 1910,
+    "fam_trials": "failclosed_min_lineage_program383",
+    "regime_coverage": {
+      "bull_sharpe": 2.2973,
+      "covid_sharpe": -0.8128,
+      "bear_sharpe": -0.702,
+      "bull_2023_2024_sharpe": 1.8846,
+      "sideways_sharpe": -0.702
+    }
+  },
+  "tracks_cleared": [],
+  "tracks": {
+    "absolute_return_focus": {
+      "passed": false,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": true,
+        "oos_min": true,
+        "excess_min": true,
+        "dsr_min": false,
+        "trips_min": true
+      },
+      "archetype": "Absolute-return focused timing or rotation"
+    },
+    "high_exposure_momentum_watch": {
+      "passed": false,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": true,
+        "oos_min": true,
+        "excess_min": true,
+        "dsr_min": false,
+        "tmin_min": true
+      },
+      "archetype": "High time-in-market momentum / trend-following"
+    }
+  },
+  "overlays": {
+    "wf_3fold_oos": [
+      1.171,
+      0.4441,
+      1.4022
+    ],
+    "wf_mean_oos": 1.0058,
+    "wf_ok": true,
+    "cpcv_proxy_paths": [
+      0.6261,
+      1.2078,
+      1.0983,
+      0.8806,
+      0.7597,
+      1.5294
+    ],
+    "cpcv_mean": 1.017,
+    "cpcv_min": 0.6261,
+    "cpcv_frac_pos": 1.0,
+    "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge",
+    "perm_disclosure": "event-schedule circular-shift K=200 seed 7, full rebuild incl costs"
+  },
+  "L1_pass": true,
+  "L2_Track8_pass": false,
+  "verdict": "HONEST_ABANDON",
+  "paper_only": true
+}

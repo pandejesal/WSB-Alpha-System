@@ -1,0 +1,66 @@
+{
+  "family": "structural_blend",
+  "id": "halfbase_mom50",
+  "cycle": 210,
+  "parent": "wide_mom_top10 (c173) + L085 prescription",
+  "pre_registration_ref": "docs/data/cycle210_prereg_halfbase_mom.md",
+  "code_sha16": "2968da2e2447f8ba",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.2259411808896947,
+    "cagr": 0.3185050859182943,
+    "max_dd": 0.3195865972031966,
+    "oos": 1.2222712700705936,
+    "trips": 57,
+    "trades": 114,
+    "excess": 467.34,
+    "tmin": 1.0,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.9025,
+    "dsr_100": 0.7992,
+    "perm_p": 0.115,
+    "boot_p": 0.0,
+    "wf_status": "PASSED",
+    "wf_reason": "",
+    "check_tracks": [
+      "drawdown_warrior",
+      "conservative_timing",
+      "high_exposure_momentum",
+      "absolute_return_focus"
+    ],
+    "params": {
+      "w_base": 0.5,
+      "tilt": "mom_top10"
+    }
+  },
+  "wf": {
+    "status": "PASSED",
+    "average_metric": 1.542259362784825,
+    "consistency_score": 1.1790694421089003,
+    "windows_tested": 26,
+    "positive_windows": 21,
+    "required_positive": 18,
+    "threshold": 0.4
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "perm_p 0.115 > 0.05 (EXACT repeat, 4th instance: base adds no timing, tilt timing identical)"
+  ],
+  "gates_table": {
+    "G1": "1.226 PASS",
+    "G2": "0.320 PASS",
+    "G3": "1.22 PASS",
+    "G4": "57 PASS",
+    "G5_perm": "0.115 FAIL",
+    "G5_SPY": "+467 PASS",
+    "G5_dsr": "0.90 PASS",
+    "WF": "PASSED",
+    "tracks": "4 cleared"
+  },
+  "taboo_shape": "50pct SPY base + 50pct MOM tilt (106-stock)",
+  "incident": "first run used 1954-bar/109-name frame (extended files + defensive assets crept in); caught by bars/names check (L084), constrained, rerun. Only compliant run recorded."
+}

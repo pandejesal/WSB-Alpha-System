@@ -7,9 +7,10 @@ from datetime import datetime, timezone
 
 import yaml
 
-from src.backtest.defend.discard_log import append_discard, spec_sha256_of
+from src.backtest.defend.discard_log import spec_sha256_of, append_failure, append_discard
 from src.backtest.defend.trial_ledger import TrialLedger
 from src.ops import preregistration, strategy_registry
+from src.ops.hunt_gate_evaluator import HuntGateEvaluator, evaluate_candidate
 
 KNOWN_FAMILIES = ["momentum", "mean_reversion", "carry", "volatility", "sentiment", "arbitrage"]
 
@@ -147,7 +148,7 @@ def do_run(args):
     with open(dummy_spec_path, 'w') as f:
         yaml.safe_dump({"family": family}, f)
 
-    # cycle_int = int(now.strftime('%Y%m%d'))
+    cycle_int = int(now.strftime('%Y%m%d'))
     cycle_id_str = f"{family}-{run_id_slug}"
 
     docs_dir = os.path.join(out_dir, "docs", "data")
@@ -157,7 +158,7 @@ def do_run(args):
         preregistration.freeze_preregistration(
             spec_path=dummy_spec_path,
             claim=brief["hypothesis"],
-            cycle=cycle_id_str,
+            cycle=cycle_int,
             docs_dir=docs_dir
         )
     except FileExistsError as e:
@@ -316,6 +317,24 @@ def do_collect(args):
                 if not os.path.exists(eval_file) and not os.path.exists(os.path.join(results_dir, os.path.basename(eval_file))):
                      missing_items.append(f"Eval records not found at {eval_file} or in results/")
 
+            # Evaluate 7th gate (Decay-Adjusted Expected Live Sharpe) if eval records exist
+            gate7_result = None
+            if 'eval_records' in spec:
+                eval_file = spec['eval_records']
+                eval_path = eval_file if os.path.exists(eval_file) else os.path.join(results_dir, os.path.basename(eval_file))
+                if os.path.exists(eval_path):
+                    try:
+                        family = spec.get('family', 'unknown')
+                        publication_status = spec.get('publication_status', 'unpublished')
+                        gate7_eval = evaluate_candidate(eval_path, family=family, publication_status=publication_status)
+                        gate7_result = gate7_eval['results']['gates']['G7']
+                        if not gate7_result['passed']:
+                            missing_items.append(f"Gate 7 (Decay-Adjusted Sharpe) FAILED: {gate7_result['value']:.4f} < {gate7_result['threshold']:.4f}")
+                    except Exception as e:
+                        print(f"   WARNING: Gate 7 evaluation failed: {e}")
+                else:
+                    missing_items.append(f"Eval records file not found at {eval_file} or in results/")
+
             print(f"[OK] Valid Spec: {cand_file}")
             if missing_items:
                 print("   Missing items for registry entry:")
@@ -330,7 +349,28 @@ def do_collect(args):
             # Create a rejection reason file
             with open(os.path.join(rejected_dir, f"{cand_file}.reason"), 'w') as f:
                 f.write(str(e))
-            try: append_discard(os.path.splitext(cand_file)[0], spec_sha256_of(os.path.join(rejected_dir, cand_file)), "REJECTED", [f"{type(e).__name__}: {e}"], "hunt:collect:reject")
+            try: 
+                append_failure(
+                    hunt_id=os.path.splitext(cand_file)[0],
+                    spec_sha256=spec_sha256_of(os.path.join(rejected_dir, cand_file)),
+                    status="FAILED_GATE",
+                    failed_gates=[{"gate": "validation", "detail": f"{type(e).__name__}: {e}"}],
+                    failure_stage="collect",
+                    failure_reason="mechanical",
+                    lessons=f"Validation failed: {type(e).__name__}: {e}",
+                    would_retry=False,
+                    what_changes="",
+                    parent_hunt=None
+                )
+            except Exception: pass  # noqa: BLE001, S110 - failure logging is fail-open
+            try:
+                append_discard(
+                    os.path.splitext(cand_file)[0],
+                    spec_sha256_of(os.path.join(rejected_dir, cand_file)),
+                    "REJECTED",
+                    [f"{type(e).__name__}: {e}"],
+                    "hunt:collect:reject",
+                )
             except Exception: pass  # noqa: BLE001, S110 - discard logging is fail-open
 
 def do_status(args):

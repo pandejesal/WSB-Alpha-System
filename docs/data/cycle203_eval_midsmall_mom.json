@@ -1,0 +1,65 @@
+{
+  "family": "midsmall_momentum",
+  "id": "midsmall_mom_top10",
+  "cycle": 203,
+  "parent": "wide_mom_top10 (cycle173, full 106)",
+  "pre_registration_ref": "docs/data/cycle203_prereg_midsmall_mom.md",
+  "code_sha16": "054935df26b3be70",
+  "panel": "alpaca 76 mid/small (mega-caps excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1 (UNDERSTATES small-cap slippage: disclosed fail-open)",
+  "metrics": {
+    "sharpe": 0.9476456805771962,
+    "cagr": 0.31145145936743424,
+    "max_dd": 0.37450848514331775,
+    "oos": 1.0307472275601695,
+    "trips": 58,
+    "trades": 116,
+    "excess": 435.25,
+    "tmin": 0.9785,
+    "n_bars": 1910,
+    "names": 76,
+    "dsr": 0.7028,
+    "dsr_100": 0.53,
+    "perm_p": 0.17,
+    "boot_p": 0.005,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 1.6082 >= 1.5",
+    "check_tracks": [],
+    "params": {
+      "lookback": 126,
+      "skip": 21,
+      "top_n": 10,
+      "universe": "midsmall76"
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 1.1248426440249477,
+    "consistency_score": 1.6081549222670757,
+    "windows_tested": 26,
+    "positive_windows": 18,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 1.6082 >= 1.5"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "maxDD 0.375 > 0.35 (BREACH)",
+    "perm_p 0.17 > 0.05 (worse than full-panel 0.115)",
+    "WF FAILED"
+  ],
+  "gates_table": {
+    "G1": "0.948 PASS",
+    "G2": "0.375 FAIL",
+    "G3": "1.03 PASS",
+    "G4": "58 PASS",
+    "G5_perm": "0.17 FAIL",
+    "G5_SPY": "+435 PASS",
+    "G5_dsr": "0.70 PASS",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "mid/small-only MOM top-10 (76-stock, mega-caps excluded)",
+  "diagnostic": "edge lives IN mega-caps: excluding them worsens Sharpe, DD, and perm simultaneously"
+}

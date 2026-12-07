@@ -7,11 +7,35 @@ import pandas as pd
 
 class PermutationValidator:
     """
-    Monte Carlo Permutation Testing Engine.
-    Validates trading strategies by generating synthetic price paths
-    using logarithmic returns to preserve statistical moments while destroying serial correlation.
+    Monte Carlo Permutation Testing Engine (audit F10 revision).
+
+    Hypothesis being tested
+    -----------------------
+    Null  : the observed strategy profit factor is exchangeable with the
+            profit factor the SAME strategy earns on synthetic noise paths
+            built from the original OHLC increments (no exploitable edge).
+    Alt   : the strategy earns a profit factor ABOVE the null distribution.
+    Statistic: profit factor from strategy_func on each path.
+    Direction: LARGER = stronger evidence (upper tail).
+    p-value   : empirical, corrected — p = (k + 1) / (N + 1), where k counts
+            permuted outcomes at least as extreme as the real result and N
+            is the number of permutations. Including the observation keeps
+            p > 0 and >= 1/(N+1) — a literal zero from a finite sample is
+            never produced, matching validation.py's convention.
+
+    Null modes
+    ----------
+    "shuffle" (DEFAULT): each synthetic path independently permutes the rows
+        of the intra-bar OHLC geometry AND the inter-bar gaps. This destroys
+        the serial correlation of both components (the docstring claim) —
+        there is no shared lag and no preserved paired temporal structure.
+    "circular": legacy roll of geometry and gaps by ONE SHARED lag. WARNING:
+        preserved but NOT the documented null — a circular roll keeps the
+        paired temporal structure modulo the cyclic boundary, so it can be
+        used only as an ablation/baseline, not as the null of record.
     """
-    def __init__(self, num_permutations: int = 1000, p_value_threshold: float = 0.01, seed: int = 42, null_mode: str = "circular"):
+
+    def __init__(self, num_permutations: int = 1000, p_value_threshold: float = 0.01, seed: int = 42, null_mode: str = "shuffle"):
         self.num_permutations = num_permutations
         self.p_value_threshold = p_value_threshold
         self.seed = seed
@@ -19,9 +43,10 @@ class PermutationValidator:
 
     def _generate_synthetic_paths(self, df: pd.DataFrame, n_paths: int) -> np.ndarray:
         """
-        Decomposes OHLC into log returns, shuffles inter-bar gaps and intra-bar returns,
-        and reconstructs multiple synthetic paths instantaneously via vectorization.
-        Returns array of shape (n_paths, len(df), 4) corresponding to (O, H, L, C)
+        Decomposes OHLC into log returns, permutes intra-bar geometry and
+        inter-bar gaps per the configured null mode, and reconstructs
+        synthetic paths. Returns array of shape (n_paths, len(df), 4)
+        corresponding to (O, H, L, C). Deterministic for a given seed.
         """
         # Convert prices to log space
         log_open = np.log(df['Open'].values)
@@ -52,15 +77,22 @@ class PermutationValidator:
         synthetic_ohlc = np.zeros((n_paths, n_bars, 4), dtype=np.float64)
         rng = np.random.default_rng(self.seed)
 
-        # Generate all paths
+        # Generate all paths — deterministic under the configured seed
         for p in range(n_paths):
-            if self.null_mode == "circular":
+            if self.null_mode in ("circular",):
+                # Legacy/ablation mode: ONE shared lag for both components.
+                # Keeps paired temporal structure modulo the cyclic wrap —
+                # does NOT implement the "destroying serial correlation"
+                # claim. Kept for equivalence testing only.
                 lag = rng.integers(0, n_bars)
                 shuf_geom = np.roll(intra_geometry, lag, axis=0)
                 shuf_gaps = np.roll(inter_gaps, lag)
             else:
-                # Shuffle indices
-                # We shuffle the geometric shapes and gaps independently to destroy all serial correlation
+                # Default / documented null ("shuffle"): independent random
+                # permutations of the intra-bar geometry rows and of the
+                # inter-bar gap values. Row-order shuffling destroys serial
+                # correlation in both components while preserving each
+                # component's marginal distribution.
                 shuffled_geom_idx = rng.permutation(n_bars)
                 shuffled_gap_idx = rng.permutation(n_bars)
 
@@ -89,7 +121,7 @@ class PermutationValidator:
 
     def validate(self, strategy_func: Callable[[pd.DataFrame], float], df: pd.DataFrame) -> dict[str, Any]:
         """
-        Executes the in-sample permutation test.
+        Executes the permutation test against the configured null.
         """
         # Run on Real Data
         real_profit_factor = strategy_func(df)
@@ -103,7 +135,7 @@ class PermutationValidator:
             }
 
         # Generate Synthetic Paths
-        print(f"Generating {self.num_permutations} synthetic paths...")
+        print(f"Generating {self.num_permutations} synthetic paths (null_mode={self.null_mode}, seed={self.seed})...")
         synthetic_paths = self._generate_synthetic_paths(df, self.num_permutations)
 
         # Run on Permutations
@@ -122,9 +154,10 @@ class PermutationValidator:
             pf = strategy_func(syn_df)
             permuted_profit_factors[i] = pf if not np.isnan(pf) else 0.0
 
-        # Calculate P-Value
+        # Corrected empirical permutation p-value (audit F10):
+        # p = (k + 1) / (N + 1); k = outcomes at least as extreme as real.
         count_exceed = np.sum(permuted_profit_factors >= real_profit_factor)
-        p_value = count_exceed / self.num_permutations
+        p_value = (count_exceed + 1) / (self.num_permutations + 1)
 
         status = "PASSED" if p_value < self.p_value_threshold else "FAILED"
 

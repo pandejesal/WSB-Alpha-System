@@ -1,200 +1,200 @@
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 56, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 73, "max_hold": 7}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 72, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 53, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 74, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 66, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 6, "exit_hi": 58, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 4, "exit_hi": 75, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 50, "max_hold": 5}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 7, "exit_hi": 52, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 6, "exit_hi": 60, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 47, "max_hold": 4}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 72, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 73, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 7, "exit_hi": 85, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 77, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 341}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 261}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 386}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 231}, "parent_oos": 1.47}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 56, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 73, "max_hold": 7}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 72, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 53, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 74, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 66, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 6, "exit_hi": 58, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 4, "exit_hi": 75, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 50, "max_hold": 5}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 7, "exit_hi": 52, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 6, "exit_hi": 60, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 47, "max_hold": 4}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 72, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 73, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 7, "exit_hi": 85, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 77, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 341}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 261}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 386}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 231}, "parent_oos": 1.47}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 56, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 73, "max_hold": 7}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 72, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 53, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 74, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 66, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 6, "exit_hi": 58, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 4, "exit_hi": 75, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 50, "max_hold": 5}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 7, "exit_hi": 52, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 6, "exit_hi": 60, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 47, "max_hold": 4}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 72, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 73, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 7, "exit_hi": 85, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 77, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 341}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 261}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 386}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 231}, "parent_oos": 1.47}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 56, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 73, "max_hold": 7}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 72, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 53, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 74, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 66, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 6, "exit_hi": 58, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 4, "exit_hi": 75, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 50, "max_hold": 5}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 7, "exit_hi": 52, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 6, "exit_hi": 60, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 47, "max_hold": 4}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 72, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 73, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 7, "exit_hi": 85, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 77, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 341}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 261}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 386}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 231}, "parent_oos": 1.47}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 56, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 73, "max_hold": 7}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 72, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 53, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 74, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 66, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 6, "exit_hi": 58, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 4, "exit_hi": 75, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 50, "max_hold": 5}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 7, "exit_hi": 52, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 6, "exit_hi": 60, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 47, "max_hold": 4}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 72, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 73, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 7, "exit_hi": 85, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 77, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 341}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 261}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 386}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 231}, "parent_oos": 1.47}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 56, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 73, "max_hold": 7}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 72, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 53, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 74, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 66, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 6, "exit_hi": 58, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 4, "exit_hi": 75, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 50, "max_hold": 5}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 7, "exit_hi": 52, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 6, "exit_hi": 60, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 47, "max_hold": 4}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 72, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 73, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 7, "exit_hi": 85, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 77, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 341}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 261}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 386}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 231}, "parent_oos": 1.47}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 56, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 73, "max_hold": 7}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 72, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 53, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 74, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 66, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 6, "exit_hi": 58, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 4, "exit_hi": 75, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 50, "max_hold": 5}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 7, "exit_hi": 52, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 6, "exit_hi": 60, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 47, "max_hold": 4}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 72, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 73, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 7, "exit_hi": 85, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 77, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 341}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 261}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 386}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 231}, "parent_oos": 1.47}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 56, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 73, "max_hold": 7}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 72, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 53, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 74, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 66, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 6, "exit_hi": 58, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 4, "exit_hi": 75, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 50, "max_hold": 5}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 7, "exit_hi": 52, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 6, "exit_hi": 60, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 47, "max_hold": 4}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 72, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 73, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 7, "exit_hi": 85, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 77, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 341}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 261}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 386}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 231}, "parent_oos": 1.47}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 56, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 73, "max_hold": 7}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 72, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 53, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 74, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 66, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 6, "exit_hi": 58, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 4, "exit_hi": 75, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 50, "max_hold": 5}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 7, "exit_hi": 52, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 6, "exit_hi": 60, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 47, "max_hold": 4}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 72, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 73, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 7, "exit_hi": 85, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 77, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 341}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 261}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 386}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 231}, "parent_oos": 1.47}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 56, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 73, "max_hold": 7}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 4, "exit_hi": 72, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-155358", "params": {"entry": 5, "exit_hi": 53, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 74, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 5, "exit_hi": 66, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 6, "exit_hi": 58, "max_hold": 10}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-085818", "params": {"entry": 4, "exit_hi": 75, "max_hold": 6}, "parent_oos": 1.51}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 50, "max_hold": 5}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 7, "exit_hi": 52, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 6, "exit_hi": 60, "max_hold": 6}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-144857", "params": {"entry": 4, "exit_hi": 47, "max_hold": 4}, "parent_oos": 1.48}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 72, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 73, "max_hold": 6}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 7, "exit_hi": 85, "max_hold": 5}, "parent_oos": 1.53}
-{"family": "spy_rsi2", "bred_from": "spy_rsi2_real_20260904-160540", "params": {"entry": 6, "exit_hi": 77, "max_hold": 8}, "parent_oos": 1.53}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 341}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 261}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 386}, "parent_oos": 1.47}
-{"family": "spy_sma", "bred_from": "spy_sma_real_20260904-143520", "params": {"window": 231}, "parent_oos": 1.47}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h28", "params": {}, "parent_oos": 1.5928020476877036}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h30", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h31", "params": {}, "parent_oos": 1.5921324262933203}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "high_exposure_momentum", "bred_from": "rotation_h27", "params": {}, "parent_oos": 1.532187126880088}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}
+{"family": "sector_rotation", "bred_from": "sector_mom_top2", "params": {}, "parent_oos": 1.318}

@@ -1,0 +1,715 @@
+{
+  "feed": "default (IEX-only lacks pre-2020-07 history, verified 0 rows for 2019; default returns full 2019+)",
+  "adjustment": "all",
+  "window": [
+    "2019-01-01",
+    "2026-08-08"
+  ],
+  "kept": {
+    "AAPL": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "MSFT": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "GOOGL": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "AMZN": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "NVDA": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "META": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "TSLA": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "QQQ": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "JPM": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "V": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "JNJ": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "WMT": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "MA": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "PG": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "UNH": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "XOM": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "HD": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "DIS": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "BAC": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "CVX": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "KO": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "PEP": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "COST": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "AVGO": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "LLY": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "ABBV": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "NKE": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "CRM": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "ORCL": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "NFLX": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "AMD": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "SPY": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "ANF": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "URBN": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "AEO": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "M": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "DBI": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "CROX": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "DECK": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "WWW": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "BKE": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "WING": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "SHAK": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "TXRH": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "DPZ": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "DRI": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "EAT": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "CAKE": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "BJRI": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "FAST": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "GWW": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "WSO": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "SITE": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "PNR": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "DOV": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "ITT": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "MIDD": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "KMT": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "AOS": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "LII": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "CSL": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "MANH": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "EXLS": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "FORM": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "TER": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "ENTG": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "MKSI": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "COHR": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "LITE": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "BOX": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "DOCU": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "TWLO": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "DXC": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "FIVN": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "PEGA": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "HALO": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "UTHR": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "NBIX": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "IONS": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "EXEL": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "INCY": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "ALKS": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "PCRX": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "SM": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "MTDR": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "PR": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "MUR": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "CVI": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "PBF": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "SEIC": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "AMG": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "EVR": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "PJT": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "HLI": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "LAZ": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "PLNT": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "SCI": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "YETI": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "COLM": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "GPRO": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "JBLU": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "ALK": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "TRIP": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "CCL": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "NCLH": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "AMC": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "BB": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "NOK": {
+      "bars": 1910,
+      "first": "2019-01-02",
+      "last": "2026-08-07",
+      "coverage_vs_spy": 1.0
+    },
+    "BTC": {
+      "bars": 2046,
+      "first": "2021-01-01",
+      "last": "2026-08-08",
+      "crypto": true
+    },
+    "ETH": {
+      "bars": 2046,
+      "first": "2021-01-01",
+      "last": "2026-08-08",
+      "crypto": true
+    }
+  },
+  "excluded": {
+    "GPS": "coverage 0.743 first 2019-01-02",
+    "SKX": "coverage 0.881 first 2019-01-02",
+    "GES": "coverage 0.929 first 2019-01-02",
+    "ROLL": "coverage 0.492 first 2019-01-02",
+    "NEWR": "coverage 0.640 first 2019-01-02",
+    "LOGM": "coverage 0.219 first 2019-01-02",
+    "WETF": "coverage 0.508 first 2019-01-02",
+    "WWE": "coverage 0.618 first 2019-01-02",
+    "SAVE": "coverage 0.775 first 2019-01-02"
+  },
+  "core_refetched": [
+    "AAPL",
+    "MSFT",
+    "GOOGL",
+    "AMZN",
+    "NVDA",
+    "META",
+    "TSLA",
+    "QQQ",
+    "JPM",
+    "V",
+    "JNJ",
+    "WMT",
+    "MA",
+    "PG",
+    "UNH",
+    "XOM",
+    "HD",
+    "DIS",
+    "BAC",
+    "CVX",
+    "KO",
+    "PEP",
+    "COST",
+    "AVGO",
+    "LLY",
+    "ABBV",
+    "NKE",
+    "CRM",
+    "ORCL",
+    "NFLX",
+    "AMD",
+    "SPY"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "family": "xasset_defensive",
+  "id": "xasset_def_top2",
+  "cycle": 209,
+  "parent": "xasset_mom_top2 (cycle34, no defense)",
+  "pre_registration_ref": "docs/data/cycle209_prereg_xasset_def.md",
+  "code_sha16": "b906874486c8d14d",
+  "panel": "alpaca 5-asset, 2021-01-04..2026-08-07 (~1400 bars)",
+  "paper_only": true,
+  "cost_model": "tiered W5 per-leg T+1",
+  "metrics": {
+    "sharpe": 0.6145747894570331,
+    "cagr": 0.1322763816062218,
+    "max_dd": 0.32410887023526314,
+    "oos": 0.8338992100211311,
+    "trips": 17,
+    "trades": 34,
+    "excess": -25.81,
+    "tmin": 0.9559,
+    "n_bars": 1405,
+    "dsr": 0.2665,
+    "dsr_100": 0.14,
+    "perm_p": 0.71,
+    "boot_p": 0.045,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 3.2670 >= 1.5; positive 10/18 < 12 (2/3)",
+    "check_tracks": [],
+    "params": {
+      "lookback": 126,
+      "skip": 21,
+      "top_n": 2,
+      "assets": [
+        "SPY",
+        "QQQ",
+        "BTC",
+        "GLD",
+        "TLT"
+      ]
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 0.6786108228196303,
+    "consistency_score": 3.2669714745170784,
+    "windows_tested": 18,
+    "positive_windows": 10,
+    "required_positive": 12,
+    "threshold": 0.4,
+    "reason": "consistency 3.2670 >= 1.5; positive 10/18 < 12 (2/3)"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "Sharpe 0.61 < 0.8",
+    "excess -26 (rotation missed gold timing, caught BTC winters)",
+    "perm_p 0.71",
+    "WF FAILED"
+  ],
+  "gates_table": {
+    "G1": "0.61 FAIL",
+    "G2": "0.324 PASS",
+    "G3": "0.83 PASS",
+    "G4": "17 PASS",
+    "G5_perm": "0.71 FAIL",
+    "G5_SPY": "-26 FAIL",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "5-asset MOM top-2 with GLD/TLT defense (2021+ window)"
+}

@@ -1,0 +1,16 @@
+{
+  "strategies": [
+    {
+      "id": "ga_bagged_tilt_ensemble",
+      "name": "GA-Beater bagged multi-horizon tilt ensemble (inv-vol63 base x mean of 63/126/252-21 momentum z-tilts, monthly, all-31 always held)",
+      "family": "high_exposure_momentum",
+      "venue": "alpaca",
+      "spec_file": "hunts/ga_beater_20260911/candidates/ga_bagged_tilt_ensemble.yaml",
+      "gates_passed": "0/5",
+      "rank": 1,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "hunts/ga_beater_20260911/docs\\cycle1_eval_high_exposure_momentum.json"
+    }
+  ]
+}

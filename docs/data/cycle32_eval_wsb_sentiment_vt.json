@@ -1,0 +1,66 @@
+{
+  "family": "wsb_sentiment",
+  "id": "wsb_sentiment_top3_vt",
+  "cycle": 32,
+  "parent": "wsb_sentiment_top3 (cycle31 HONEST_ABANDON)",
+  "pre_registration_ref": "docs/data/cycle32_prereg_wsb_sentiment_vt.md",
+  "code_sha16": "b531187afddb4f68",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.129838811543111,
+    "cagr": 0.22678310973262872,
+    "max_dd": 0.2889331183215951,
+    "oos": 0.9263440200768556,
+    "trips": 1406,
+    "trades": 2812,
+    "excess": 125.26,
+    "tmin": 0.8351,
+    "n_bars": 1910,
+    "dsr": 0.8491,
+    "dsr_100": 0.7174,
+    "perm_p": 0.415,
+    "boot_p": 0.0,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 1.7439 >= 1.5; positive 16/26 < 18 (2/3)",
+    "check_tracks": [
+      "core_timing_overlay",
+      "drawdown_warrior",
+      "conservative_timing",
+      "absolute_return_focus"
+    ],
+    "params": {
+      "vol_target": 0.2,
+      "rv_window": 20,
+      "scale_floor": 0.25,
+      "scale_cap": 1.0
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 1.2288245161965436,
+    "consistency_score": 1.7438507721162364,
+    "windows_tested": 26,
+    "positive_windows": 16,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 1.7439 >= 1.5; positive 16/26 < 18 (2/3)"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "perm_p 0.415 > 0.05 (vol-targeted random rotations also Sharpe>1 in bull panel)",
+    "WF FAILED consistency 1.74 + positive 16/26"
+  ],
+  "gates_table": {
+    "G1_sharpe": "1.13 PASS",
+    "G2_maxDD": "0.289 PASS",
+    "G3_oos": "0.93 PASS",
+    "G4_trips": "1406 PASS",
+    "G5_perm": "0.415 FAIL",
+    "G5_beats_SPY": "+125 PASS",
+    "G5_dsr": "0.85 PASS",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "wsb_sentiment_top3_vt (vol-target 20pct/rv20/floor0.25)"
+}

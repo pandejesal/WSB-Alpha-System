@@ -1,0 +1,141 @@
+{
+  "id": "rotation_h27",
+  "family": "high_exposure_momentum",
+  "params": {
+    "calm_lookback": 252,
+    "calm_skip": 21,
+    "calm_decile": 0.1,
+    "calm_top_n": 4,
+    "calm_slots": 5,
+    "fill_asset": "SPY",
+    "calm_vol_target_ann": 0.15,
+    "calm_vol_lookback": 63,
+    "calm_scale_min": 0.5,
+    "calm_scale_max": 1.0,
+    "port_vol_target_ann": 0.15,
+    "port_vol_lookback": 63,
+    "port_scale_min": 0.5,
+    "port_scale_max": 1.0,
+    "stress_sma_slow": 200,
+    "stress_trigger_60d": -0.08,
+    "stress_beta_lookback": 252,
+    "stress_k": 4,
+    "defensive_sleeve": [
+      "TLT",
+      "GLD",
+      "SLV",
+      "HYG",
+      "UUP"
+    ],
+    "fam_trials_N": 58,
+    "h25_exact": true,
+    "portfolio_overlay": "deleverage-only 15% [0.5,1.0] trailing-63d"
+  },
+  "metrics": {
+    "sharpe": 1.532187126880088,
+    "cagr": 0.2445299513452477,
+    "max_dd": 0.2361660570065324,
+    "oos_sharpe": 1.7847535278284532,
+    "excess": 179.45,
+    "tmin": 0.9995,
+    "dsr": 0.9219,
+    "dsr_fam_N58": 0.9696,
+    "dsr_lineage": 0.9219,
+    "dsr_delta_vs_h25": 0.0354,
+    "trips": 12,
+    "trades": 12,
+    "perm_p": 0.08,
+    "boot_p": 0.0,
+    "n_bars": 1910,
+    "fam_trials": 58,
+    "annual_reselections_usable": 8,
+    "stress_entries_total": 18,
+    "stress_entries_usable": 18,
+    "occupancy_target": {
+      "calm": 1326,
+      "stress": 333,
+      "warmup_spy": 251,
+      "n": 1910
+    },
+    "occupancy_executed": {
+      "calm_frac": 0.8257,
+      "stress_frac": 0.1743
+    },
+    "scale_stats": {
+      "calm_scale_mean": 0.5911,
+      "calm_scale_min": 0.5,
+      "calm_scale_max": 1.0,
+      "port_scale_mean": 0.8649,
+      "port_scale_min": 0.5,
+      "port_scale_max": 1.0,
+      "port_scale_frac_at_floor": 0.0115,
+      "port_scale_frac_at_cap": 0.377,
+      "port_scale_calm_mean": 0.8695,
+      "port_scale_stress_mean": 0.843,
+      "scaled_gross_min": 0.333,
+      "scaled_gross_max": 1.5868
+    },
+    "real_turnover_days": 1434,
+    "regime_coverage": {
+      "bull_sharpe": 2.2171,
+      "covid_sharpe": -1.9935,
+      "bear_sharpe": -1.5818,
+      "bull_2023_2024_sharpe": 2.1505,
+      "sideways_sharpe": -1.5818
+    },
+    "regime_warn": true
+  },
+  "tracks_cleared": [],
+  "tracks": {
+    "high_exposure_momentum": {
+      "passed": true,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": true,
+        "oos_min": true,
+        "excess_min": true,
+        "dsr_min": true,
+        "tmin_min": true
+      },
+      "archetype": "High time-in-market momentum / trend-following"
+    },
+    "tail_risk_sentinel_watch": {
+      "passed": true,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": true,
+        "oos_min": true,
+        "excess_min": true,
+        "dsr_min": true,
+        "trips_min": true
+      },
+      "archetype": "Asymmetric downside hedge / crisis alpha overlay"
+    }
+  },
+  "overlays": {
+    "wf_3fold_oos": [
+      1.7825,
+      0.9752,
+      1.8192
+    ],
+    "wf_mean_oos": 1.5256,
+    "wf_ok": true,
+    "cpcv_proxy_paths": [
+      1.1384,
+      1.9845,
+      1.866,
+      1.2109,
+      1.063,
+      1.9027
+    ],
+    "cpcv_mean": 1.5276,
+    "cpcv_min": 1.063,
+    "cpcv_frac_pos": 1.0,
+    "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge"
+  },
+  "L1_pass": true,
+  "L2_Track5_pass": true,
+  "Track4_watch_pass": false,
+  "verdict": "HONEST_ABANDON",
+  "paper_only": true
+}

@@ -1,0 +1,90 @@
+{
+  "id": "breadth_timing_h13",
+  "family": "breadth_timing",
+  "params": {
+    "breadth_lookback": 252,
+    "crowded_hi": 0.8,
+    "thin_lo": 0.2,
+    "dispersion_gate": 0.5,
+    "spy_hi": 1.0,
+    "spy_mid": 0.85,
+    "spy_lo": 0.7,
+    "exec_delay": 1,
+    "signal_choice": "(c) two-signal combo",
+    "spy_levels": [
+      1.0,
+      0.85,
+      0.7
+    ]
+  },
+  "metrics": {
+    "sharpe": 0.8980383496758384,
+    "cagr": 0.15898632527409085,
+    "max_dd": 0.33318541091953596,
+    "oos_sharpe": 1.151070355884498,
+    "excess": -48.27,
+    "tmin": 0.9995,
+    "dsr": 0.3745,
+    "trips": 12,
+    "trades": 12,
+    "perm_p": 0.68,
+    "boot_p": 0.0,
+    "n_bars": 1909,
+    "regime_coverage": {
+      "bull_sharpe": 2.5062,
+      "covid_sharpe": -0.7714,
+      "bear_sharpe": -0.6616,
+      "bull_2023_2024_sharpe": 1.7774,
+      "sideways_sharpe": -0.6616
+    },
+    "regime_warn": true
+  },
+  "tracks_cleared": [],
+  "tracks": {
+    "core_timing_overlay": {
+      "passed": false,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": false,
+        "oos_min": true,
+        "excess_min": false,
+        "dsr_min": false,
+        "trips_min": true
+      },
+      "archetype": "Low-exposure timing overlay (10-40% time-in-market)"
+    }
+  },
+  "overlays": {
+    "wf_3fold_oos": [
+      1.1272,
+      0.4101,
+      1.1678
+    ],
+    "wf_mean_oos": 0.9017,
+    "wf_ok": true,
+    "cpcv_proxy_paths": [
+      0.6058,
+      1.1556,
+      0.9633,
+      0.8301,
+      0.6057,
+      1.3486
+    ],
+    "cpcv_mean": 0.9182,
+    "cpcv_min": 0.6057,
+    "cpcv_frac_pos": 1.0,
+    "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge",
+    "level_switches": 521,
+    "occupancy": {
+      "warm_spy100": 251,
+      "dispersion_off_spy100": 763,
+      "thin_spy100": 228,
+      "mid_spy85": 536,
+      "crowded_spy70": 131
+    }
+  },
+  "L1_pass": false,
+  "L2_Track1_pass": false,
+  "verdict": "HONEST_ABANDON",
+  "paper_only": true
+}

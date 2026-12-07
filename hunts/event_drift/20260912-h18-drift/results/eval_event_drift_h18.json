@@ -1,0 +1,110 @@
+{
+  "id": "event_drift_h18",
+  "family": "event_drift",
+  "params": {
+    "hold_days_N": 10,
+    "max_concurrent_K": 20,
+    "jump_z_min": 2.5,
+    "exec_delay": 1,
+    "direction": "jump_continuation_long_positive_only",
+    "jump_definition": "recomputed_z_ge_2.5_positive_only_master_aligned_no_amp_no_cap",
+    "kcap_rule": "earliest_entry_first_ties_event_date_symbol_overflow_SPY_filled",
+    "fill": "SPY_always_invested"
+  },
+  "bridge": {
+    "panel": 34,
+    "universe_guard": 9,
+    "raw_z25_pos": 483,
+    "date_missing": 0,
+    "tail_cutoff": 3,
+    "episodes": 480
+  },
+  "sleeve_fill": {
+    "mean_legs": 2.4764,
+    "mean_occupancy": 0.1238,
+    "episodes": 480,
+    "max_concurrent": 19,
+    "kcap_capped_episode_bars": 0,
+    "frac_bars_ge1leg": 0.756,
+    "frac_bars_ge3legs": 0.3932,
+    "turnover_bars": 1535
+  },
+  "metrics": {
+    "sharpe": 1.1243438453479515,
+    "cagr": 0.2161505353864015,
+    "max_dd": 0.2932831956660997,
+    "oos_sharpe": 1.3420024034018605,
+    "excess": -7.1,
+    "tmin": 1.0,
+    "dsr": 0.5474574596259962,
+    "dsr_N1": 0.999,
+    "dsr_lineage": 0.6185,
+    "dsr_N383": 0.5475,
+    "dsr_lineage_N": 215,
+    "trips_episodes": 480,
+    "perm_p": 0.005,
+    "boot_p": 0.0,
+    "n_bars": 1910,
+    "fam_trials": "failclosed_min_lineage_program383",
+    "regime_coverage": {
+      "bull_sharpe": 2.4317,
+      "covid_sharpe": -0.3018,
+      "bear_sharpe": -0.8452,
+      "bull_2023_2024_sharpe": 2.2217,
+      "sideways_sharpe": -0.8452
+    }
+  },
+  "tracks_cleared": [],
+  "tracks": {
+    "absolute_return_focus": {
+      "passed": false,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": true,
+        "oos_min": true,
+        "excess_min": false,
+        "dsr_min": false,
+        "trips_min": true
+      },
+      "archetype": "Absolute-return focused timing or rotation"
+    },
+    "high_exposure_momentum_watch": {
+      "passed": false,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": true,
+        "oos_min": true,
+        "excess_min": false,
+        "dsr_min": false,
+        "tmin_min": true
+      },
+      "archetype": "High time-in-market momentum / trend-following"
+    }
+  },
+  "overlays": {
+    "wf_3fold_oos": [
+      1.5182,
+      0.4045,
+      1.4344
+    ],
+    "wf_mean_oos": 1.119,
+    "wf_ok": true,
+    "cpcv_proxy_paths": [
+      0.8383,
+      1.4865,
+      1.2821,
+      0.9436,
+      0.7265,
+      1.5273
+    ],
+    "cpcv_mean": 1.1341,
+    "cpcv_min": 0.7265,
+    "cpcv_frac_pos": 1.0,
+    "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge",
+    "perm_disclosure": "event-schedule circular-shift K=200 seed 7, full rebuild incl cap+costs"
+  },
+  "L1_pass": false,
+  "L2_Track8_pass": false,
+  "verdict": "HONEST_ABANDON",
+  "paper_only": true
+}

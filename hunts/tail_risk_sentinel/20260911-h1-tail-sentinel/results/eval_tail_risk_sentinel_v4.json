@@ -8,17 +8,17 @@
     "vol_regime_cap": 0.2
   },
   "metrics": {
-    "sharpe": 0.7394068369710672,
-    "cagr": 0.0795888924210002,
-    "max_dd": 0.19090745283750318,
-    "oos_sharpe": 0.8492601947193734,
-    "excess": -166.82,
-    "tmin": 0.7,
-    "dsr": 0.4013,
-    "trips": 44,
-    "perm_p": 0.41,
-    "boot_p": 0.025,
-    "n_bars": 1910,
+    "sharpe": 0.6587799707437183,
+    "cagr": 0.05972295511446313,
+    "max_dd": 0.19092894462836832,
+    "oos_sharpe": 1.1080307531473488,
+    "excess": -267.34,
+    "tmin": 0.5024,
+    "dsr": 0.4429,
+    "trips": 45,
+    "perm_p": 0.37,
+    "boot_p": 0.02,
+    "n_bars": 2663,
     "fam_trials": 51
   },
   "tracks_cleared": [],
@@ -50,22 +50,22 @@
   },
   "overlays": {
     "wf_3fold_oos": [
-      1.0519,
-      0.3591,
-      0.88
+      1.0321,
+      0.1592,
+      1.0887
     ],
-    "wf_mean_oos": 0.7637,
+    "wf_mean_oos": 0.76,
     "wf_ok": true,
     "cpcv_proxy_paths": [
-      0.3875,
-      1.071,
-      0.7823,
-      0.7012,
-      0.452,
-      1.0315
+      0.6829,
+      0.241,
+      0.738,
+      0.594,
+      0.9946,
+      0.7018
     ],
-    "cpcv_mean": 0.7376,
-    "cpcv_min": 0.3875,
+    "cpcv_mean": 0.6587,
+    "cpcv_min": 0.241,
     "cpcv_frac_pos": 1.0,
     "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge"
   },

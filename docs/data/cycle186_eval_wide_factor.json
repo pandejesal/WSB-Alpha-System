@@ -1,0 +1,66 @@
+{
+  "family": "wide_factor",
+  "id": "wide_factor_top10",
+  "cycle": 186,
+  "parent": "factor_momentum_top3 (cycle15/30, narrow panel)",
+  "pre_registration_ref": "docs/data/cycle186_prereg_wide_factor.md",
+  "code_sha16": "45c79944ccfed306",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.0254928409157857,
+    "cagr": 0.2296293522139896,
+    "max_dd": 0.3263259064575249,
+    "oos": 0.5234430964070197,
+    "trips": 52,
+    "trades": 104,
+    "excess": 133.65,
+    "tmin": 0.889,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.7722,
+    "dsr_100": 0.6137,
+    "perm_p": 0.195,
+    "boot_p": 0.005,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 1.7274 >= 1.5",
+    "check_tracks": [
+      "drawdown_warrior",
+      "absolute_return_focus"
+    ],
+    "params": {
+      "lookback": 126,
+      "skip": 21,
+      "top_n": 10,
+      "legs": "mom+val+qua"
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 1.2185273257469829,
+    "consistency_score": 1.7274133806869396,
+    "windows_tested": 26,
+    "positive_windows": 18,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 1.7274 >= 1.5"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "perm_p 0.195 > 0.05 (composite legs correlate: all-equity beta dominates, behaves like noisier MOM)",
+    "WF FAILED consistency 1.73"
+  ],
+  "gates_table": {
+    "G1": "1.025 PASS",
+    "G2": "0.326 PASS",
+    "G3": "0.523 PASS",
+    "G4": "52 PASS",
+    "G5_perm": "0.195 FAIL",
+    "G5_SPY": "+134 PASS",
+    "G5_dsr": "0.77 PASS",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "wide factor composite MOM+VAL+QUA top-10 (106-stock)"
+}

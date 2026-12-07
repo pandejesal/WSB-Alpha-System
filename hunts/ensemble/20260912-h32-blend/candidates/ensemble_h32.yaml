@@ -1,0 +1,31 @@
+id: ensemble_h32
+name: "Ltrend-Drift Blend H32 (H16 spy_ltrend w298 + H30 conviction rotation, risk-parity returns blend)"
+family: ensemble
+venue: alpaca
+universe: "SPY single-name 1910-bar master (sleeve L) + 31-symbol rotation_universe panel + SPY + 5-name duration/metals sleeve (sleeve R); daily OHLCV 2019-2026, identical-window intersection n=1910"
+pre_registration_ref: "docs/data/cycle200_prereg_ensemble.md"
+gates_passed: "0/5"
+verdict: "PENDING_RECORD"
+eval_records: "hunts/ensemble/20260912-h32-blend/results/probe_h32.json"
+status: "paper"
+version: 1
+signal:
+  entry: "returns-level blend net = 0.5959*sleeveL_net + 0.4041*sleeveR_net (risk-parity from trailing-63d vol, frozen pre-backtest; NEVER EXECUTED — corr kill-gate fired first)"
+  exit: "N/A (continuous sleeves)"
+  sizing: "sleeve L single-name trend level; sleeve R always-invested rotation; weights frozen"
+  caps:
+    max_concurrent_positions: 36
+  rebalance: "sleeve L signal-driven / sleeve R annual+monthly+trigger / blend static"
+parameters:
+  sleeve_L: H16_frozen_spy_ltrend_w298_T1_W5
+  sleeve_R: H30_frozen_conviction_rotation_deep-0.15_disp-gated
+  weight_L: 0.5959
+  weight_R: 0.4041
+  weight_rule: risk_parity_inverse_trailing63d_vol_frozen_pre_backtest
+  blend_level: returns
+  exec_delay: 1
+  corr_proceed_max: 0.5
+  inter_sleeve_rho_measured: 0.6646
+  inter_sleeve_rho_covid: 0.0504
+  inter_sleeve_rho_bear2022: 0.4144
+  probe_decision: ABANDON

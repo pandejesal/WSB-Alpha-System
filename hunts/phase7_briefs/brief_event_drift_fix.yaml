@@ -1,0 +1,62 @@
+family: event_drift_wf_fix
+venue: alpaca
+universe: "34-symbol panel (SPY + 33 liquid large-cap) from market_data_2019_2026/ohlcv/*.csv, daily OHLCV 2019-2026 (dropna-aligned, T=1910 bars)"
+hypothesis: "Post-jump drift continuation (N=21 hold) with regime-gated entries (high dispersion only) improves walk-forward consistency while maintaining permutation p < 0.05 and decay-adjusted Sharpe > 0.5"
+mechanism: "High dispersion regime indicates informed trading; drift alpha concentrates when cross-sectional vol is high (DH1 Spearman IC +0.07 p=0.040); filtering low-dispersion episodes cuts dead-weight trades"
+parameter_grid:
+  N_HOLD: [21]
+  K_SLOTS: [20]
+  Z_MIN: [2.5]
+  FAM_BTC: ["btc_vol"]
+  REG_WIN_SHORT: [63]
+  REG_WIN_LONG: [252]
+  dispersion_threshold: [0.5, 0.6, 0.7]
+parameter_selection_rule: "max OOS Sharpe, then deflate for N trials via DSR"
+indicator_definitions:
+  jump_z: "close[t]/close[t-1]-1 / rolling_20d_std(close[t-1])"
+  dispersion: "cross-sectional std of daily returns across panel"
+  regime_gate: "trailing-63d mean dispersion > trailing-252d median at trigger close"
+gate_thresholds:
+  G1_sharpe_min: 0.5
+  G2_max_dd: 0.35
+  G3_oos_sharpe_min: 0.5
+  G4_perm_p_max: 0.05
+  G5_wf_min: true
+  G6_excess_min: 0.0
+  G7_decay_sharpe_min: 0.5
+benchmark_definition: "SPY identical-window twin (1910 bars)"
+fee_model_spec:
+  commission: 0.0
+  slippage_bps: 5
+  vol_scalar_scale: 2
+  vol_scalar_cap: 2
+  settlement: "T+1"
+sample_split_rule:
+  is_start: "2019-01-02"
+  is_end: "2026-08-07"
+  oos_split: 0.3
+  wf_folds: 3
+  wf_purge: 21
+  wf_embargo: 21
+trial_count: 60
+multiple_testing_correction: "Benjamini-Hochberg FDR"
+permutation_details:
+  method: "circular_shift_entry_signals"
+  n_permutations: 200
+  block_size: 21
+walk_forward_windows:
+  n_folds: 3
+  purge: 21
+  embargo: 21
+  expanding: true
+data_version: "market_data_2019_2026_v1"
+universe_hash: "event_drift_panel_v1"
+point_in_time_flag: true
+code_version: "git_sha_placeholder"
+seed: 7
+replication_instructions: "Run hunt_drift_H21.py with dispersion_threshold=0.6,0.7"
+cost_sensitivity: [0.5, 1.0, 2.0]
+regime_notes: "High dispersion regime indicates informed trading; drift alpha concentrates when cross-sectional vol is high"
+known_limitations: "Only 266 filtered episodes of 448 unfiltered; small-N for deep regime"
+next_steps: "If WF improves, test N=30 hold; if fails, test asymmetric long/short"
+parent_hunt: "event_drift_h21"

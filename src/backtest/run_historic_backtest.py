@@ -8,10 +8,41 @@ from src.research.strategy_decision_trace import DecisionTrace
 from src.risk.fred_macro_provider import FredMacroProvider
 
 
-def run_backtest_with_params(posts_df, stock_dfs, holding_days, rsi_low, rsi_high, gk_vol_limit, min_confluence_score, spy_close_preloaded=None, stop_loss_pct=0.0, choppiness_filter=False, adaptive_tp=False, decision_trace=False):
+def classify_sentiment_signal(score):
+    """F6 (audit) — 4-state sentiment signal classification.
+
+    Returns
+    -------
+    +1 : strictly positive sentiment (long signal)
+    -1 : strictly negative sentiment (short signal)
+     0 : neutral score (exactly 0) or missing/invalid value -> NO TRADE
+
+    Missing/invalid covers NaN, None, booleans, and non-numeric strings.
+    The old logic (`direction = 1 if sentiment_score > 0 else -1`) silently
+    turned neutral/missing scores into shorts, which systematically skewed
+    exposure whenever sentiment data was unavailable. A neutral or missing
+    value is a no-trade unless some separately validated rule deliberately
+    trades it; the test suite covers all four states.
+    """
+    if isinstance(score, bool):
+        return 0
+    try:
+        value = float(score)
+    except (TypeError, ValueError):
+        return 0
+    if np.isnan(value):
+        return 0
+    if value > 0:
+        return 1
+    if value < 0:
+        return -1
+    return 0
+
+
+def run_backtest_with_params(posts_df, stock_dfs, holding_days, rsi_low, rsi_high, gk_vol_limit, min_confluence_score, spy_close_preloaded=None, stop_loss_pct=0.0, choppiness_filter=False, adaptive_tp=False, decision_trace=False, spy_open_preloaded=None):
     """Run backtest with specific parameter combination, with honest entry/exit rules."""
     if posts_df is None or posts_df.empty:
-        return pd.DataFrame(columns=['post_date', 'ticker', 'sentiment_score', 'entry_price', 'exit_price', 'return', 'holding_days', 'regime', 'spy_return', 'excess_return'])
+        return pd.DataFrame(columns=['post_date', 'ticker', 'sentiment_score', 'entry_price', 'exit_price', 'return', 'holding_days', 'regime', 'spy_return', 'excess_return', 'entry_date', 'exit_date', 'partial_hold', 'exit_type', 'benchmark_aligned', 'holding_days_actual'])
 
     filtered_posts = posts_df.copy()
     results = []
@@ -49,7 +80,14 @@ def run_backtest_with_params(posts_df, stock_dfs, holding_days, rsi_low, rsi_hig
         regime_label = historical_regimes.get(post_date_str, "NEUTRAL")
         post_date = row["post_date"]
         ticker = row["ticker"]
-        sentiment_score = row.get("sentiment_score", 0)
+        sentiment_score = row.get("sentiment_score", np.nan)
+
+        # F6 (audit): explicit 4-state sentiment policy. Neutral or
+        # missing/invalid sentiment is a NO-TRADE — it must not become a
+        # short. Only strictly positive/negative scores get a direction.
+        direction = classify_sentiment_signal(sentiment_score)
+        if direction == 0:
+            continue
 
         if ticker not in ticker_frames:
             continue
@@ -90,7 +128,10 @@ def run_backtest_with_params(posts_df, stock_dfs, holding_days, rsi_low, rsi_hig
         bb_upper = df.loc[decision_idx, "BB_Upper"] if "BB_Upper" in df.columns else close * 1.05
         ema_20 = df.loc[decision_idx, "EMA_20"] if "EMA_20" in df.columns else close
 
-        if sentiment_score > 0:
+        # Confluence validates the direction subset only: bullish evidence
+        # for longs, bearish evidence for shorts (driven by `direction`,
+        # not by `sentiment_score > 0`).
+        if direction == 1:
             score = int(ha_close > ha_open) + int((close > ema_20) and (macd_hist > 0)) + int(30 < rsi_val < 70) + int(close > bb_lower)
         else:
             score = int(ha_close < ha_open) + int((close < ema_20) and (macd_hist < 0)) + int(30 < rsi_val < 70) + int(close < bb_upper)
@@ -125,21 +166,32 @@ def run_backtest_with_params(posts_df, stock_dfs, holding_days, rsi_low, rsi_hig
         max_slip = entry_price * 0.025
         slippage = max(min_slip, min(raw_slippage, max_slip))
 
-        direction = 1 if sentiment_score > 0 else -1
         actual_entry = entry_price + (slippage * direction)
 
         exit_iloc = entry_iloc + holding_days
-        if exit_iloc >= len(df):
+        # F8 (audit): end-of-data trades must be explicit — a position that
+        # cannot be held for the full window is flagged instead of silently
+        # evaluated over a shorter period.
+        partial_hold = exit_iloc >= len(df)
+        if partial_hold:
             exit_iloc = len(df) - 1
 
         exit_idx = df.index[exit_iloc]
 
-        # Exit at Close of the exit bar
+        # Exit at Close of the exit bar (time-based), with an INDEPENDENT
+        # exit-side slippage model (F8): ATR measured at the exit bar, not
+        # the entry bar's slippage reused. Sign convention keeps both sides
+        # pessimistic: longs sell below (−slip), shorts cover above (−slip*−1).
         exit_price = df.loc[exit_idx, "Close"]
-        actual_exit = exit_price - (slippage * direction)
+        exit_atr = df.loc[exit_idx, "ATR_14"] if "ATR_14" in df.columns else exit_price * 0.02
+        raw_exit_slip = exit_atr * 0.05
+        exit_slippage = max(exit_price * 0.001, min(raw_exit_slip, exit_price * 0.025))
+        actual_exit = exit_price - (exit_slippage * direction)
         trade_ret = (actual_exit - actual_entry) / actual_entry * direction
+        exit_type = "time_based"
 
         # Opt-in stop loss logic via High/Low intraday breach
+        is_stop_out = False
         if stop_loss_pct > 0.0:
             stop_price = actual_entry * (1.0 - stop_loss_pct) if direction == 1 else actual_entry * (1.0 + stop_loss_pct)
             for h_idx in range(entry_iloc, exit_iloc + 1):
@@ -147,23 +199,45 @@ def run_backtest_with_params(posts_df, stock_dfs, holding_days, rsi_low, rsi_hig
                 h_low = df.loc[h_date, "Low"]
                 h_high = df.loc[h_date, "High"]
 
-                is_breached = False
-                if direction == 1 and h_low <= stop_price or direction == -1 and h_high >= stop_price:
-                    is_breached = True
+                is_breached = direction == 1 and h_low <= stop_price or direction == -1 and h_high >= stop_price
+                if not is_breached:
+                    continue
 
-                if is_breached:
-                    exit_idx = h_date
-                    actual_exit = stop_price
-                    trade_ret = -stop_loss_pct
-                    break
+                is_stop_out = True
+                exit_type = "stop_loss"
+                exit_idx = h_date
+                # F8 gap-through-stop fill model: if the bar OPENED beyond
+                # the stop (long: opened below it; short: opened above it),
+                # the resting stop becomes a market order at that bar's open.
+                # Assuming the exact stop price filled would be optimistic.
+                h_open = df.loc[h_date, "Open"]
+                stop_fill = min(stop_price, h_open) if direction == 1 else max(stop_price, h_open)
+                # A stop-market order still pays independent exit slippage.
+                actual_exit = stop_fill - (exit_slippage * direction)
+                trade_ret = (actual_exit - actual_entry) / actual_entry * direction
+                break
 
         actual_exec_date = df.loc[entry_idx, "Date"]
+        exit_date_str = df.loc[exit_idx, "Date"]
 
-        # SPY benchmark
+        # SPY benchmark (F8): align the benchmark interval to the trade's.
+        # The trade spans entry-bar open (slippage-adjusted) -> exit-bar
+        # close; when SPY opens are supplied the benchmark spans SPY open on
+        # the entry date -> SPY close on the exit date — the same interval.
+        # Without SPY opens we fall back to close-to-close and the row is
+        # flagged benchmark_aligned=False so downstream knows the comparison
+        # interval differs from the trade return's interval.
         spy_ret = 0.0
-        if spy_close_preloaded is not None:
+        benchmark_aligned = False
+        if spy_open_preloaded is not None and spy_close_preloaded is not None:
+            spy_start = spy_open_preloaded.get(actual_exec_date)
+            spy_end = spy_close_preloaded.get(exit_date_str)
+            if spy_start is not None and spy_end is not None:
+                spy_ret = (spy_end - spy_start) / spy_start * direction
+                benchmark_aligned = True
+        elif spy_close_preloaded is not None:
             spy_start = spy_close_preloaded.get(actual_exec_date)
-            spy_end = spy_close_preloaded.get(df.loc[exit_idx, "Date"])
+            spy_end = spy_close_preloaded.get(exit_date_str)
             if spy_start is not None and spy_end is not None:
                 spy_ret = (spy_end - spy_start) / spy_start * direction
 
@@ -174,25 +248,15 @@ def run_backtest_with_params(posts_df, stock_dfs, holding_days, rsi_low, rsi_hig
             entry_reason = {
                 "confluence_score": score,
                 "rsi_val": rsi_val,
-                "ha_close_gt_ha_open": ha_close > ha_open if sentiment_score > 0 else ha_close < ha_open,
-                "close_gt_ema20_macd": (close > ema_20 and macd_hist > 0) if sentiment_score > 0 else (close < ema_20 and macd_hist < 0),
+                "ha_close_gt_ha_open": ha_close > ha_open if direction == 1 else ha_close < ha_open,
+                "close_gt_ema20_macd": (close > ema_20 and macd_hist > 0) if direction == 1 else (close < ema_20 and macd_hist < 0),
                 "rsi_30_70": 30 < rsi_val < 70,
-                "close_vs_bb": close > bb_lower if sentiment_score > 0 else close < bb_upper,
+                "close_vs_bb": close > bb_lower if direction == 1 else close < bb_upper,
             }
             # Pass the actual date from the dataframe
             trace.log_entry(df["Date"].iloc[decision_iloc], ticker, entry_reason)
 
-        actual_exec_date = df.loc[entry_idx, "Date"]
-
-        # SPY benchmark
-        spy_ret = 0.0
-        if spy_close_preloaded is not None:
-            spy_start = spy_close_preloaded.get(actual_exec_date)
-            spy_end = spy_close_preloaded.get(df.loc[exit_idx, "Date"])
-            if spy_start is not None and spy_end is not None:
-                spy_ret = (spy_end - spy_start) / spy_start * direction
-
-        excess_return = trade_ret - spy_ret
+        holding_days_actual = int(max(0, exit_iloc - entry_iloc))
 
         # Decision Trace logging (exit)
         if decision_trace and trace is not None:
@@ -200,10 +264,12 @@ def run_backtest_with_params(posts_df, stock_dfs, holding_days, rsi_low, rsi_hig
                 "trade_return": trade_ret,
                 "spy_return": spy_ret,
                 "excess_return": excess_return,
-                "exit_type": "stop_loss" if stop_loss_pct > 0.0 and is_breached else "time_based",
+                "exit_type": exit_type,
+                "partial_hold": partial_hold,
                 "holding_days": holding_days,
+                "holding_days_actual": holding_days_actual,
             }
-            trace.log_exit(df["Date"].iloc[exit_iloc], ticker, exit_reason)
+            trace.log_exit(df.loc[exit_idx, "Date"], ticker, exit_reason)
 
         # Record adaptive TP outcome if enabled
         if adaptive_tp and tp_selector is not None:
@@ -221,7 +287,13 @@ def run_backtest_with_params(posts_df, stock_dfs, holding_days, rsi_low, rsi_hig
             "holding_days": holding_days,
             "regime": regime_label,
             "spy_return": spy_ret,
-            "excess_return": excess_return
+            "excess_return": excess_return,
+            "entry_date": actual_exec_date,
+            "exit_date": exit_date_str,
+            "partial_hold": partial_hold,
+            "exit_type": exit_type,
+            "benchmark_aligned": benchmark_aligned,
+            "holding_days_actual": holding_days_actual,
         })
 
     # Save decision traces if enabled
@@ -231,9 +303,11 @@ def run_backtest_with_params(posts_df, stock_dfs, holding_days, rsi_low, rsi_hig
     return pd.DataFrame(results)
 
 
-def run_backtest(custom_posts_df=None, stock_dfs_preloaded=None, spy_close_preloaded=None):
+def run_backtest(custom_posts_df=None, stock_dfs_preloaded=None, spy_close_preloaded=None, spy_open_preloaded=None):
     """
     Wrapper for the real backtest logic to match the validation.py interface.
+    spy_open_preloaded (optional) enables F8 benchmark interval alignment
+    (SPY entry-day open -> exit-day close, matching the trade span).
     """
     if custom_posts_df is None or stock_dfs_preloaded is None or spy_close_preloaded is None:
         raise ValueError("run_backtest requires custom_posts_df, stock_dfs_preloaded, and spy_close_preloaded to be provided.")
@@ -247,5 +321,6 @@ def run_backtest(custom_posts_df=None, stock_dfs_preloaded=None, spy_close_prelo
         gk_vol_limit=1.20,
         min_confluence_score=3,
         spy_close_preloaded=spy_close_preloaded,
+        spy_open_preloaded=spy_open_preloaded,
         stop_loss_pct=0.0
     )

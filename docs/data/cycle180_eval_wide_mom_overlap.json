@@ -1,0 +1,63 @@
+{
+  "family": "wide_momentum",
+  "id": "wide_mom_overlap3",
+  "cycle": 180,
+  "parent": "wide_mom_top10 (cycle173, sole-fail perm 0.115)",
+  "pre_registration_ref": "docs/data/cycle180_prereg_wide_mom_overlap.md",
+  "code_sha16": "d4661036b5203da5",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.0875120032679155,
+    "cagr": 0.35716786577858883,
+    "max_dd": 0.37330365534364235,
+    "oos": 0.9238456519834366,
+    "trips": 58,
+    "trades": 116,
+    "excess": 666.78,
+    "tmin": 0.978,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.8202,
+    "dsr_100": 0.6769,
+    "perm_p": 0.14,
+    "boot_p": 0.0,
+    "wf_status": "PASSED",
+    "wf_reason": "",
+    "check_tracks": [],
+    "params": {
+      "lookback": 126,
+      "skip": 21,
+      "top_n": 10,
+      "hold_months": 3
+    }
+  },
+  "wf": {
+    "status": "PASSED",
+    "average_metric": 1.452886378642364,
+    "consistency_score": 1.3077349851469602,
+    "windows_tested": 26,
+    "positive_windows": 21,
+    "required_positive": 18,
+    "threshold": 0.4
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "maxDD 0.373 > 0.35 (BREACH: forced 3-month holds ride crashes)",
+    "perm_p 0.14 > 0.05 (worse than 0.115)",
+    "Sharpe 1.088 and excess +667 below parent"
+  ],
+  "gates_table": {
+    "G1": "1.088 PASS",
+    "G2": "0.373 FAIL",
+    "G3": "0.92 PASS",
+    "G4": "58 PASS",
+    "G5_perm": "0.14 FAIL",
+    "G5_SPY": "+667 PASS",
+    "G5_dsr": "0.82 PASS",
+    "WF": "PASSED"
+  },
+  "taboo_shape": "wide MOM top-10 overlapping 3-month cohorts (106-stock)"
+}

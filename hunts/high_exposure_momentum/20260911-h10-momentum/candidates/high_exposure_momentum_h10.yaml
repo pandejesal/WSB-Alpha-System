@@ -3,7 +3,7 @@ name: "High-Exposure Momentum H10 (252d breakout-persistence + 63d confirmation,
 family: high_exposure_momentum
 venue: alpaca
 universe: "31-symbol rotation_universe panel (config/universe.json; SPY excluded from panel, twin benchmark + SPY-fill sleeve only), daily OHLCV 2019-2026"
-pre_registration_ref: "docs/data/cycle26_prereg_high_exposure_momentum.md (freeze BEFORE backtest; bytes frozen)"
+pre_registration_ref: "docs/data/cycle26_prereg_high_exposure_momentum.md"
 gates_passed: "0/5"
 verdict: "PENDING"
 eval_records: "hunts/high_exposure_momentum/20260911-h10-momentum/results/eval_high_exposure_momentum_h10.json"

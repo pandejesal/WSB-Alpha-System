@@ -1,0 +1,64 @@
+{
+  "family": "defensive_lowvol",
+  "id": "wide_lowvol_bot10",
+  "cycle": 185,
+  "parent": "quality_lowvol_top10 (cycle16, narrow panel)",
+  "pre_registration_ref": "docs/data/cycle185_prereg_wide_lowvol.md",
+  "code_sha16": "0120c6ba297dfd74",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 0.7559398681354562,
+    "cagr": 0.1111780293304736,
+    "max_dd": 0.26294160038694947,
+    "oos": 0.6718151948421931,
+    "trips": 54,
+    "trades": 108,
+    "excess": -123.12,
+    "tmin": 0.9565,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.5024,
+    "dsr_100": 0.3259,
+    "perm_p": 0.99,
+    "boot_p": 0.0,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 1.7468 >= 1.5",
+    "check_tracks": [],
+    "params": {
+      "rv_window": 63,
+      "top_n": 10,
+      "grid": "monthly"
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 1.0642882318172826,
+    "consistency_score": 1.7468264461567269,
+    "windows_tested": 26,
+    "positive_windows": 18,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 1.7468 >= 1.5"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "Sharpe 0.756 < 0.8 (near-miss but fail)",
+    "excess -123 (calm lags bull, as prereg warned)",
+    "perm_p 0.99 WORST EVER (calm books trivially matchable: all calm names behave alike)",
+    "WF FAILED"
+  ],
+  "gates_table": {
+    "G1": "0.756 FAIL",
+    "G2": "0.263 PASS",
+    "G3": "0.67 PASS",
+    "G4": "54 PASS",
+    "G5_perm": "0.99 FAIL",
+    "G5_SPY": "-123 FAIL",
+    "G5_dsr": "0.50 PASS",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "wide low-vol bottom-10 (106-stock)"
+}

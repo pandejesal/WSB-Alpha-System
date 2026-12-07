@@ -1,0 +1,31 @@
+family: breadth_timing
+run_id: 20260911-h13-breadth
+variant: breadth_timing_h13
+universe: "SPY single-asset timing on DH1 breadth panel (hunts/data_hunt_20260911/breadth_features_20260912.csv: 1909 rows x 7 cols, 498-symbol panel x 1910 SPY sessions 2019-01-02..2026-08-07); identical-window SPY twin for excess; local CSVs ONLY, no network; NO VIX input, NO SMA ladder, NO rotation ranking, NO breakout, NO vol tilt, NO defensive sleeve, NO cash leg below 0.70"
+hypothesis: "TWO-SIGNAL combo (c): breadth-contrarian sizing x dispersion regime filter. Crowded breadth mean-reverts over 5d (verified: pct_above_50d Spearman IC -0.12 p=0.017, n=1904, 999 circular shifts) so scale SPY DOWN when trailing breadth is extreme-crowded and UP when extreme-thin; high cross-sectional dispersion carries positive drift (verified: dispersion IC +0.07 p=0.040) so apply the fade ONLY in high-dispersion regime (dispersion trailing-252d quantile >= 0.50), else hold 100% SPY. Graduated single frozen combo, NO sweep: dispersion-ON and breadth-quantile >= 0.80 -> SPY 0.70; <= 0.20 -> SPY 1.00; middle -> SPY 0.85; dispersion-OFF -> SPY 1.00; warmup (<252 feature rows) -> SPY 1.00. Always-invested (SPY weight >= 0.70 every bar, tmin = 1.00 by construction); remainder is cash at zero return. Past-only trailing-252d quantile ranks at close t, T+1 execution via shift(1). Expectation: Sharpe >= 0.60 with maxDD <= 30% and excess >= +0.05pp vs identical-window SPY twin net of tiered W5 costs."
+acceptance: "Edge claim pre-registered via preregister freeze BEFORE backtest and verified; YAML validates via strategy_registry.validate_spec(spec, filepath); GATESPEC38 Track 1 core_timing_overlay full conjunction: sharpe >= 0.60 AND max_dd <= 0.30 AND oos >= 0.40 AND excess >= 0.05pp AND dsr >= 0.80 (lineage per-family/global N via _dsr_n_trials) AND trips >= 8; perm_p <= 0.05 AND boot_p <= 0.05 (lineage circular-shift K=200 + stationary bootstrap); WF 3-fold overlay mean fold OOS >= 0.40; CPCV-proxy overlay (4 blocks/6 paths, no embargo, disclosed); verdict recorded via BARE preregister.py record (HONEST_ABANDON allowed). Promote ONLY on full conjunction, status PAPER ONLY, atomic tmp+replace."
+kill_criteria: "Any Track 1 term fails (in particular excess < 0.05pp cash-drag trap, or DD > 30%), or perm/boot p > 0.05, or WF mean OOS < 0.40 -> HONEST_ABANDON, combo retired to TABOO ledger, no silent overwrite, registry.json untouched."
+dedup: "Registry has zero breadth_timing rows (8 rows: us_momentum_top5, spy_sma200, spy_rsi2, btc_vol_target_sma100, dual_momentum, us_lowvol_top30, us_pead_top5, breakout_burst ported/inactive). Inlined TABOO contains no breadth-quantile signal: VIX-window/entry+ATR+volcap grid (no VIX/ATR/volcap here); SMA(50,100,200) ladder 1.00/0.65/0.30/0.00 (no SMA levels here; levels are breadth-quantile-driven, min 0.70 not 0.00); defensive-8 lowest-beta; duration/metals-4 (no sleeve here, remainder is cash); H2/H4/H6 formation rotation (no cross-sectional ranking); H8 own-trend SMA (no per-name SMA); H10 breakout (no high-proximity); H11 inv-vol tilt (no vol weighting); H12 dual-trend regime (no SMA200 regime); H5/H7/H9 stress-rotation INTO-legs (no stress trigger, no INTO-leg); GA bagged-tilt-ensemble (single rule, no ensemble). NOTE: _quant_improve/LOOP-5H-strategy-hunt.md absent from this checkout (sandbox allows repo-relative only); dedup via registry + inlined banned list."
+edge_gate_params:
+  track: core_timing_overlay
+  primary_track: core_timing_overlay
+  sharpe_min: 0.60
+  max_dd_max: 0.30
+  oos_min: 0.40
+  excess_min: 0.05
+  dsr_min: 0.80
+  trips_min: 8
+  perm_p_max: 0.05
+  boot_p_max: 0.05
+  h13_params:
+    breadth_lookback: 252
+    crowded_hi: 0.80
+    thin_lo: 0.20
+    dispersion_gate: 0.50
+    spy_levels: [1.0, 0.85, 0.7]
+    calm_leg: SPY_100pct
+    faded_legs: SPY_85pct_or_70pct_plus_cash
+    exec_delay: 1
+    fam_trials_N: lineage_global_via_dsr_n_trials
+  cost_model: "tiered W5 via evolve_real._rotation_result (equities tier, T+1 via weight shift(1))"
+  benchmarks: ["SPY identical window", "WF 3-fold", "CPCV-proxy 4 blocks/6 paths", "circular-shift perm K=200 (lineage)", "stationary bootstrap (lineage)"]

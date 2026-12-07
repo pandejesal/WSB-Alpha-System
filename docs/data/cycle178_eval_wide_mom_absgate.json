@@ -1,0 +1,68 @@
+{
+  "family": "wide_momentum",
+  "id": "wide_mom_absgate",
+  "cycle": 178,
+  "parent": "wide_mom_top10 (cycle173, sole-fail perm 0.115)",
+  "pre_registration_ref": "docs/data/cycle178_prereg_wide_mom_absgate.md",
+  "code_sha16": "ff24035d84ff01ca",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.1883542060969687,
+    "cagr": 0.4119949598448056,
+    "max_dd": 0.33793819113402723,
+    "oos": 0.9812677128637399,
+    "trips": 51,
+    "trades": 102,
+    "excess": 1021.14,
+    "tmin": 0.9785,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.8835,
+    "dsr_100": 0.769,
+    "perm_p": 0.115,
+    "boot_p": 0.0,
+    "wf_status": "PASSED",
+    "wf_reason": "",
+    "check_tracks": [
+      "drawdown_warrior",
+      "conservative_timing",
+      "absolute_return_focus"
+    ],
+    "params": {
+      "lookback": 126,
+      "skip": 21,
+      "top_n": 10,
+      "abs_gate": 252,
+      "defensive": "SPY"
+    }
+  },
+  "wf": {
+    "status": "PASSED",
+    "average_metric": 1.4139016443835937,
+    "consistency_score": 1.4049417762361334,
+    "windows_tested": 26,
+    "positive_windows": 20,
+    "required_positive": 18,
+    "threshold": 0.4
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "perm_p 0.115 > 0.05 (IDENTICAL to ungated parent: gate bound 125/900, changed nothing)",
+    "gate vacuous in bull"
+  ],
+  "gates_table": {
+    "G1": "1.188 PASS",
+    "G2": "0.338 PASS",
+    "G3": "0.98 PASS",
+    "G4": "51 PASS",
+    "G5_perm": "0.115 FAIL",
+    "G5_SPY": "+1021 PASS",
+    "G5_dsr": "0.88 PASS",
+    "WF": "PASSED"
+  },
+  "taboo_shape": "wide MOM top-10 + absolute 252d gate to SPY",
+  "incident": "first run discarded: missing mask-to-NaN carry step (tmin 3pct); caught by tmin sanity, fixed, rerun. Only fixed run recorded."
+}

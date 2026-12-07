@@ -1,0 +1,33 @@
+family: high_exposure_momentum
+run_id: 20260912-h23-persist
+variant: persist_h23
+universe: "31-name rotation_universe broad panel (AAPL/MSFT/GOOGL/AMZN/NVDA/META/TSLA/QQQ/JPM/V/JNJ/WMT/MA/PG/UNH/XOM/HD/DIS/BAC/CVX/KO/PEP/COST/AVGO/LLY/ABBV/NKE/CRM/ORCL/NFLX/AMD, daily OHLCV 2019-2026, dropna-aligned, T=1910 bars) via evolve_real.load_csv lineage; identical-window SPY twin for excess"
+hypothesis: "12-1 slow formation (252d cumulative return, 21d skip) on the broad 31-name panel, holding top DECILE (ceil(0.1*31)=4 names) equal-weight in 5 slots (SPY fills empty slots) for ONE YEAR with annual month-end reselection (last trading day of year, forward-filled daily holding, T+1) captures multi-year regime persistence with near-zero cost drag (turnover ~1x/yr) while staying always-invested (tmin>=0.70 by construction), achieving Track 5 (Sharpe>=0.75, DD<=0.35, OOS>=0.50, excess>=+0.05pp, DSR>=0.90 at min(lineage-N, fam-N=54) fail-closed, tmin>=0.70, trips>=6, perm/boot<=0.05). Priors H2/H4/H6 falsified faster cadences (monthly 252/21 top-8 DD 0.794; monthly 6-1 top-12; quarterly 9-1 28-of-31) — this probes the slowest possible turnover axis."
+dedup_vs_H2_H4_H6: "H2=(252,21,top-8,MONTHLY,10-panel,vol-confirm filter). H4=(126,10,top-12,MONTHLY,31-panel,inverse-vol+vol-target+DD-trigger). H6=(189,21,28-of-31,QUARTERLY,31-panel,vol-target). H23 differs by (a) 12x slower cadence than H2/H4 monthly and 4x slower than H6 quarterly (ANNUAL reselection), (b) decile breadth (4-of-31 ~= 13%: narrower/concentrated vs H6 90% and H4 39%, broader-panel vs H2 10-name), (c) SPY slot-fill instead of vol-targeting/deleverage overlays, (d) no vol filter. No shared (formation,cadence,breadth,overlay) tuple with any prior."
+acceptance: "Edge claim pre-registered via preregister freeze BEFORE backtest and verified; YAML validates via strategy_registry.validate_spec (2-arg); Walk-Forward OOS>=0.50, Sharpe>=0.75, maxDD<=0.35, excess>=0.05pp, DSR>=0.90 (min of lineage cross-family N and fam-N=54, fail-closed), tmin>=0.70, trips>=6, perm_p<=0.05, boot_p<=0.05 (GATESPEC38 Track 5 high_exposure_momentum); L1 Sharpe>=0.50 DD<=0.35 excess>0; WF 3-fold overlay mean fold OOS>=0.50; CPCV-proxy overlay (4 blocks/6 paths, returns-level, no embargo, disclosed); verdict recorded via preregister record (HONEST_ABANDON allowed)."
+kill_criteria: "Falsified in-sample (any Track 5 term fails incl. DD>35% or DSR<0.90 on either N); fails WF OOS or perm/boot (p>0.05); 0 tracks cleared -> HONEST_ABANDON, annual-persistence (252,21,decile,annual) retired to TABOO ledger, no silent overwrite."
+trips_precheck: "Pre-freeze verified 2026-09-12: 6 usable annual year-slots with >=273 bars formation history (2020-12-31, 2021-12-31, 2022-12-30, 2023-12-29, 2024-12-31, 2025-12-31) >= 6 minimum -> PROCEED (not abandoned pre-freeze). Lineage _rotation_result hardcodes trips=12/trades=12 (rotation-family convention); real reselection count 6 reported alongside."
+edge_gate_params:
+  track: high_exposure_momentum
+  primary_track: high_exposure_momentum
+  sharpe_min: 0.75
+  max_dd_max: 0.35
+  oos_min: 0.50
+  excess_min: 0.05
+  dsr_min: 0.90
+  tmin_min: 0.70
+  trips_min: 6
+  perm_p_max: 0.05
+  boot_p_max: 0.05
+  h23_params:
+    lookback: 252
+    skip: 21
+    decile: 0.10
+    top_n: 4
+    slots: 5
+    fill_asset: SPY
+    reselection: annual_last_trading_day_of_year
+    exec_delay: 1
+    fam_trials_N: 54
+  cost_model: "tiered W5 (equities 5-7bps slippage + 2.5bp commission, vol_scalar=rolling_std(20)/median_60 scale 2 cap 2, fallback 7.5bps) via evolve_real._rotation_result lineage, T+1 via shift(1)+ffill"
+  benchmarks: ["SPY identical window", "WF 3-fold (frozen params)", "CPCV-proxy 4 blocks/6 paths returns-level", "rotation-timing perm K=200 (lineage)", "stationary bootstrap block21 (lineage)"]

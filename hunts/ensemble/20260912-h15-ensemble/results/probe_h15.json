@@ -1,0 +1,144 @@
+{
+  "sleeve_A": {
+    "params": {
+      "vol_lookback": 63,
+      "mom_lookback": 252,
+      "mom_skip": 21,
+      "tilt_gain": 0.5,
+      "tilt_clip": [
+        0.25,
+        2.0
+      ]
+    },
+    "verify_vs_recorded": {
+      "sharpe": {
+        "rerun": 1.2455299755380926,
+        "recorded": 1.2455299755380929
+      },
+      "max_dd": {
+        "rerun": 0.3097810370962796,
+        "recorded": 0.3097810370962797
+      },
+      "oos": {
+        "rerun": 1.5030054969702753,
+        "recorded": 1.5030054969702753
+      },
+      "excess": {
+        "rerun": 153.71,
+        "recorded": 153.71
+      },
+      "tmin": {
+        "rerun": 0.9885,
+        "recorded": 0.9885
+      },
+      "trips": {
+        "rerun": 12,
+        "recorded": 12
+      },
+      "perm_p": {
+        "rerun": 0.295,
+        "recorded": 0.295
+      },
+      "boot_p": {
+        "rerun": 0.0,
+        "recorded": 0.0
+      },
+      "n_bars": {
+        "rerun": 1910,
+        "recorded": 1910
+      }
+    },
+    "match": true,
+    "metrics": {
+      "sharpe": 1.2455299755380926,
+      "cagr": 0.23629887618030354,
+      "max_dd": 0.3097810370962796,
+      "oos": 1.5030054969702753,
+      "excess": 153.71,
+      "tmin": 0.9885,
+      "dsr": 0.7369,
+      "trips": 12,
+      "perm_p": 0.295,
+      "boot_p": 0.0,
+      "n_bars": 1910
+    }
+  },
+  "sleeve_B": {
+    "params": {
+      "vix_window": 60,
+      "vix_entry": 30,
+      "atr_stop": 3.0,
+      "vol_regime_cap": 0.25
+    },
+    "verify_vs_recorded": {
+      "sharpe": {
+        "rerun": 1.0228995649268464,
+        "recorded": 1.114
+      },
+      "max_dd": {
+        "rerun": 0.2058769579658068,
+        "recorded": 0.25
+      },
+      "oos": {
+        "rerun": 0.9933914458403138,
+        "recorded": 1.446
+      },
+      "excess": {
+        "rerun": -74.81,
+        "recorded": -0.142
+      },
+      "tmin": {
+        "rerun": 0.8377,
+        "recorded": 0.95
+      },
+      "trips": {
+        "rerun": 27,
+        "recorded": 14
+      },
+      "perm_p": {
+        "rerun": 0.12,
+        "recorded": 0.04
+      },
+      "boot_p": {
+        "rerun": 0.0,
+        "recorded": 0.03
+      },
+      "n_bars": {
+        "rerun": 1910,
+        "recorded": 1910
+      }
+    },
+    "reconstruction_match": false,
+    "perm_gate_pass": false,
+    "metrics": {
+      "sharpe": 1.0228995649268464,
+      "cagr": 0.14037738395340837,
+      "max_dd": 0.2058769579658068,
+      "oos": 0.9933914458403138,
+      "excess": -74.81,
+      "tmin": 0.8377,
+      "dsr": 0.7041,
+      "trips": 27,
+      "perm_p": 0.12,
+      "boot_p": 0.0,
+      "n_bars": 1910
+    }
+  },
+  "identical_window_n": 1910,
+  "inter_sleeve_rho_all": 0.6636,
+  "inter_sleeve_rho_covid": 0.2685,
+  "inter_sleeve_rho_bear2022": 0.7346,
+  "corr_gate": {
+    "threshold": 0.5,
+    "pass": false
+  },
+  "risk_parity": {
+    "volA_trail63": 0.1614,
+    "volB_trail63": 0.1323,
+    "wA": 0.4505,
+    "wB": 0.5495
+  },
+  "decision": "ABANDON",
+  "reason": "ABANDON: sleeve-B perm 0.120 > 0.05 (unverifiable sleeve)",
+  "paper_only": true
+}

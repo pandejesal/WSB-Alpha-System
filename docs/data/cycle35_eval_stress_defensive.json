@@ -1,0 +1,60 @@
+{
+  "family": "stress_conditional",
+  "id": "stress_defensive_cond",
+  "cycle": 35,
+  "pre_registration_ref": "docs/data/cycle35_prereg_stress_defensive.md",
+  "code_sha16": "ee00ccb1bb9dadca",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 0.8185936274771565,
+    "cagr": 0.1395999672369579,
+    "max_dd": 0.32882985138132786,
+    "oos": 1.014648609396281,
+    "trips": 88,
+    "trades": 176,
+    "excess": -76.26,
+    "tmin": 0.9995,
+    "n_bars": 1910,
+    "stress_frac": 0.0874,
+    "dsr": 0.5707,
+    "dsr_100": 0.3901,
+    "perm_p": 0.84,
+    "boot_p": 0.005,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 1.7061 >= 1.5",
+    "check_tracks": [],
+    "params": {
+      "stress_dd": 0.1,
+      "rv_window": 20,
+      "top_n": 5
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 1.2375460954657795,
+    "consistency_score": 1.706102391319977,
+    "windows_tested": 26,
+    "positive_windows": 19,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 1.7061 >= 1.5"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "excess -76 < 0 (low-vol leg missed snapbacks)",
+    "perm_p 0.84 (91pct SPY-hugger; nulls match trivially)",
+    "WF FAILED consistency 1.71"
+  ],
+  "gates_table": {
+    "G1": "0.82 PASS",
+    "G2": "0.329 PASS",
+    "G3": "1.01 PASS",
+    "G4": "88 PASS",
+    "G5_perm": "0.84 FAIL",
+    "G5_SPY": "-76 FAIL",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "stress-conditional SPY/lowvol rotation (10pct trigger, top-5 lowvol)"
+}

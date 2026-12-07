@@ -6,7 +6,7 @@ import sys
 
 import yaml
 
-from src.backtest.defend.discard_log import append_discard, spec_sha256_of
+from src.backtest.defend.discard_log import spec_sha256_of, append_discard
 from src.backtest.defend.trial_ledger import TrialLedger
 from src.ops.preregistration import (
     check_recorded_report_hash,

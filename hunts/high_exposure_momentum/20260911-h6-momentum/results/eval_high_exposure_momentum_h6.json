@@ -10,40 +10,40 @@
     "scale_max": 1.0
   },
   "metrics": {
-    "sharpe": 1.150505919811179,
-    "cagr": 0.19199935762173936,
-    "max_dd": 0.22848416982538858,
-    "oos_sharpe": 1.510397316208237,
-    "excess": 33.05,
-    "tmin": 0.9675,
-    "dsr": 0.6456,
-    "dsr_fam_N55": 0.8023,
-    "dsr_lineage": 0.6456,
+    "sharpe": 1.2598075001032936,
+    "cagr": 0.21028274669224545,
+    "max_dd": 0.2503673125554071,
+    "oos_sharpe": 1.6721745335811495,
+    "excess": 299.52,
+    "tmin": 0.9767,
+    "dsr": 0.903,
+    "dsr_fam_N55": 0.9621,
+    "dsr_lineage": 0.903,
     "trips": 12,
     "trades": 12,
-    "perm_p": 0.645,
+    "perm_p": 0.37,
     "boot_p": 0.0,
-    "n_bars": 1910,
+    "n_bars": 2663,
     "fam_trials": 55,
     "regime_coverage": {
-      "bull_sharpe": 1.3285,
-      "covid_sharpe": -0.1217,
-      "bear_sharpe": -0.6186,
-      "bull_2023_2024_sharpe": 2.4885,
-      "sideways_sharpe": -0.6186
+      "bull_sharpe": 2.3993,
+      "covid_sharpe": -0.2887,
+      "bear_sharpe": -0.6185,
+      "bull_2023_2024_sharpe": 2.4884,
+      "sideways_sharpe": -0.6185
     },
     "regime_warn": true
   },
   "tracks_cleared": [],
   "tracks": {
     "high_exposure_momentum": {
-      "passed": false,
+      "passed": true,
       "terms": {
         "sharpe_min": true,
         "max_dd_max": true,
         "oos_min": true,
         "excess_min": true,
-        "dsr_min": false,
+        "dsr_min": true,
         "tmin_min": true
       },
       "archetype": "High time-in-market momentum / trend-following"
@@ -51,27 +51,27 @@
   },
   "overlays": {
     "wf_3fold_oos": [
-      1.2773,
-      0.7586,
-      1.5214
+      1.5307,
+      0.8434,
+      1.7471
     ],
-    "wf_mean_oos": 1.1858,
+    "wf_mean_oos": 1.3737,
     "wf_ok": true,
     "cpcv_proxy_paths": [
-      0.7371,
-      1.4662,
-      1.1572,
-      1.1451,
-      0.8073,
-      1.7936
+      1.3811,
+      1.2671,
+      1.826,
+      0.9447,
+      1.2642,
+      1.1274
     ],
-    "cpcv_mean": 1.1844,
-    "cpcv_min": 0.7371,
+    "cpcv_mean": 1.3017,
+    "cpcv_min": 0.9447,
     "cpcv_frac_pos": 1.0,
     "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge"
   },
   "L1_pass": true,
-  "L2_Track5_pass": false,
+  "L2_Track5_pass": true,
   "verdict": "HONEST_ABANDON",
   "paper_only": true
 }

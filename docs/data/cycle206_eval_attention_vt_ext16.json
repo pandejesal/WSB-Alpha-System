@@ -1,0 +1,69 @@
+{
+  "family": "volume_attention_voltarget_extended",
+  "id": "attention_vt_ext16",
+  "cycle": 206,
+  "parent": "attention_voltarget (cycle200, sole-fail WF 1.98)",
+  "pre_registration_ref": "docs/data/cycle206_prereg_attention_vt_ext16.md",
+  "code_sha16": "283ea09877fda0db",
+  "panel": "alpaca extended-window names, 2016-01-04..2026-08-07",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.0065334934027248,
+    "cagr": 0.20180215589934392,
+    "max_dd": 0.2658885078673046,
+    "oos": 1.308628364643831,
+    "trips": 1419,
+    "trades": 2838,
+    "excess": 245.71,
+    "tmin": 0.9609,
+    "n_bars": 2663,
+    "names": 100,
+    "dsr": 0.8839,
+    "dsr_100": 0.7696,
+    "perm_p": 0.02,
+    "boot_p": 0.0,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 1.6673 >= 1.5",
+    "check_tracks": [
+      "core_timing_overlay",
+      "drawdown_warrior",
+      "conservative_timing",
+      "absolute_return_focus",
+      "risk_adjusted_discipline"
+    ],
+    "params": {
+      "vshort": 20,
+      "vlong": 63,
+      "vol_target": 0.2
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 1.127211220590722,
+    "consistency_score": 1.6672893030016536,
+    "windows_tested": 38,
+    "positive_windows": 30,
+    "required_positive": 26,
+    "threshold": 0.4,
+    "reason": "consistency 1.6673 >= 1.5"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "WF FAILED consistency 1.667 (improved from 1.98, still >= 1.5): extra bears helped but not enough"
+  ],
+  "gates_table": {
+    "G1": "1.007 PASS",
+    "G2": "0.266 PASS",
+    "G3": "1.31 PASS",
+    "G4": "1419 PASS",
+    "G5_perm": "0.02 PASS",
+    "G5_boot": "0.0 PASS",
+    "G5_SPY": "+246 PASS",
+    "G5_dsr": "0.88 PASS",
+    "WF": "FAILED (sole fail)",
+    "tracks": "5 cleared"
+  },
+  "taboo_shape": "attention-VT on extended 2016+ window (100-stock)"
+}

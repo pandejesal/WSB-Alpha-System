@@ -42,7 +42,7 @@ def _pass_data(**overrides) -> dict:
     data = {
         "fills": _fills(),
         "sharpe": {"ci_lower": 0.5},
-        "permutation": {"p_value": 0.5},
+        "permutation": {"p_value": 0.005},  # clears the G4 bar (p < 0.01)
         "heartbeats": _heartbeat_artifact(_trading_days(7)),
         "rehearsal": {"restored": True},
         "reconciliation": {"status": "clean"},
@@ -86,9 +86,36 @@ def test_gate_evaluator_g3_fails_negative_ci():
 
 
 def test_gate_evaluator_g4_fails_overfit():
+    # Exactly at the README bar (p = 0.01) -> not below it -> fail.
     data = _pass_data(permutation={"p_value": 0.01})
     results = GateEvaluator().evaluate_all(data)
     assert results["G4"] is False
+
+
+def test_gate_evaluator_g4_fails_null_like_p():
+    # A null-like p-value (0.5) is NOT promotion evidence: the corrected
+    # permutation p must be BELOW 0.01 to pass (audit F12 direction fix).
+    data = _pass_data(permutation={"p_value": 0.5})
+    results = GateEvaluator().evaluate_all(data)
+    assert results["G4"] is False
+
+
+def test_gate_evaluator_g4_fails_missing_p_fail_closed():
+    data = _pass_data(permutation={})
+    results = GateEvaluator().evaluate_all(data)
+    assert results["G4"] is False
+
+
+def test_gate_evaluator_g4_fails_non_numeric_and_nan():
+    ge = GateEvaluator()
+    assert ge.evaluate_g4({"p_value": "not-a-number"}) is False
+    assert ge.evaluate_g4({"p_value": float("nan")}) is False
+
+
+def test_gate_evaluator_g4_passes_below_readme_bar():
+    ge = GateEvaluator()
+    assert ge.evaluate_g4({"p_value": 0.0}) is True
+    assert ge.evaluate_g4({"p_value": 0.0099}) is True
 
 
 def test_gate_evaluator_g5_fails_short_history():
@@ -164,7 +191,7 @@ def mock_data_dir(tmp_path):
     with open(paper_dir / "sharpe.json", "w") as f:
         json.dump({"ci_lower": 0.5}, f)
     with open(data_dir / "permutation_study.json", "w") as f:
-        json.dump({"p_value": 0.5}, f)
+        json.dump({"p_value": 0.005}, f)
     with open(ops_dir / "heartbeat.json", "w") as f:
         json.dump(_heartbeat_artifact(_trading_days(7)), f)
     with open(ops_dir / "kill_switch_rehearsal.json", "w") as f:
@@ -189,3 +216,23 @@ def test_gate_evaluator_pure_no_io(tmp_path):
     results = ge.evaluate_all(_pass_data())
     assert results["G5"] is True
     assert results["G1"] is True
+
+
+def test_gate_halt_asymmetry_g4_failure_does_not_halt(tmp_path):
+    """Audit F12: G4-G7 failures block PROMOTION but must not auto-halt a
+    functioning live/paper process (only G1-G3 measure operational
+    integrity). enforce_halt must leave the kill switch untouched when
+    every operational gate passes."""
+    from unittest.mock import MagicMock, patch
+
+    from src.ops import gate_evaluator as ge_module
+
+    data = _pass_data(permutation={"p_value": 0.5})  # only G4 fails
+    results = GateEvaluator().evaluate_all(data)
+    assert results["G4"] is False
+    assert results["G1"] and results["G2"] and results["G3"]
+
+    with patch.object(ge_module, "KillSwitch") as mock_ks:
+        mock_ks.return_value = MagicMock()
+        GateEvaluator().enforce_halt(results)
+        mock_ks.return_value.set_state.assert_not_called()
