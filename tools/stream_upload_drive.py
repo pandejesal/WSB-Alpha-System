@@ -366,7 +366,13 @@ def src_companyfacts(session, tok, folder_id, tmpdir) -> tuple[int, int]:
     tickers_file = ROOT / "data" / "external_stage" / "sec" / "company_tickers.json"
     if not tickers_file.exists():
         tickers_file = Path.home() / "My Drive" / "WSB-Alpha-Data" / "sec" / "company_tickers.json"
+    if not tickers_file.exists():
+        # local copies were reclaimed after server-side verification; refetch
+        tickers_file = tmpdir / "company_tickers.json"
+        stream_to_temp(session, "https://www.sec.gov/files/company_tickers.json", tickers_file)
     raw = json.loads(tickers_file.read_text(encoding="utf-8"))
+    if tickers_file.parent == tmpdir:
+        tickers_file.unlink(missing_ok=True)
     cik_by_ticker = {v["ticker"].upper(): int(v["cik_str"]) for v in raw.values()}
     uni = json.loads((ROOT / "config" / "universe.json").read_text(encoding="utf-8"))
     tickers = [t.upper() for t in uni.get("tickers", [])]
