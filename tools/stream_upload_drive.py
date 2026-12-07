@@ -156,12 +156,20 @@ def load_token() -> dict:
     if datetime.now(timezone.utc) >= exp - timedelta(minutes=5):
         client_id = os.environ.get("GOOGLE_DRIVE_MCP_CLIENT_ID") or _env_user("GOOGLE_DRIVE_MCP_CLIENT_ID")
         client_secret = os.environ.get("GOOGLE_DRIVE_MCP_CLIENT_SECRET") or _env_user("GOOGLE_DRIVE_MCP_CLIENT_SECRET")
-        r = requests.post("https://oauth2.googleapis.com/token", data={
-            "client_id": client_id,
-            "client_secret": client_secret,
-            "refresh_token": tok["refresh_token"],
-            "grant_type": "refresh_token",
-        }, timeout=60)
+        r = None
+        for attempt in range(3):
+            try:
+                r = requests.post("https://oauth2.googleapis.com/token", data={
+                    "client_id": client_id,
+                    "client_secret": client_secret,
+                    "refresh_token": tok["refresh_token"],
+                    "grant_type": "refresh_token",
+                }, timeout=60)
+                break
+            except NET_EXC:
+                if attempt == 2:
+                    raise
+                time.sleep(5 * 2 ** attempt)
         r.raise_for_status()
         fresh = r.json()
         tok["access_token"] = fresh["access_token"]
@@ -172,10 +180,29 @@ def load_token() -> dict:
     return tok
 
 
+# transient network failures worth retrying (stalls, resets, read/write timeouts)
+NET_EXC = (requests.ConnectionError, requests.Timeout)
+
+
 def api(session, tok, method, url, **kw):
     headers = kw.pop("headers", {})
-    headers["Authorization"] = f"Bearer {tok['access_token']}"
-    return session.request(method, url, headers=headers, timeout=120, **kw)
+    last_exc = None
+    for attempt in range(5):
+        headers["Authorization"] = f"Bearer {tok['access_token']}"
+        try:
+            resp = session.request(method, url, headers=headers, timeout=120, **kw)
+        except NET_EXC as exc:
+            last_exc = exc
+            wait = min(60, 5 * 2 ** attempt)
+            print(f"  [retry] {method} {url[:80]} failed ({exc}); retry in {wait}s", flush=True)
+            time.sleep(wait)
+            continue
+        if resp.status_code == 401 and attempt < 4:
+            # access token expired mid-run; refresh in place so callers see it
+            tok.update(load_token())
+            continue
+        return resp
+    raise last_exc
 
 
 def find_folder(session, tok, name="WSB-Alpha-Data") -> str:
@@ -206,7 +233,7 @@ def existing_file(session, tok, folder_id, name) -> int | None:
     return None
 
 
-def resumable_upload(session, tok, folder_id, name, local_path: Path, description="") -> None:
+def _resumable_upload_once(session, tok, folder_id, name, local_path: Path, description="") -> None:
     size = local_path.stat().st_size
     meta = {"name": name, "parents": [folder_id], "description": description}
     r = api(session, tok, "POST",
@@ -223,11 +250,16 @@ def resumable_upload(session, tok, folder_id, name, local_path: Path, descriptio
             chunk = fh.read(CHUNK)
             end = start + len(chunk) - 1
             headers = {
-                "Authorization": f"Bearer {tok['access_token']}",
                 "Content-Length": str(len(chunk)),
                 "Content-Range": f"bytes {start}-{end}/{size}",
             }
-            resp = requests.put(session_uri, data=chunk, headers=headers, timeout=300)
+            resp = None
+            for _auth_try in range(3):
+                headers["Authorization"] = f"Bearer {tok['access_token']}"
+                resp = requests.put(session_uri, data=chunk, headers=headers, timeout=300)
+                if resp.status_code != 401:
+                    break
+                tok.update(load_token())  # resend this chunk under a fresh token
             if resp.status_code in (200, 201):
                 break
             if resp.status_code != 308:
@@ -235,15 +267,40 @@ def resumable_upload(session, tok, folder_id, name, local_path: Path, descriptio
             start = end + 1
 
 
+def resumable_upload(session, tok, folder_id, name, local_path: Path, description="") -> None:
+    """Upload with whole-file retry: a stalled chunk PUT restarts the session."""
+    last_exc = None
+    for attempt in range(4):
+        try:
+            _resumable_upload_once(session, tok, folder_id, name, local_path, description)
+            return
+        except NET_EXC as exc:
+            last_exc = exc
+            wait = min(120, 10 * 2 ** attempt)
+            print(f"  [retry] upload {name} attempt {attempt + 1} failed ({exc}); restart in {wait}s", flush=True)
+            time.sleep(wait)
+    raise last_exc
+
+
 def stream_to_temp(session, url, dest: Path, headers=None) -> int:
     dest.parent.mkdir(parents=True, exist_ok=True)
-    with session.get(url, headers=headers or SEC_UA, timeout=180, stream=True) as r:
-        r.raise_for_status()
-        with open(dest, "wb") as fh:
-            for chunk in r.iter_content(chunk_size=1 << 20):
-                if chunk:
-                    fh.write(chunk)
-    return dest.stat().st_size
+    last_exc = None
+    for attempt in range(3):
+        try:
+            with session.get(url, headers=headers or SEC_UA, timeout=180, stream=True) as r:
+                r.raise_for_status()
+                with open(dest, "wb") as fh:
+                    for chunk in r.iter_content(chunk_size=1 << 20):
+                        if chunk:
+                            fh.write(chunk)
+            return dest.stat().st_size
+        except NET_EXC as exc:
+            last_exc = exc
+            dest.unlink(missing_ok=True)
+            wait = min(60, 10 * 2 ** attempt)
+            print(f"  [retry] download {url[:80]} failed ({exc}); retry in {wait}s", flush=True)
+            time.sleep(wait)
+    raise last_exc
 
 
 # ---------------------------------------------------------------- sources
