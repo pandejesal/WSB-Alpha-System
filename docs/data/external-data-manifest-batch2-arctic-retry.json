@@ -1,0 +1,328 @@
+{
+  "results": [
+    {
+      "name": "arctic_stocks_posts_2024-03.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_stocks_posts_2024-09.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_stocks_posts_2024-12.json.gz",
+      "status": "ok",
+      "records": 400,
+      "window_failures": 0
+    },
+    {
+      "name": "arctic_stocks_posts_2025-02.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_stocks_posts_2025-05.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_stocks_posts_2025-09.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_stocks_posts_2026-01.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_stocks_posts_2026-03.json.gz",
+      "status": "ok",
+      "records": 400,
+      "window_failures": 0
+    },
+    {
+      "name": "arctic_stocks_posts_2026-04.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_stocks_comments_2024-01.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_stocks_comments_2024-04.json.gz",
+      "status": "ok",
+      "records": 100,
+      "window_failures": 3
+    },
+    {
+      "name": "arctic_stocks_comments_2024-06.json.gz",
+      "status": "ok",
+      "records": 400,
+      "window_failures": 0
+    },
+    {
+      "name": "arctic_stocks_comments_2024-09.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_stocks_comments_2025-02.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_stocks_comments_2025-05.json.gz",
+      "status": "ok",
+      "records": 400,
+      "window_failures": 0
+    },
+    {
+      "name": "arctic_stocks_comments_2025-06.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_stocks_comments_2025-09.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_stocks_comments_2025-11.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_options_posts_2024-03.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_options_posts_2024-04.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_options_posts_2024-06.json.gz",
+      "status": "ok",
+      "records": 400,
+      "window_failures": 0
+    },
+    {
+      "name": "arctic_options_posts_2024-08.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_options_posts_2024-10.json.gz",
+      "status": "ok",
+      "records": 100,
+      "window_failures": 3
+    },
+    {
+      "name": "arctic_options_posts_2024-12.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_options_posts_2025-01.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_options_posts_2025-05.json.gz",
+      "status": "ok",
+      "records": 400,
+      "window_failures": 0
+    },
+    {
+      "name": "arctic_options_posts_2026-01.json.gz",
+      "status": "ok",
+      "records": 400,
+      "window_failures": 0
+    },
+    {
+      "name": "arctic_options_posts_2026-04.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_options_posts_2026-08.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_options_comments_2024-08.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_options_comments_2024-09.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_options_comments_2025-08.json.gz",
+      "status": "ok",
+      "records": 400,
+      "window_failures": 0
+    },
+    {
+      "name": "arctic_options_comments_2025-09.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_options_comments_2025-10.json.gz",
+      "status": "ok",
+      "records": 400,
+      "window_failures": 0
+    },
+    {
+      "name": "arctic_options_comments_2025-12.json.gz",
+      "status": "ok",
+      "records": 400,
+      "window_failures": 0
+    },
+    {
+      "name": "arctic_options_comments_2026-03.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_options_comments_2026-05.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_investing_posts_2024-01.json.gz",
+      "status": "ok",
+      "records": 400,
+      "window_failures": 0
+    },
+    {
+      "name": "arctic_investing_posts_2024-03.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_investing_posts_2024-06.json.gz",
+      "status": "ok",
+      "records": 100,
+      "window_failures": 3
+    },
+    {
+      "name": "arctic_investing_posts_2024-11.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_investing_posts_2025-05.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_investing_posts_2025-08.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_investing_posts_2025-12.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_investing_posts_2026-05.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_investing_comments_2024-03.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_investing_comments_2024-10.json.gz",
+      "status": "ok",
+      "records": 400,
+      "window_failures": 0
+    },
+    {
+      "name": "arctic_investing_comments_2025-01.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_investing_comments_2025-03.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_investing_comments_2025-04.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    },
+    {
+      "name": "arctic_investing_comments_2026-04.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_investing_comments_2026-06.json.gz",
+      "status": "ok",
+      "records": 400,
+      "window_failures": 0
+    },
+    {
+      "name": "arctic_investing_comments_2026-08.json.gz",
+      "status": "ok",
+      "records": 200,
+      "window_failures": 2
+    },
+    {
+      "name": "arctic_investing_comments_2026-09.json.gz",
+      "status": "ok",
+      "records": 300,
+      "window_failures": 1
+    }
+  ]
+}
