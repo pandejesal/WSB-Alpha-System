@@ -241,8 +241,12 @@ class CacheEngine:
             complete = bool(
                 min_dt <= start_dt
                 and not internal_gaps
-                and (trailing_days == 0 or delisted_likely)
+                and trailing_days == 0
             )
+            # NOTE: delisted_likely tickers are NOT "complete" (their history
+            # legitimately ends early) but they are EXEMPT where a refresh or
+            # refusal decision is made (determine_missing_ranges /
+            # incomplete_problems(allow_delisted=True)).
 
             report[ticker] = {
                 "status": "covered" if complete else "partial",
