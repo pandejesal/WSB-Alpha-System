@@ -20,7 +20,6 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -29,6 +28,13 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 OPS_DIR = REPO_ROOT / "docs" / "data" / "ops"
 DATA_DIR = REPO_ROOT / "docs" / "data"
 DASHBOARD_PATH = DATA_DIR / "paper_dashboard.json"
+
+# Shared fill analytics (Phase 4 C5): one interpretation of fills.json for
+# every consumer, built on the canonical artifact contract.
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+from src.ops.artifacts import extract_fills, is_confirmed_fill, sleeve_of
+from src.ops.paper_analytics import monthly_pnl
 
 MIN_MONTHS_DEFAULT = 2
 MAX_DD_LIMIT_DEFAULT = 0.15
@@ -49,23 +55,20 @@ def _load(path: Path) -> Any:
         return None
 
 
-def _month_key(ts: str) -> str | None:
-    try:
-        return ts[:7]  # YYYY-MM
-    except (TypeError, IndexError):
-        return None
-
-
 def sleeve_summary(fills_doc: dict | None) -> dict[str, dict]:
     """Aggregate fills per sleeve+ticker: net qty, cost basis, realized value."""
     if not isinstance(fills_doc, dict):
         return {}
+    try:
+        fills = extract_fills(fills_doc)
+    except ValueError:
+        return {}
     agg: dict[str, dict] = {}
-    for fill in fills_doc.get("fills", []):
-        if fill.get("status") != "FILLED":
+    for fill in fills:
+        if not is_confirmed_fill(fill):
             continue
-        # Canonical key is sleeve_id; legacy artifacts used sleeve (audit F3).
-        sleeve = fill.get("sleeve_id", fill.get("sleeve", "unknown"))
+        # Canonical key is sleeve_id; sleeve_of keeps the legacy-`sleeve` fallback.
+        sleeve = sleeve_of(fill) or "unknown"
         key = f"{sleeve}:{fill.get('ticker', '?')}"
         slot = agg.setdefault(
             key,
@@ -84,31 +87,6 @@ def sleeve_summary(fills_doc: dict | None) -> dict[str, dict]:
         slot["realized_pnl"] = round(slot["sell_value"] - slot["buy_cost"], 2) if slot["sell_value"] > 0 else None
         slot["open_exposure_qty"] = round(slot["net_qty"], 8)
     return agg
-
-
-def monthly_pnl(fills_doc: dict | None) -> dict[str, float]:
-    """Monthly realized PnL from closing fills (sell_value - buy_cost per month of the CLOSING side)."""
-    if not isinstance(fills_doc, dict):
-        return {}
-    monthly: dict[str, float] = defaultdict(float)
-    has_any = False
-    for fill in fills_doc.get("fills", []):
-        if fill.get("status") != "FILLED":
-            continue
-        mk = _month_key(fill.get("ts", ""))
-        if mk is None:
-            continue
-        qty = float(fill.get("qty") or 0.0)
-        px = float(fill.get("avg_px") or 0.0)
-        if fill.get("side") == "sell":
-            monthly[mk] += qty * px
-            has_any = True
-        elif fill.get("side") == "buy":
-            # attribute buy cost to its own month so partial windows stay honest
-            monthly[mk] -= qty * px
-    if not has_any:
-        return {}
-    return {k: round(v, 2) for k, v in sorted(monthly.items())}
 
 
 def broken_executions(orders_doc: dict | None) -> list[dict]:

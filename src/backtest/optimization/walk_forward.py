@@ -5,6 +5,20 @@ import pandas as pd
 
 
 class WalkForwardOptimizer:
+    """Research parameter optimizer over calendar windows.
+
+    DISTINCT LAYER from the promotion gate (Phase 4 C2):
+      - This class selects parameters by best train-window metric and scores
+        them on the next test window. It is research tooling: it has no
+        purge/embargo and its output is a DataFrame, not a pass/fail gate.
+      - The promotion authority is
+        ``src/backtest/walk_forward_engine.WalkForwardValidator``:
+        ``validate()`` for a fixed strategy's OOS conjunction and
+        ``validate_fit()`` for a purged fit-on-train/evaluate-on-test gate
+        whose permutation null runs through the same machinery.
+    Keep this layer for exploration; never let its output promote a strategy.
+    """
+
     def __init__(self, train_days=90, test_days=30, step_days=30):
         self.train_days = train_days
         self.test_days = test_days
