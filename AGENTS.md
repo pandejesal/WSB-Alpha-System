@@ -23,6 +23,6 @@ Agents should use the following verified commands for development, testing, and 
 
 1. **Prerequisites:** Before beginning any work or proposing strategy modifications, agents MUST read `docs/OPTIMIZATION_PLAYBOOK.md` and `docs/HUNT_PROTOCOL.md`.
 2. **Edge Gates:** All strategy candidates must pass the strict edge gate (pre-registration, walk-forward optimization, permutation tests, and Deflated Sharpe Ratio) before they can be entered into `strategies/registry.json`.
-3. **Delegation Rule:** All standard coding and repository maintenance tasks must route exclusively through Jules. Broad research or creative "hunts" for new alpha should be spun up as parallel OpenCode sessions.
+3. **Delegation Rule:** All standard coding and repository maintenance tasks must route exclusively through OpenCode, working in the local clone `WSB-Alpha-System-build\` (feature branch → commit → push → PR, with tests/lint before the PR). Broad research or creative "hunts" for new alpha should be spun up as parallel OpenCode sessions.
 
 *Note: The system runs a weekly self-improvement agent (`src/research/self_improvement_agent.py`) which tunes the parameters of ACTIVE strategies. This operates concurrently with the hunt factory, which is responsible for discovering entirely NEW strategy families. They coexist.*

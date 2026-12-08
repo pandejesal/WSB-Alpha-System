@@ -71,25 +71,59 @@ identically with this commit stashed. Unrelated WIP files
 `scripts/hunt_runner.py`, `scripts/evolve_generations.py`,
 `src/signals/tail_hedge_signal.py`) left untouched.
 
-## Phase 2 — Backtest trust (High)
-1. **F6** `run_historic_backtest.py:128,52` — missing/neutral sentiment must
-   not default to short. 4-state policy; missing ⇒ no trade; tests for all four.
-2. **F7** `validation.py:80,83` — replace summed return + post_date grouping
-   with an equity-curve (positions+cash) → daily portfolio returns → metrics;
-   known-answer tests.
-3. **F8** exit assumptions — gap-through-stop fill model; independent exit
-   slippage; explicit short-hold clamp flag; benchmark interval alignment.
-4. **F9** `walk_forward_engine.py` + `validation.py:174-177` — real
-   fit-on-train/evaluate-on-test loop, advance, aggregate OOS only, purge/gap
-   across the boundary.
-5. **F10** `permutation_tester.py:14,57-60,127` — default null must satisfy its
-   documented claim (circular roll with one shared lag doesn't);
-   p=(k+1)/(N+1); synthetic-data tests; align with `validation.py:151,246`.
-6. **F11** `cache_engine.py:132-166` + `chain.py:36-43` — per-ticker coverage
-   validation incl. internal gaps; delisted ≠ cached; parameterized SQL
-   (`:56-61,107,115,147`); expose freshness; refuse incomplete inputs.
-7. **F12** `gate_evaluator.py:58-61` — document null/alternative/statistic/
-   direction/promotion condition; unit tests from known cases.
+## Phase 2 — Backtest trust (High) — ✅ DONE
+1. **F6** ✅ `run_historic_backtest.py` — `classify_sentiment_signal` implements
+   the 4-state policy: +1 positive, -1 negative, 0 for neutral/missing/invalid
+   → NO TRADE. Confluence direction now follows the classified direction, not
+   `score > 0`. Tests: `tests/test_sentiment_direction_policy.py` (all four
+   states + column-absent).
+2. **F7** ✅ `validation.py` — `trade_returns_series` allocates each trade's
+   realized return over its REAL entry→exit business days (dates emitted by the
+   engine; post_date+holding fallback for legacy frames), equal-weighted across
+   overlapping positions; `compute_metrics` compounds the daily series and
+   annualises Sharpe from it. The SPA input and tearsheet use the same series.
+   Known-answer tests: `tests/test_equity_curve_metrics.py`.
+3. **F8** ✅ `run_historic_backtest.py` — gap-through-stop fills at the worse
+   open (then independent exit slippage), exit slippage from the EXIT bar's ATR
+   instead of reusing entry slippage, `partial_hold`/`holding_days_actual`
+   flags for end-of-data clamping, and SPY benchmark alignment
+   (`spy_open_preloaded`: entry-day open → exit-day close, `benchmark_aligned`
+   flag when only close-to-close is possible). Tests:
+   `tests/test_exit_assumptions_f8.py`.
+4. **F9** ✅ `walk_forward_engine.py` + `validation.py` —
+   `WalkForwardValidator.validate_fit(train_slice)` fits on the training window
+   (purged by `purge_windows` before the test boundary), applies the FROZEN fit
+   to the unseen test slice, aggregates OOS metrics only, and documents
+   `validate()` as the fixed-strategy variant. `run_walk_forward_test` now does
+   a real per-window grid search on window i-1's posts (purged so no post exits
+   into the test window), freezes the winner, evaluates it on window i, pools
+   OOS trades only, and runs the permutation null through the same
+   fit-then-test machinery. Tests: `tests/walk_forward/test_fit_on_train.py`.
+5. **F10** ✅ `permutation_tester.py` — default null is now `shuffle`
+   (independent permutation of intra-bar geometry and inter-bar gaps, which
+   actually destroys serial correlation); `circular` kept only as a documented
+   ablation. Empirical p-value corrected to `(k+1)/(N+1)` (never exactly 0) in
+   both this module and `validation.py`. Hypothesis/statistic/direction
+   documented; seed reproducible. Tests: `tests/test_permutation_null.py`.
+6. **F11** ✅ `cache_engine.py` + `chain.py` — `coverage_report` checks
+   per-ticker boundaries AND internal gaps against NYSE business days, caps the
+   requested end at today, exposes `freshest_date`, and distinguishes
+   delisted-likely (exempt from refresh/refusal) from stale/failed. All SQL
+   parameterized. `determine_missing_ranges` refreshes on any gap;
+   `ensure_complete`/`incomplete_problems` refuse incomplete inputs;
+   `DataProviderChain.fetch_ohlcv(require_complete=True)` enforces it and
+   `coverage_report` exposes freshness. Tests: `tests/test_cache_coverage.py`.
+7. **F12** ✅ `gate_evaluator.py` — G4 documented with H0/H1, statistic,
+   direction and promotion condition; direction FIXED to `p < 0.01` (the
+   README bar; the old `p >= 0.05` inverted the evidence), non-numeric/NaN fail
+   closed. The halt asymmetry (G1-G3 operational halt vs G4-G7 promotion block)
+   is now explicit in the class docstring + `enforce_halt`. Known-case tests in
+   `tests/ops/test_gate_evaluator.py`.
+
+Also fixed during Phase 2: `config/ops_state.yaml` had unquoted `state: off`
+(YAML boolean False) which made the kill switch fail closed and blocked the
+paper executor tests; now quoted. The repo's own `AGENTS.md` delegation rule
+updated Jules → OpenCode.
 
 ## Phase 3 — CI trust
 - F13: reproduce + fix the pytest collection failure (latest visible run died
