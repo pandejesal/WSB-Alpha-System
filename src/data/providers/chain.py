@@ -1,4 +1,5 @@
 import logging
+import re
 
 import pandas as pd
 
@@ -11,10 +12,16 @@ from src.data.providers.yfinance_provider import YFinanceProvider
 
 logger = logging.getLogger(__name__)
 
+# Crypto-style pairs quoted in a fiat/stablecoin leg, e.g. BTC-USD, ETH-USDT.
+# Slash pairs (BTC/USD) are also treated as crypto by _is_crypto_ticker.
+_CRYPTO_PAIR_PATTERN = re.compile(r"^[A-Z0-9]{2,15}-(?:USD|USDT|USDC|BUSD)$")
+
 class DataProviderChain(BaseDataProvider):
     """
     Implements a multi-provider fallback chain for OHLCV data.
-    Order: Alpaca -> Tiingo -> Binance (public) -> YFinance
+    Routing is per asset class:
+      - Equities/other: Alpaca -> Tiingo -> YFinance
+      - Crypto:         Binance (public) -> YFinance
     Integrates with CacheEngine.
     """
     def __init__(self, cache_engine: CacheEngine = None):
@@ -27,6 +34,27 @@ class DataProviderChain(BaseDataProvider):
             BinancePublicProvider(),
             YFinanceProvider(cache_engine=self.cache) # YFinance still manages its own cache interactions optionally, but we will handle top-level caching
         ]
+
+    @staticmethod
+    def _is_crypto_ticker(ticker: str) -> bool:
+        """Classify a ticker as crypto (BTC/USD, BTC-USD, ETH-USDT, ...) or equity/other."""
+        normalized = ticker.strip().upper()
+        if "/" in normalized:
+            return True
+        return bool(_CRYPTO_PAIR_PATTERN.match(normalized))
+
+    def _provider_supports_ticker(self, provider: BaseDataProvider, ticker: str) -> bool:
+        """Return True when ``provider`` is allowed to fetch ``ticker``.
+
+        Crypto is routed to Binance first, then YFinance. Alpaca and Tiingo are
+        never asked for crypto: Tiingo's daily endpoint is equity-oriented and
+        Binance is the canonical free crypto source, so sending crypto pairs to
+        them only produces failed requests. Equities never touch Binance
+        because a stock symbol must not be sent to a crypto exchange.
+        """
+        if self._is_crypto_ticker(ticker):
+            return isinstance(provider, (BinancePublicProvider, YFinanceProvider))
+        return not isinstance(provider, BinancePublicProvider)
 
     def fetch_ohlcv(self, tickers: list[str], start_date: str, end_date: str) -> pd.DataFrame:
         missing_ranges = self.cache.determine_missing_ranges(tickers, start_date, end_date)
@@ -55,7 +83,10 @@ class DataProviderChain(BaseDataProvider):
             if not remaining_tickers:
                 break
 
-            current_batch = list(remaining_tickers)
+            current_batch = [t for t in remaining_tickers if self._provider_supports_ticker(provider, t)]
+            if not current_batch:
+                continue
+
             provider_name = provider.__class__.__name__
             logger.info(f"Attempting fetch with {provider_name} for {len(current_batch)} tickers.")
 
