@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ops-state-writers
+  cancel-in-progress: false
+
 jobs:
   watch:
     runs-on: ubuntu-latest

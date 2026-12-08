@@ -1,8 +1,8 @@
 {
   "mode": "TOY_SANDBOX",
   "simulated": true,
-  "day": 2,
-  "date": "2026-09-22",
+  "day": 5,
+  "date": "2026-09-25",
   "signals": [
     {
       "ticker": "AAPL",
@@ -86,7 +86,7 @@
       "ticker": "PG",
       "direction": "sell",
       "entry_price": 145.79,
-      "confluence_score": 3
+      "confluence_score": 4
     },
     {
       "ticker": "UNH",
@@ -132,7 +132,7 @@
     },
     {
       "ticker": "PEP",
-      "direction": "sell",
+      "direction": "buy",
       "entry_price": 137.55,
       "confluence_score": 3
     },
@@ -152,7 +152,7 @@
       "ticker": "LLY",
       "direction": "buy",
       "entry_price": 1184.01,
-      "confluence_score": 3
+      "confluence_score": 4
     },
     {
       "ticker": "ABBV",

@@ -8,6 +8,10 @@ on:
     - cron: '55 20 * * 1-5'
   workflow_dispatch:
 
+concurrency:
+  group: ops-state-writers
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -40,9 +44,12 @@ jobs:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
           PAPER_TRADING_ENABLED: 'True'
-          # Paper-only by construction (audit finding F2): the executor builds
-          # its broker with paper=True and hard-errors if LIVE_TRADING_ENABLED
-          # is set, so this workflow no longer forwards the live-gate flag.
+          # Paper-only by construction (audit finding F2 + main's live-gate rule):
+          # hardcoded to 'False' and never forwarded from the LIVE_TRADING_ENABLED
+          # repository variable. The executor additionally builds its broker with
+          # paper=True and hard-errors if a live config/broker is detected, so
+          # this workflow cannot trade live even if the variable flips.
+          LIVE_TRADING_ENABLED: 'False'
         run: python scripts/run_paper_execution.py
 
       - name: Commit Ops Data

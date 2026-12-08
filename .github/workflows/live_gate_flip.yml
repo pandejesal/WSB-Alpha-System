@@ -3,8 +3,11 @@ name: Live Gate Flip
 # Task 5.1: manual, human-gated flip of LIVE_TRADING_ENABLED.
 # Fail-closed by design: the flag itself defaults to paper; this workflow
 # only flips the repository variable that CI/executors read, and only when
-# (a) latest CI run on main is green and (b) the operator typed the
-# confirmation string. Dry-run mode reports what WOULD happen.
+# (a) the latest completed ci.yml run on main is for the current main SHA and
+# is green and (b) the operator typed the confirmation string. `mode: disable`
+# is a kill switch: it forces the flag off, still requires the typed
+# confirmation, but skips the CI-green check. Dry-run mode reports what WOULD
+# happen.
 
 on:
   workflow_dispatch:
@@ -13,6 +16,14 @@ on:
         description: 'Type exactly: I-UNDERSTAND-LIVE-RISK'
         required: true
         default: ''
+      mode:
+        description: 'enable = flip live trading on (requires CI green); disable = kill switch, force it off'
+        required: true
+        default: enable
+        type: choice
+        options:
+          - enable
+          - disable
       dry_run:
         description: 'Report-only, do not flip'
         required: false
@@ -27,7 +38,7 @@ jobs:
   gate:
     runs-on: ubuntu-latest
     outputs:
-      ci_green: ${{ steps.ci.outputs.conclusion == 'success' }}
+      ci_ok: ${{ steps.ci.outputs.ok }}
       confirmed: ${{ steps.confirm.outputs.ok }}
     steps:
       - name: Check latest CI run on main is green
@@ -35,15 +46,27 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          conclusion=$(gh api \
-            "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=main&status=completed&per_page=1" \
-            --jq '.workflow_runs[0].conclusion // "none"')
-          echo "Latest ci.yml on main: ${conclusion}"
-          echo "conclusion=${conclusion}" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event.inputs.mode }}" = "disable" ]; then
+            echo "Disable mode (kill switch): skipping the CI-green check."
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          main_sha=$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)
+          latest_run=$(gh api \
+            "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=main&status=completed&per_page=1")
+          head_sha=$(echo "${latest_run}" | jq -r '.workflow_runs[0].head_sha // "none"')
+          conclusion=$(echo "${latest_run}" | jq -r '.workflow_runs[0].conclusion // "none"')
+          echo "Current main SHA: ${main_sha}"
+          echo "Latest completed ci.yml on main: head_sha=${head_sha} conclusion=${conclusion}"
+          if [ "${head_sha}" != "${main_sha}" ]; then
+            echo "::error::Latest completed ci.yml on main (${head_sha}) is not for the current main SHA (${main_sha}) — refusing to flip live gate (stale CI result)."
+            exit 1
+          fi
           if [ "${conclusion}" != "success" ]; then
             echo "::error::CI on main is not green (${conclusion}) — refusing to flip live gate."
             exit 1
           fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
 
       - name: Verify human confirmation
         id: confirm
@@ -59,18 +82,33 @@ jobs:
 
   flip:
     needs: gate
-    if: needs.gate.outputs.ci_green == 'true' && needs.gate.outputs.confirmed == 'true'
+    if: needs.gate.outputs.ci_ok == 'true' && needs.gate.outputs.confirmed == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Flip LIVE_TRADING_ENABLED repository variable
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Repository variables cannot be written with the workflow
+          # GITHUB_TOKEN (it only has actions/contents scopes, and even
+          # `actions: write` does not grant variable management). A
+          # fine-grained PAT with "Variables: write" (or an admin token) is
+          # required; store it as the LIVE_GATE_ADMIN_TOKEN secret.
+          GH_TOKEN: ${{ secrets.LIVE_GATE_ADMIN_TOKEN }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
+          MODE: ${{ github.event.inputs.mode }}
         run: |
+          if [ "${MODE}" = "disable" ]; then
+            target="false"
+          else
+            target="true"
+          fi
           if [ "${DRY_RUN}" = "true" ]; then
-            echo "[DRY RUN] Would set repo variable LIVE_TRADING_ENABLED=true"
+            echo "[DRY RUN] Would set repo variable LIVE_TRADING_ENABLED=${target} (mode: ${MODE})"
             gh variable list | grep -i LIVE_TRADING_ENABLED || echo "(variable not set yet)"
             exit 0
           fi
-          gh variable set LIVE_TRADING_ENABLED --body "true"
-          echo "LIVE_TRADING_ENABLED flipped to true at $(date -u +%FT%TZ). 12-month/$1000 clock starts."
+          gh variable set LIVE_TRADING_ENABLED --body "${target}"
+          if [ "${target}" = "true" ]; then
+            echo "LIVE_TRADING_ENABLED flipped to true at $(date -u +%FT%TZ). 12-month/$1000 clock starts."
+          else
+            echo "LIVE_TRADING_ENABLED forced to false (kill switch) at $(date -u +%FT%TZ)."
+          fi

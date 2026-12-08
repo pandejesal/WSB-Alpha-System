@@ -4,7 +4,6 @@ on:
   push:
     branches: [ "main" ]
   pull_request:
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -35,10 +34,20 @@ jobs:
         ruff check config/universe.json || echo "json file lint N/A"
     - name: Security (bandit -r src/)
       run: bandit -r src/ -lll -c bandit.toml
+    # Bug-critical ruff gate: pyflakes fatal errors only (syntax errors, undefined names, duplicate args...).
+    # Full `--select F,E9` is not green on main (51 pre-existing F401/F841), so the gate is narrowed to the
+    # bug-critical subset, which is green.
+    - name: Bug-critical lint (ruff E9,F63,F7,F82)
+      run: ruff check --select E9,F63,F7,F82 src/
     - name: Collect-only gate (fail on collection errors)
       env:
         PYTHONPATH: ${{ github.workspace }}
       run: PYTHONPATH=. pytest --collect-only -q
+    - name: P0 safety tests (blocking)
+      env:
+        PYTHONPATH: ${{ github.workspace }}
+      run: |
+        PYTHONPATH=. pytest tests/test_p0_fixes.py tests/test_killswitch_wiring.py tests/test_live_gate_flag.py tests/test_promotion_gate.py tests/test_cpcv_gate.py tests/test_leakage_guard.py tests/test_session4_lookahead.py tests/test_trial_ledger.py -v
     # Full suite is a HARD gate (audit F14): no `|| true`, no fallback to a
     # smaller suite. The six quarantined tests are deselected in pytest.ini
     # with an explicit comment and must be re-enabled when fixed.

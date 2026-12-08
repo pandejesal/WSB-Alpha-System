@@ -183,5 +183,121 @@ def test_yfinance_last_resort(mock_yf, mock_binance, mock_tiingo, mock_alpaca):
     assert df.iloc[0]['Open'] == 100.0
     mock_alpaca.assert_called_once()
     mock_tiingo.assert_called_once()
+    # Equities must never be routed to the crypto exchange.
+    mock_binance.assert_not_called()
+    mock_yf.assert_called_once()
+
+
+def _mock_chain_cache(tickers):
+    mock_cache = MagicMock()
+    mock_cache.determine_missing_ranges.return_value = {
+        t: [('2023-01-01', '2023-01-02')] for t in tickers
+    }
+    mock_cache.get_ohlcv.return_value = pd.DataFrame()
+    return mock_cache
+
+
+def _ohlcv_df(ticker):
+    return pd.DataFrame({
+        'Ticker': [ticker],
+        'Date': [pd.Timestamp('2023-01-01')],
+        'Open': [100.0],
+        'High': [105.0],
+        'Low': [95.0],
+        'Close': [100.5],
+        'Volume': [1000]
+    })
+
+
+@pytest.mark.parametrize("ticker,expected", [
+    ("AAPL", False),
+    ("MSFT", False),
+    ("BRK-B", False),
+    ("SPY", False),
+    ("BTC-USD", True),
+    ("ETH-USD", True),
+    ("BTC/USD", True),
+    ("eth-usdt", True),
+])
+def test_asset_class_classification(ticker, expected):
+    assert DataProviderChain._is_crypto_ticker(ticker) is expected
+
+
+@patch.object(AlpacaDataProvider, 'fetch_ohlcv')
+@patch.object(TiingoProvider, 'fetch_ohlcv')
+@patch.object(BinancePublicProvider, 'fetch_ohlcv')
+@patch.object(YFinanceProvider, 'fetch_ohlcv')
+def test_equity_chain_never_calls_binance(mock_yf, mock_binance, mock_tiingo, mock_alpaca):
+    # Binance would succeed if wrongly called; it must still be skipped for AAPL.
+    mock_alpaca.return_value = pd.DataFrame()
+    mock_tiingo.return_value = pd.DataFrame()
+    mock_binance.return_value = _ohlcv_df('AAPL')
+    mock_yf.return_value = _ohlcv_df('AAPL')
+
+    chain = DataProviderChain(cache_engine=_mock_chain_cache(['AAPL']))
+    df = chain.fetch_ohlcv(['AAPL'], '2023-01-01', '2023-01-02')
+
+    assert not df.empty
+    mock_binance.assert_not_called()
+    mock_alpaca.assert_called_once()
+    mock_tiingo.assert_called_once()
+    mock_yf.assert_called_once()
+
+
+@patch.object(AlpacaDataProvider, 'fetch_ohlcv')
+@patch.object(TiingoProvider, 'fetch_ohlcv')
+@patch.object(BinancePublicProvider, 'fetch_ohlcv')
+@patch.object(YFinanceProvider, 'fetch_ohlcv')
+def test_crypto_chain_prefers_binance(mock_yf, mock_binance, mock_tiingo, mock_alpaca):
+    mock_alpaca.return_value = _ohlcv_df('BTC-USD')
+    mock_tiingo.return_value = _ohlcv_df('BTC-USD')
+    mock_binance.return_value = _ohlcv_df('BTC-USD')
+    mock_yf.return_value = _ohlcv_df('BTC-USD')
+
+    chain = DataProviderChain(cache_engine=_mock_chain_cache(['BTC-USD']))
+    df = chain.fetch_ohlcv(['BTC-USD'], '2023-01-01', '2023-01-02')
+
+    assert not df.empty
+    assert df.iloc[0]['Ticker'] == 'BTC-USD'
+    mock_binance.assert_called_once()
+    mock_alpaca.assert_not_called()
+    mock_tiingo.assert_not_called()
+    mock_yf.assert_not_called()
+
+
+@patch.object(AlpacaDataProvider, 'fetch_ohlcv')
+@patch.object(TiingoProvider, 'fetch_ohlcv')
+@patch.object(BinancePublicProvider, 'fetch_ohlcv')
+@patch.object(YFinanceProvider, 'fetch_ohlcv')
+def test_crypto_chain_falls_back_to_yfinance(mock_yf, mock_binance, mock_tiingo, mock_alpaca):
+    mock_binance.return_value = pd.DataFrame()
+    mock_yf.return_value = _ohlcv_df('BTC-USD')
+
+    chain = DataProviderChain(cache_engine=_mock_chain_cache(['BTC-USD']))
+    df = chain.fetch_ohlcv(['BTC-USD'], '2023-01-01', '2023-01-02')
+
+    assert not df.empty
     mock_binance.assert_called_once()
     mock_yf.assert_called_once()
+    mock_alpaca.assert_not_called()
+    mock_tiingo.assert_not_called()
+
+
+@patch.object(AlpacaDataProvider, 'fetch_ohlcv')
+@patch.object(TiingoProvider, 'fetch_ohlcv')
+@patch.object(BinancePublicProvider, 'fetch_ohlcv')
+@patch.object(YFinanceProvider, 'fetch_ohlcv')
+def test_mixed_batch_routes_each_ticker_by_asset_class(mock_yf, mock_binance, mock_tiingo, mock_alpaca):
+    mock_alpaca.return_value = _ohlcv_df('AAPL')
+    mock_binance.return_value = _ohlcv_df('BTC-USD')
+    mock_tiingo.return_value = pd.DataFrame()
+    mock_yf.return_value = pd.DataFrame()
+
+    chain = DataProviderChain(cache_engine=_mock_chain_cache(['AAPL', 'BTC-USD']))
+    df = chain.fetch_ohlcv(['AAPL', 'BTC-USD'], '2023-01-01', '2023-01-02')
+
+    assert set(df['Ticker']) == {'AAPL', 'BTC-USD'}
+    assert mock_alpaca.call_args[0][0] == ['AAPL']
+    assert mock_binance.call_args[0][0] == ['BTC-USD']
+    mock_tiingo.assert_not_called()
+    mock_yf.assert_not_called()

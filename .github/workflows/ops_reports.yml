@@ -6,6 +6,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ops-state-writers
+  cancel-in-progress: false
+
 jobs:
   reports:
     runs-on: ubuntu-latest
