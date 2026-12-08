@@ -1,0 +1,88 @@
+{
+  "id": "persist_h24",
+  "family": "high_exposure_momentum",
+  "params": {
+    "lookback": 252,
+    "skip": 21,
+    "decile": 0.1,
+    "top_n": 4,
+    "slots": 5,
+    "fill_asset": "SPY",
+    "vol_target_ann": 0.15,
+    "vol_lookback": 63,
+    "scale_min": 0.5,
+    "scale_max": 1.0
+  },
+  "metrics": {
+    "sharpe": 1.2418551727720553,
+    "cagr": 0.3702661393979805,
+    "max_dd": 0.39767224776212634,
+    "oos_sharpe": 1.7344942142924973,
+    "excess": 2338.56,
+    "tmin": 0.9054,
+    "dsr": 0.8927,
+    "dsr_fam_N55": 0.9571,
+    "dsr_lineage": 0.8927,
+    "trips": 12,
+    "trades": 12,
+    "perm_p": 0.715,
+    "boot_p": 0.0,
+    "n_bars": 2663,
+    "fam_trials": 55,
+    "annual_reselections_usable": 11,
+    "scale_stats": {
+      "mean_scale": 0.5394,
+      "min_scale": 0.5,
+      "pct_bars_scaled": 0.9818,
+      "n_invested_bars": 2411
+    },
+    "regime_coverage": {
+      "bull_sharpe": 1.8428,
+      "covid_sharpe": 0.1191,
+      "bear_sharpe": -0.5259,
+      "bull_2023_2024_sharpe": 2.5734,
+      "sideways_sharpe": -0.5259
+    },
+    "regime_warn": true
+  },
+  "tracks_cleared": [],
+  "tracks": {
+    "high_exposure_momentum": {
+      "passed": false,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": false,
+        "oos_min": true,
+        "excess_min": true,
+        "dsr_min": false,
+        "tmin_min": true
+      },
+      "archetype": "High time-in-market momentum / trend-following"
+    }
+  },
+  "overlays": {
+    "wf_3fold_oos": [
+      0.987,
+      1.0242,
+      1.8698
+    ],
+    "wf_mean_oos": 1.2937,
+    "wf_ok": true,
+    "cpcv_proxy_paths": [
+      1.1986,
+      0.9763,
+      1.4976,
+      1.1035,
+      1.4645,
+      1.2844
+    ],
+    "cpcv_mean": 1.2541,
+    "cpcv_min": 0.9763,
+    "cpcv_frac_pos": 1.0,
+    "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge"
+  },
+  "L1_pass": false,
+  "L2_Track5_pass": false,
+  "verdict": "HONEST_ABANDON",
+  "paper_only": true
+}

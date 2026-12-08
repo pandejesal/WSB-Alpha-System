@@ -1,0 +1,59 @@
+family: rotation
+run_id: 20260912-h28-rotation
+variant: rotation_h28
+universe: "31-name rotation_universe broad panel + SPY + fixed 5-name duration/metals sleeve [TLT, GLD, SLV, HYG, UUP] (local CSVs only, dropna-aligned, T=1910 bars 2019-01-02..2026-08-07); identical-window SPY twin for excess; DH1 dispersion series hunts/data_hunt_20260911/breadth_features_20260912.csv reindexed onto panel dates"
+hypothesis: "H27 rotation EXACT (H25-exact legs: H24-calm vol-persistence leg x duration/metals-4 stress leg, single H9-loose trigger, calm deleverage-only scale + portfolio deleverage-only vol-target [0.5,1.0], same sleeves/weights/W5/T+1) PLUS dispersion ENTRY filter: a calm->stress rotation fires ONLY when trailing-63d mean dispersion exceeds its trailing-252d median at the trigger close (past-only, full windows required, known at close, executed T+1). Failed entries suppress the whole raw stress episode (prior calm leg persists: no extra turnover, no cash); admitted episodes exit on the frozen H27 trigger clearing (exits ungated). H27 passes everything except perm 0.08 (bar 0.05); DH1 verified dispersion Spearman IC +0.07 p=0.040 (high cross-sectional vol -> positive drift). Thesis: stress entries fired into high-dispersion regimes carry the verified timing content; entries in calm regimes are noise-trades that dilute perm. H21 falsified dispersion as a Sharpe-lifter (regime filter), but this is a different mechanism (entry filter -> fewer rotations -> perm attack, not Sharpe lift). Clears Track 5 (Sharpe>=0.75, DD<=0.35, OOS>=0.50, excess>=+0.05pp, DSR>=0.90 fail-closed min(lineage-N, fam-N=59), tmin>=0.70, trips>=6, perm/boot<=0.05); Track 4 watched."
+dedup_vs_prior: "H25 combo (H24-calm x metals4-stress, H9-loose single trigger) banned for reuse. H26 confirmed-trigger variant banned for reuse. H27 portfolio-vol-targeted combo banned for reuse — H28 is the DISTINCT dispersion-entry-filtered variant (never before combined: gate on trailing-63d dispersion mean vs trailing-252d median at entry). H24 standalone combo banned for reuse (used only as frozen calm leg inside rotation). H7 INTO-leg (duration/metals-4, k=4, beta-252, monthly) reused as frozen stress leg. Registry READ ONLY (engine-owned, no writes; record uses run-dir scratch copy only)."
+acceptance: "Edge claim pre-registered via preregister freeze BEFORE backtest and verified; YAML validates via strategy_registry.validate_spec (2-arg); Walk-Forward OOS>=0.50, Sharpe>=0.75, maxDD<=0.35, excess>=0.05pp, DSR>=0.90 (min of lineage cross-family N and fam-N=59, fail-closed), tmin>=0.70, trips>=6, perm_p<=0.05, boot_p<=0.05 (GATESPEC38 Track 5 rotation/high_exposure_momentum); Track 4 tail_risk_sentinel watched (no promotion claim); L1 Sharpe>=0.50 DD<=0.35 excess>0; WF 3-fold overlay mean fold OOS>=0.50; CPCV-proxy overlay (4 blocks/6 paths, returns-level, no embargo, disclosed); rotation count + filtered-out count + perm REPORTED; verdict recorded via preregister record (HONEST_ABANDON allowed)."
+lookback_constraints: "All inputs past-only: calm formation window [-(252+21):-21] at year-ends; calm-leg vol scale from trailing-63d unscaled-sleeve vol; portfolio scale from trailing-63d vol of H25-target-implied returns; stress trigger SPY close shift1 vs SMA200 shift1 and trailing-60d return shift1; stress basket from trailing-252d beta windows ending at month-ends; dispersion gate from trailing-63d mean / trailing-252d median windows ending AT the trigger close (full windows required, fail-closed suppress on incomplete); full-row target weights executed T+1 via shift(1); NaN-init weight frames (never zero-init before ffill); warmup rows fall back to calm leg (always invested)."
+kill_criteria: "Falsified in-sample (any Track 5 term fails incl. DD>35% or DSR<0.90 on either N); fails WF OOS or perm/boot (p>0.05); 0 tracks cleared -> HONEST_ABANDON, dispersion-entry-filtered rotation retired to TABOO ledger, no silent overwrite."
+trips_precheck: "Pre-freeze 2026-09-12 (read-only probe, no backtest): H27 baseline re-read from recorded eval (sharpe 1.533/dd 0.2362/oos 1.7847/excess +179.92pp/dsr_gate 0.9223/tmin 0.9995/trips 12/perm 0.08/boot 0.0/n 1910, HONEST_ABANDON); raw H9-loose trigger yields 18 entries, all 18 gate-known (full dispersion windows); dispersion gate admits 14 / suppresses 4 (blocked: 2023-01-19, 2023-03-13, 2023-03-16, 2023-10-26) -> 14 usable >= 6 minimum -> PROCEED (not abandoned pre-freeze). Always-invested by construction (suppressed episodes hold calm leg; scales never flat)."
+edge_gate_params:
+  track: high_exposure_momentum
+  primary_track: high_exposure_momentum
+  watch_track: tail_risk_sentinel
+  sharpe_min: 0.75
+  max_dd_max: 0.35
+  oos_min: 0.50
+  excess_min: 0.05
+  dsr_min: 0.90
+  tmin_min: 0.70
+  trips_min: 6
+  perm_p_max: 0.05
+  boot_p_max: 0.05
+  h28_params:
+    calm_lookback: 252
+    calm_skip: 21
+    calm_decile: 0.10
+    calm_top_n: 4
+    calm_slots: 5
+    fill_asset: SPY
+    reselection: annual_last_trading_day_of_year
+    exec_delay: 1
+    calm_vol_target_ann: 0.15
+    calm_vol_lookback: 63
+    calm_scale_min: 0.5
+    calm_scale_max: 1.0
+    port_vol_target_ann: 0.15
+    port_vol_lookback: 63
+    port_scale_min: 0.5
+    port_scale_max: 1.0
+    stress_sma_slow: 200
+    stress_drawdown_trigger_60d: -0.08
+    stress_beta_lookback: 252
+    stress_defensive_k: 4
+    stress_defensive_sleeve: [TLT, GLD, SLV, HYG, UUP]
+    stress_selection: monthly_month_end
+    dispersion_entry_filter:
+      series: hunts/data_hunt_20260911/breadth_features_20260912.csv:Dispersion
+      fast_window: 63
+      fast_stat: mean
+      slow_window: 252
+      slow_stat: median
+      rule: trailing-63d mean > trailing-252d median at trigger close
+      scope: calm-to-stress entries only (exits ungated)
+      suppressed_episode_policy: hold prior calm leg (no extra turnover, no cash)
+      incomplete_window_policy: fail-closed suppress
+    fam_trials_N: 59
+  cost_model: "tiered W5 (equities 5-7bps slippage + 2.5bp commission, vol_scalar=rolling_std(20)/median_60 scale 2 cap 2, fallback 7.5bps) via evolve_real._rotation_result lineage on combined scaled notionals, T+1 via target shift(1)"
+  benchmarks: ["SPY identical window", "WF 3-fold (frozen params)", "CPCV-proxy 4 blocks/6 paths returns-level", "rotation-timing perm K=200 (lineage)", "stationary bootstrap block21 (lineage)"]

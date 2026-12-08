@@ -1,0 +1,64 @@
+{
+  "family": "wide_donchian",
+  "id": "wide_donchian_break",
+  "cycle": 187,
+  "parent": "none (new entry species; btc_donchian only in background gene pool)",
+  "pre_registration_ref": "docs/data/cycle187_prereg_wide_donchian.md",
+  "code_sha16": "675f183cdec17d87",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 0.5375845891284772,
+    "cagr": 0.098314127400972,
+    "max_dd": 0.4661367622618209,
+    "oos": 0.748346805187733,
+    "trips": 1796,
+    "trades": 3592,
+    "excess": -141.9,
+    "tmin": 0.9995,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.2762,
+    "dsr_100": 0.1465,
+    "perm_p": 0.93,
+    "boot_p": 0.105,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 2.9428 >= 1.5; positive 17/26 < 18 (2/3)",
+    "check_tracks": [],
+    "params": {
+      "entry": 20,
+      "exit": 10,
+      "fallback": "SPY"
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 0.7542603914139511,
+    "consistency_score": 2.9427717188801474,
+    "windows_tested": 26,
+    "positive_windows": 17,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 2.9428 >= 1.5; positive 17/26 < 18 (2/3)"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "Sharpe 0.54 < 0.8 (whipsaw churn: 1796 trips)",
+    "maxDD 0.47",
+    "excess -142",
+    "perm_p 0.93 (44-name diffuse books hug everything)",
+    "WF FAILED"
+  ],
+  "gates_table": {
+    "G1": "0.54 FAIL",
+    "G2": "0.47 FAIL",
+    "G3": "0.75 PASS",
+    "G4": "1796 PASS",
+    "G5_perm": "0.93 FAIL",
+    "G5_SPY": "-142 FAIL",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "wide Turtle-S1 Donchian participation (106-stock)"
+}

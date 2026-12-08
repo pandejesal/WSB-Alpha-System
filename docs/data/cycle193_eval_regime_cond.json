@@ -1,0 +1,71 @@
+{
+  "family": "regime_conditional",
+  "id": "regime_cond_momlv",
+  "cycle": 193,
+  "parent": "none (virgin regimes data)",
+  "pre_registration_ref": "docs/data/cycle193_prereg_regime_cond.md",
+  "code_sha16": "66b4fb5e40f05ccc",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.1471921088565258,
+    "cagr": 0.3672619391361198,
+    "max_dd": 0.3236195160535224,
+    "oos": 1.0623195258107436,
+    "trips": 54,
+    "trades": 108,
+    "excess": 725.25,
+    "tmin": 0.9785,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.8599,
+    "dsr_100": 0.7333,
+    "perm_p": 0.125,
+    "boot_p": 0.0,
+    "wf_status": "PASSED",
+    "wf_reason": "",
+    "check_tracks": [
+      "drawdown_warrior",
+      "conservative_timing",
+      "absolute_return_focus"
+    ],
+    "params": {
+      "lookback": 126,
+      "skip": 21,
+      "top_n": 10,
+      "regime_lag": 21
+    }
+  },
+  "wf": {
+    "status": "PASSED",
+    "average_metric": 1.5028096894824106,
+    "consistency_score": 1.3266258186101858,
+    "windows_tested": 26,
+    "positive_windows": 21,
+    "required_positive": 18,
+    "threshold": 0.4
+  },
+  "spy_baseline_same_window": true,
+  "regime_months": {
+    "RISK_ON": 36,
+    "RISK_OFF": 16,
+    "OTHER": 6
+  },
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "perm_p 0.125 > 0.05 (worse than 0.115)",
+    "maxDD identical to parent to 7dp (0.3236195): OFF leg did not bind during the max-DD event"
+  ],
+  "gates_table": {
+    "G1": "1.147 PASS",
+    "G2": "0.324 PASS",
+    "G3": "1.06 PASS",
+    "G4": "54 PASS",
+    "G5_perm": "0.125 FAIL",
+    "G5_SPY": "+725 PASS",
+    "G5_dsr": "0.86 PASS",
+    "WF": "PASSED"
+  },
+  "taboo_shape": "regime-conditional MOM/LOWVOL (FRED labels, 21d lag)"
+}

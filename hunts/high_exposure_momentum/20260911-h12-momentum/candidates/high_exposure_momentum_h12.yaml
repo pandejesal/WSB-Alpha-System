@@ -3,7 +3,7 @@ name: "High-Exposure Momentum H12 (slow dual-trend regime SMA200+slope63, weak 0
 family: high_exposure_momentum
 venue: alpaca
 universe: "31-symbol rotation_universe panel (config/universe.json; SPY excluded from panel, identical-window twin benchmark only), daily OHLCV 2019-2026"
-pre_registration_ref: "docs/data/cycle28_prereg_high_exposure_momentum.md (freeze BEFORE backtest; bytes frozen)"
+pre_registration_ref: "docs/data/cycle28_prereg_high_exposure_momentum.md"
 gates_passed: "0/5"
 verdict: "PENDING"
 eval_records: "hunts/high_exposure_momentum/20260911-h12-momentum/results/eval_high_exposure_momentum_h12.json"

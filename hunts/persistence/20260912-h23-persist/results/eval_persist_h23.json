@@ -1,0 +1,78 @@
+{
+  "id": "persist_h23",
+  "family": "high_exposure_momentum",
+  "params": {
+    "lookback": 252,
+    "skip": 21,
+    "decile": 0.1,
+    "top_n": 4,
+    "slots": 5,
+    "fill_asset": "SPY"
+  },
+  "metrics": {
+    "sharpe": 1.209055744771259,
+    "cagr": 0.6862624389625185,
+    "max_dd": 0.6807984089203803,
+    "oos_sharpe": 1.7344942142924973,
+    "excess": 24552.83,
+    "tmin": 0.9054,
+    "dsr": 0.8718,
+    "dsr_fam_N54": 0.9472,
+    "dsr_lineage": 0.8718,
+    "trips": 12,
+    "trades": 12,
+    "perm_p": 0.79,
+    "boot_p": 0.0,
+    "n_bars": 2663,
+    "fam_trials": 54,
+    "annual_reselections_usable": 11,
+    "regime_coverage": {
+      "bull_sharpe": 1.8321,
+      "covid_sharpe": 0.1191,
+      "bear_sharpe": -0.5259,
+      "bull_2023_2024_sharpe": 2.5734,
+      "sideways_sharpe": -0.5259
+    },
+    "regime_warn": true
+  },
+  "tracks_cleared": [],
+  "tracks": {
+    "high_exposure_momentum": {
+      "passed": false,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": false,
+        "oos_min": true,
+        "excess_min": true,
+        "dsr_min": false,
+        "tmin_min": true
+      },
+      "archetype": "High time-in-market momentum / trend-following"
+    }
+  },
+  "overlays": {
+    "wf_3fold_oos": [
+      0.8458,
+      1.021,
+      1.8698
+    ],
+    "wf_mean_oos": 1.2455,
+    "wf_ok": true,
+    "cpcv_proxy_paths": [
+      1.1271,
+      0.9,
+      1.4368,
+      1.1012,
+      1.4615,
+      1.2857
+    ],
+    "cpcv_mean": 1.2187,
+    "cpcv_min": 0.9,
+    "cpcv_frac_pos": 1.0,
+    "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge"
+  },
+  "L1_pass": false,
+  "L2_Track5_pass": false,
+  "verdict": "HONEST_ABANDON",
+  "paper_only": true
+}

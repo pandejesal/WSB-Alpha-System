@@ -1,0 +1,62 @@
+{
+  "family": "volume_attention_slow",
+  "id": "attention_slow639",
+  "cycle": 201,
+  "parent": "attention_voltarget (cycle200, sole-fail WF 1.98)",
+  "pre_registration_ref": "docs/data/cycle201_prereg_attention_slow.md",
+  "code_sha16": "0f7f0156243158ae",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 0.8209179112768067,
+    "cagr": 0.16167187516985582,
+    "max_dd": 0.25928695460074475,
+    "oos": 0.8144640868402632,
+    "trips": 1415,
+    "trades": 2830,
+    "excess": -34.07,
+    "tmin": 0.8351,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.5732,
+    "dsr_100": 0.3926,
+    "perm_p": 0.255,
+    "boot_p": 0.005,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 2.2680 >= 1.5",
+    "check_tracks": [],
+    "params": {
+      "vshort": 63,
+      "vlong": 252,
+      "vol_target": 0.2
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 0.7598183634750837,
+    "consistency_score": 2.267959512241459,
+    "windows_tested": 26,
+    "positive_windows": 18,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 2.2680 >= 1.5"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "excess -34 < 0 (slow signal lags regime turns)",
+    "perm_p 0.255 > 0.05",
+    "WF FAILED consistency 2.27 (WORSE than fast 1.98: stale names held through turns)"
+  ],
+  "gates_table": {
+    "G1": "0.82 PASS",
+    "G2": "0.259 PASS",
+    "G3": "0.81 PASS",
+    "G4": "1415 PASS",
+    "G5_perm": "0.255 FAIL",
+    "G5_SPY": "-34 FAIL",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "slow-attention 63/252 + vol-target (106-stock)"
+}

@@ -165,6 +165,135 @@ def fitness(s) -> tuple:
     return (n, oos_sharpe(s))
 
 
+def _norm_pointer(p) -> str:
+    """R5: normalize a spec_file pointer (backslash disease -> posix)."""
+    return (p or "").replace("\\", "/").strip()
+
+
+def pointer_target(entry: dict, root: pathlib.Path = ROOT):
+    """R5: resolve an entry's spec_file against root. Existing path or None.
+
+    Tries the pointer as repo-relative, then its basename under strategies/
+    (mirrors the load_registry basename fallback in src/ops/strategy_registry.py).
+    Never raises.
+    """
+    raw = _norm_pointer(entry.get("spec_file"))
+    if not raw:
+        return None
+    cands = [root / raw]
+    base = raw.rsplit("/", 1)[-1]
+    if base and base != raw:
+        cands.append(root / "strategies" / base)
+    for c in cands:
+        try:
+            if c.is_file():
+                return c
+        except OSError:
+            continue
+    return None
+
+
+def _is_evolved_row(s: dict) -> bool:
+    """R5: True when the row was minted by an evolve writer (safe to quarantine).
+
+    Curated originals (strategies/*.yaml, no evolve markers) return False and
+    are left in place so a missing curated file still fails loudly.
+    """
+    ptr = _norm_pointer(s.get("spec_file"))
+    if "hunts/evolve" in ptr or "/evolve/" in ptr:
+        return True
+    if s.get("method") == "evolve_real":
+        return True
+    if s.get("evolved_from"):
+        return True
+    return False
+
+
+def reresolve_by_id(entry: dict, root: pathlib.Path = ROOT):
+    """R5: best-effort re-resolve (option-c flavor) before quarantine.
+
+    Searches the pointer's parent dir for a surviving YAML whose spec id
+    matches the row id. Returns a posix repo-relative pointer or None.
+    Never raises (yaml/IO failure -> None, caller purges).
+    """
+    raw = _norm_pointer(entry.get("spec_file"))
+    if not raw or "/" not in raw:
+        return None
+    parent = root / raw.rsplit("/", 1)[0]
+    want = entry.get("id")
+    try:
+        names = sorted(os.listdir(parent))
+    except OSError:
+        return None
+    try:
+        import yaml as _yaml
+    except ImportError:
+        return None
+    for name in names:
+        if not name.endswith((".yaml", ".yml")):
+            continue
+        fp = parent / name
+        try:
+            with open(fp, "r", encoding="utf-8") as f:
+                spec = _yaml.safe_load(f)
+        except Exception:
+            continue
+        if isinstance(spec, dict) and spec.get("id") == want:
+            try:
+                return str(fp.relative_to(root)).replace("\\", "/")
+            except ValueError:
+                return None
+    return None
+
+
+def purge_dangling_pointers(entries: list, root: pathlib.Path = ROOT,
+                             quarantine_dir=None, log_fn=log):
+    """R5 engine-hygiene: prune and registry never diverge again.
+
+    Runs inside main() between death-marking and the atomic tmp+replace
+    rewrite, so repair and persist are one transaction. For each entry whose
+    spec_file no longer resolves on disk:
+      - curated rows: left in place (missing curated files stay loud);
+      - evolved rows: re-resolve by id within the family dir when possible
+        (pointer updated); otherwise the ROW moves to a timestamped
+        registry_dangling_quarantine_*.json (record kept, never silently
+        dropped — same precedent as the stub purge and the W3/B2c
+        quarantines) and generations.purged_stub absorbs the count so
+        alive + retired + purged_stub == len(strategies) still holds.
+    Never raises; never touches selection/breeding math, gates, or costs.
+    Returns (kept, purged).
+    """
+    kept, purged = [], []
+    for s in entries:
+        if s.get("spec_file") is None or pointer_target(s, root) is not None:
+            kept.append(s)
+            continue
+        if not _is_evolved_row(s):
+            log_fn(f"R5 hygiene: KEEP missing curated row {s.get('id')} "
+                   f"(still loud downstream): {s.get('spec_file')}")
+            kept.append(s)
+            continue
+        fixed = reresolve_by_id(s, root)
+        if fixed:
+            s["spec_file"] = fixed
+            log_fn(f"R5 hygiene: re-resolved {s.get('id')} -> {fixed}")
+            kept.append(s)
+            continue
+        log_fn(f"R5 hygiene: PURGE dangling evolved row {s.get('id')} "
+               f"(was: {s.get('spec_file')}) -> quarantine")
+        purged.append(s)
+    if purged and quarantine_dir is not None:
+        try:
+            qdir = pathlib.Path(quarantine_dir)
+            qdir.mkdir(parents=True, exist_ok=True)
+            qp = qdir / f"registry_dangling_quarantine_{datetime.now(timezone.utc):%Y%m%d-%H%M%S}.json"
+            qp.write_text(json.dumps(purged, indent=2, ensure_ascii=False), encoding="utf-8")
+            log_fn(f"R5 hygiene: {len(purged)} dangling rows -> {qp.name} (record kept)")
+        except Exception as e:
+            log_fn(f"R5 hygiene quarantine write skipped: {e}")
+    return kept, purged
+
+
 def main():
     rng = random.Random(7)
     obj, frag = load_repair()
@@ -326,6 +455,18 @@ def main():
     dead = [s for s in survivors if s.get("status") == "retired"]
     log(f"alive={len(alive)} retired={len(dead)}")
 
+    # R5 engine-hygiene (same atomic transaction as the rewrite below):
+    # evolved rows whose YAML is gone (external cleanup of gitignored
+    # hunts/evolve/, disk rotation) are re-resolved by id or moved to
+    # quarantine; the rewrite then persists zero dangling paper pointers.
+    # Selection/breeding math above is untouched.
+    survivors, dangling_purged = purge_dangling_pointers(
+        survivors, root=ROOT, quarantine_dir=DATA, log_fn=log)
+    alive = [s for s in survivors if s.get("status") != "retired"]
+    dead = [s for s in survivors if s.get("status") == "retired"]
+    log(f"R5 hygiene: kept={len(survivors)} purged_dangling={len(dangling_purged)} "
+        f"(alive={len(alive)} retired={len(dead)})")
+
     # breed next generation from multi-track clearers first: entries
     # clearing >=2 tracks, then single-track by fitness. W4: when the field
     # is sparse (vestigial {0:N} or <5% clear), fall back to honest signal
@@ -461,7 +602,9 @@ def main():
         "last_prune": datetime.now(timezone.utc).isoformat(),
         "alive": len(alive),
         "retired": len(dead),
-        "purged_stub": len(stub),
+        # R5: dangling-purged rows are quarantined records, counted here so
+        # alive + retired + purged_stub == len(strategies) still holds.
+        "purged_stub": len(stub) + len(dangling_purged),
         "keep_top": KEEP_TOP,
     })
     out_obj = obj

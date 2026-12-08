@@ -1,14 +1,14 @@
-﻿"""Failure Ledger ΓÇö honest-failure recording for hunt factory.
+"""Failure Ledger — honest-failure recording for hunt factory.
 
 Every gate decision must be traceable to a complete ledger trail. The live
 trial ledger (``run-logs/trials.jsonl``, owned by the hunt/evolve engine via
 ``src.backtest.defend.trial_ledger.TrialLedger``) records candidates that
-were evaluated. Rejected candidates that never reach the trial ledger ΓÇö
-hunt ``collect`` validation rejections, ``HONEST_ABANDON`` records ΓÇö left no
+were evaluated. Rejected candidates that never reach the trial ledger —
+hunt ``collect`` validation rejections, ``HONEST_ABANDON`` records — left no
 row anywhere, so the discard count N could never be audited.
 
 This module records those rejected-candidate fingerprints (spec hash,
-verdict, failed terms, timestamp) to a SEPARATE file ΓÇö default
+verdict, failed terms, timestamp) to a SEPARATE file — default
 ``run-logs/failures.jsonl``, overridable via the ``FAILURE_LEDGER_PATH``
 env var or an explicit ``path`` argument. It NEVER touches the live
 ``run-logs/trials.jsonl``.
@@ -54,7 +54,7 @@ def spec_sha256_of(spec_path: str) -> str | None:
     ``record_evaluation``'s ``spec_fingerprint`` (text-mode read with
     universal newlines, utf-8 encoded). Text mode matters: a CRLF file on
     disk must fingerprint identically to the eval JSON it pairs with.
-    ``None`` when unreadable ΓÇö the caller still logs the row with an empty
+    ``None`` when unreadable — the caller still logs the row with an empty
     fingerprint rather than dropping the failure."""
     try:
         with open(spec_path, "r", encoding="utf-8") as fh:

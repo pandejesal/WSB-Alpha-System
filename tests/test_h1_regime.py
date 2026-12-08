@@ -133,6 +133,5 @@ def test_regime_detector_and_meta_strategy(synthetic_data, config_yaml):
     assert isinstance(cfg, StrategyConfig)
     assert cfg.name == "momentum_breakout_v2"
 
-    # High_vol should block long signals
-    if (filtered["regime_context"] == "high_vol").any():
-        assert (filtered.loc[filtered["regime_context"] == "high_vol", "signal"] == "flat").all()
+    # High_vol blocking of long signals is covered by test_regime_filter_exact;
+    # the dangling `filtered` reference here was never defined (NameError).

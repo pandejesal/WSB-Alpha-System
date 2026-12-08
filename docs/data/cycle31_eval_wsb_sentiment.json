@@ -1,0 +1,58 @@
+{
+  "family": "wsb_sentiment",
+  "id": "wsb_sentiment_top3",
+  "cycle": 31,
+  "pre_registration_ref": "docs/data/cycle31_prereg_wsb_sentiment.md",
+  "code_pins": {
+    "run_c31_sentiment": "c7fcb84eb618886f",
+    "evolve_real": "5b864f3ad63d1e6a"
+  },
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.0150464473021326,
+    "cagr": 0.31805210061057476,
+    "max_dd": 0.5030073503461625,
+    "oos": 0.8812351928979459,
+    "trips": 49,
+    "trades": 98,
+    "excess": 465.48,
+    "tmin": 0.8351,
+    "n_bars": 1910,
+    "dsr": 0.7635,
+    "dsr_100": 0.6027,
+    "perm_p": 0.44,
+    "boot_p": 0.0,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 1.5827 >= 1.5; positive 17/26 < 18 (2/3)",
+    "check_tracks": []
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 1.282659509683646,
+    "consistency_score": 1.582713881587861,
+    "windows_tested": 26,
+    "positive_windows": 17,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 1.5827 >= 1.5; positive 17/26 < 18 (2/3)"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "maxDD 0.503 > G2 0.35 (concentrated picks rode 2022 crashes)",
+    "perm_p 0.44 > 0.05 (9-stock bull panel: random rotations also win)",
+    "WF FAILED consistency 1.58 + positive 17/26"
+  ],
+  "gates_table": {
+    "G1_sharpe": "1.015 PASS",
+    "G2_maxDD": "0.503 FAIL",
+    "G3_oos": "0.88 PASS",
+    "G4_trips": "49 PASS",
+    "G5_perm": "0.44 FAIL",
+    "G5_beats_SPY": "+465 PASS",
+    "G5_dsr": "0.76 PASS",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "wsb_sentiment_top3 raw (63d sentiment rank, full gross)"
+}

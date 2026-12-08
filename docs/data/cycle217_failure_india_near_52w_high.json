@@ -1,0 +1,33 @@
+{
+  "hunt_id": "india_52wh_h1",
+  "family": "india_near_52w_high",
+  "cycle": 217,
+  "status": "FAILED_GATE",
+  "venue": "nse_bhavcopy",
+  "framework": "india-venue-2026-12-06",
+  "failed_gates": [
+    {"gate": "G3", "name": "Out-of-sample HAC t-stat", "actual": 1.725, "threshold": 2.0},
+    {"gate": "G4", "name": "Signal permutation p-value", "actual": 0.2736, "threshold": 0.05},
+    {"gate": "G5", "name": "Walk-forward median OOS Sharpe", "actual": "<=0 median across folds", "threshold": ">0 with >=3 folds"},
+    {"gate": "G6", "name": "Excess over equal-weight universe", "actual": -580.0, "threshold": 0.0, "unit": "bps/yr"},
+    {"gate": "G7", "name": "Decay-adjusted expected live Sharpe", "actual": 0.358, "threshold": 0.50},
+    {"gate": "G9", "name": "Deflated Sharpe Ratio", "actual": 0.507, "threshold": 0.80}
+  ],
+  "passed_gates": ["G1", "G2", "G8"],
+  "failure_stage": "evaluate",
+  "failure_reason": "mechanical",
+  "best_params": {"lookback_days": 126, "skip_days": 0, "top_n": 5, "rebalance_days": 63},
+  "best_metrics": {"oos_sharpe": 0.854, "oos_tstat": 1.725, "max_drawdown": 0.110,
+                   "perm_p": 0.2736, "excess_bps": -580.0, "dsr": 0.507,
+                   "n_trades": 356},
+  "trials_declared": 18,
+  "trials_completed": 18,
+  "lessons": "52-week-high proximity was the literature's preferred candidate (more stable alpha, weaker reversals than momentum), and it failed MORE gates than momentum: 6 of 9 vs momentum's 5 of 9. It also failed G5 walk-forward, which momentum passed. Best trial still lost -580 bps/yr to the equal-weight universe net of costs, consistent with the pre-registered beta-confound caveat: near-high names are recently-strong names, so the signal is largely a beta/market-timing tilt rather than independent alpha. Median trial perm_p was far from significance. Two of 18 trials cleared G3 (t>=2.0); none cleared G4.",
+  "would_retry": true,
+  "what_changes": "Structural only. A beta-neutralised variant (regress out equal-weight universe exposure before selection) would test whether any residual alpha exists beyond the beta confound, but that is a genuinely different hypothesis requiring its own pre-registration. Do not retry window/top_n variations of the raw ratio.",
+  "zombie_guard": false,
+  "parent_hunt": null,
+  "paper_only": true,
+  "live_trading_enabled": false,
+  "timestamp": "2026-12-06T17:05:00Z"
+}

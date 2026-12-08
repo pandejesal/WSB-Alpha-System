@@ -3,7 +3,7 @@ name: "Persistence H23 (12-1 annual top-decile, SPY slot-fill, always-invested)"
 family: high_exposure_momentum
 venue: alpaca
 universe: "31-name rotation_universe broad panel, daily OHLCV 2019-2026 (dropna-aligned, T=1910 bars)"
-pre_registration_ref: "docs/data/cycle191_prereg_persist_h23.md"
+pre_registration_ref: "docs/data/cycle200_prereg_high_exposure_momentum.md"
 gates_passed: "0/5"
 verdict: "PENDING"
 eval_records: "hunts/persistence/20260912-h23-persist/results/eval_persist_h23.json"

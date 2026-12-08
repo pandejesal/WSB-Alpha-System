@@ -1,0 +1,63 @@
+{
+  "family": "volume_attention",
+  "id": "wide_attention_highvolratio",
+  "cycle": 199,
+  "parent": "wide_neglect_lowvolratio (cycle198, opposite tail)",
+  "pre_registration_ref": "docs/data/cycle199_prereg_wide_attention.md",
+  "code_sha16": "ea25c987f6f0b1c0",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 0.9747241077134797,
+    "cagr": 0.3278454069785499,
+    "max_dd": 0.42017031598199905,
+    "oos": 1.1551241806626347,
+    "trips": 56,
+    "trades": 112,
+    "excess": 512.34,
+    "tmin": 0.9565,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.728,
+    "dsr_100": 0.5595,
+    "perm_p": 0.035,
+    "boot_p": 0.0,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 1.8877 >= 1.5",
+    "check_tracks": [],
+    "params": {
+      "vshort": 20,
+      "vlong": 63,
+      "top_n": 10,
+      "tail": "high"
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 0.9814926297280144,
+    "consistency_score": 1.8877278038850775,
+    "windows_tested": 26,
+    "positive_windows": 19,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 1.8877 >= 1.5"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "maxDD 0.42 > 0.35 (BREACH: attention spikes in crashes)",
+    "WF FAILED consistency 1.89"
+  ],
+  "gates_table": {
+    "G1": "0.975 PASS",
+    "G2": "0.42 FAIL",
+    "G3": "1.16 PASS",
+    "G4": "56 PASS",
+    "G5_perm": "0.035 PASS (2nd ever)",
+    "G5_SPY": "+512 PASS",
+    "G5_dsr": "0.73 PASS",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "wide high-attention volume-ratio top-10 (106-stock)"
+}

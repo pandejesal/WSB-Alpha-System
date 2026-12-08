@@ -1,0 +1,66 @@
+family: momentum_crash_overlay
+venue: alpaca
+universe: "31-symbol rotation_universe panel + SPY, daily OHLCV 2019-2026 (dropna-aligned, T=1910 bars); VIX term-structure from VixProvider (^VIX/^VIX3M) as risk state"
+hypothesis: "Momentum-crash scaling as RISK OVERLAY ONLY (not standalone alpha): cutting momentum exposure in panic states (bear + high variance, Daniel-Moskowitz) reduces max drawdown vs unscaled momentum while keeping OOS Sharpe >= unscaled net of switch costs. Fideto momentum-crashes-market-state prereg FAILED (interaction t=-1.15, holdout 7 panics/1 month drives edge) so no standalone claim; overlay claim is drawdown reduction, not excess return."
+mechanism: "Panic = trailing-24m market return < 0 AND trailing-126d variance > expanding median (min 120m history). In panic: scale momentum sleeve to 0.5x (never 0x — avoids 7-obs luck); else 1.0x. Switch cost 20bps notional. VIX term inversion (^VIX3M-^VIX < 0) as secondary confirm (requires both)."
+parameter_grid:
+  bear_lookback_m: [24]
+  var_window_d: [126]
+  panic_scale: [0.5]
+  normal_scale: [1.0]
+  switch_cost_bps: [20]
+  vix_confirm: [true]
+parameter_selection_rule: "min maxDD, then max OOS Sharpe, DSR-deflated for N trials"
+indicator_definitions:
+  bear: "trailing-24m SPY total return < 0 (past-only)"
+  mvar: "variance of daily SPY excess over trailing-126d"
+  panic: "bear==1 AND mvar > expanding median (min 120m)"
+  vix_term: "VixProvider term_slope (^VIX3M-^VIX); confirm when < 0"
+gate_thresholds:
+  G1_sharpe_min: 0.5
+  G2_max_dd: 0.35
+  G3_oos_sharpe_min: 0.5
+  G4_perm_p_max: 0.05
+  G5_wf_min: true
+  G6_excess_min: -0.02
+  G7_decay_sharpe_min: 0.5
+benchmark_definition: "Unscaled momentum twin (identical window, 1910 bars) + SPY twin"
+fee_model_spec:
+  commission: 0.0
+  slippage_bps: 5
+  switch_cost_bps: 20
+  settlement: "T+1"
+sample_split_rule:
+  is_start: "2019-01-02"
+  is_end: "2026-08-07"
+  oos_split: 0.3
+  wf_folds: 3
+  wf_purge: 21
+  wf_embargo: 21
+trial_count: 12
+multiple_testing_correction: "Benjamini-Hochberg FDR"
+permutation_details:
+  method: "circular_shift_entry_signals"
+  n_permutations: 200
+  block_size: 21
+walk_forward_windows:
+  n_folds: 3
+  purge: 21
+  embargo: 21
+  expanding: true
+data_version: "market_data_2019_2026_v1"
+universe_hash: "momentum_overlay_v1"
+point_in_time_flag: true
+code_version: "git_sha_placeholder"
+seed: 7
+replication_instructions: "Scale rotation/momentum target by 0.5x in panic states; charge 20bps per state change"
+cost_sensitivity: [0.5, 1.0, 2.0]
+regime_notes: "Overlay pays only in fast crashes (COVID-type); whipsaw drag in calm (aarivgoyal tradeoff). Fideto: 7 panics/13y, 1 month drives holdout."
+known_limitations: "7-obs holdout luck; misses some crashes (Sep-1939 type); tercile-vs-decile instrument mismatch"
+kill_criteria: "HONEST_ABANDON unless maxDD_overlay < maxDD_unscaled - 2pp AND OOS Sharpe_overlay >= OOS Sharpe_unscaled - 0.05 net; else overlay retired to TABOO"
+parent_hunt: "none (scrape-to-strategy Fideto momentum-crashes-market-state + CFM decay + crowding tail-risk)"
+sources:
+  - "https://www.fidetolabs.com/products/notes/momentum-crashes-market-state (prereg FAIL t=-1.15, do-not-trade filter)"
+  - "CFM Why-and-how-systematic-strategies-decay (overfitting > arbitrage; pub-year +5ppt decay/yr)"
+  - "arxiv 2512.11913 crowding predicts tails not means (reversal crash 1.7-1.8x; momentum crowding benign 0.38x)"
+  - "aarivgoyal/quant-momentum-risk-targeting (crash-guard vs whipsaw tradeoff)"

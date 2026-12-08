@@ -1,0 +1,62 @@
+{
+  "family": "wide_momentum_extended",
+  "id": "wide_mom_top10_ext16",
+  "cycle": 205,
+  "parent": "wide_mom_top10 (cycle173, 2019+ window)",
+  "pre_registration_ref": "docs/data/cycle205_prereg_wide_mom_ext16.md",
+  "code_sha16": "0ccb5554d320963f",
+  "panel": "alpaca extended-window names, 2016-01-04..2026-08-07",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.1261787593266925,
+    "cagr": 0.3637377264891608,
+    "max_dd": 0.3853968035153664,
+    "oos": 1.2100864712931823,
+    "trips": 80,
+    "trades": 160,
+    "excess": 2201.22,
+    "tmin": 0.9767,
+    "n_bars": 2663,
+    "names": 100,
+    "dsr": 0.9432,
+    "dsr_100": 0.8697,
+    "perm_p": 0.1,
+    "boot_p": 0.0,
+    "wf_status": "PASSED",
+    "wf_reason": "",
+    "check_tracks": [],
+    "params": {
+      "lookback": 126,
+      "skip": 21,
+      "top_n": 10,
+      "window": "2016+"
+    }
+  },
+  "wf": {
+    "status": "PASSED",
+    "average_metric": 1.4155264153829914,
+    "consistency_score": 1.2869370051172841,
+    "windows_tested": 38,
+    "positive_windows": 31,
+    "required_positive": 26,
+    "threshold": 0.4
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "maxDD 0.385 > 0.35 (BREACH: 2018Q4 + 2016 chop added what 2019+ lacked)",
+    "perm_p 0.10 > 0.05 (improved from 0.115 on extra crash dispersion, still fails)"
+  ],
+  "gates_table": {
+    "G1": "1.126 PASS",
+    "G2": "0.385 FAIL",
+    "G3": "1.21 PASS",
+    "G4": "80 PASS",
+    "G5_perm": "0.10 FAIL",
+    "G5_SPY": "+2201 PASS",
+    "G5_dsr": "0.94 PASS",
+    "WF": "PASSED"
+  },
+  "taboo_shape": "wide MOM top-10 on extended 2016+ window (100-stock)"
+}

@@ -1,0 +1,36 @@
+family: xasset_momentum
+run_id: 20260912-h33-xasset
+variant: xasset_h33
+universe: "5 cross-asset ETFs [SPY, TLT, GLD, HYG, UUP] (all verified present in market_data_2019_2026/ohlcv/, dropna-aligned, T=1910 bars 2019-01-02..2026-08-07); identical-window SPY twin for excess"
+hypothesis: "RISK-PARITY TREND (concept a): each of 5 cross-asset ETFs is own-trend-filtered (month-end close > trailing-200d SMA, past-only, full windows required), passing legs weighted by inverse trailing-63d volatility and normalized, rebalanced monthly, executed T+1, always-invested (gross=1 every row; zero-pass fallback = equal-weight all 5; warmup = SPY=1). Pre-freeze probe: 80 rebalances with full windows, zero-pass NEVER fires, every leg passes 33-64 times (no dead leg). Thesis: flight-to-quality cycles make duration/gold/dollar trend UP exactly when equities trend DOWN, so a cross-asset risk-parity basket harvests own-asset trend persistence through regimes where equity-only momentum whipsaws. Clears Track 5 (Sharpe>=0.75, DD<=0.35, OOS>=0.50, excess>=+0.05pp, DSR>=0.90 fail-closed min(lineage-N, fam-N=1), tmin>=0.70, trips>=6, perm/boot<=0.05)."
+dedup_vs_prior: "NEW family xasset_momentum (FAM_N=1, first trial). No equity-panel stock picking (H2/H4/H6/H8/H10/H11/H12 banned as SIGNAL). No cross-sectional formation-rank (all H1-H32 combos banned). No calm/stress SPY-trigger rotation (H25-H31 mechanism banned for reuse — this design has NO regime trigger, NO equity calm leg, NO stress sleeve). No 31-stock picks. Risk-parity inverse-vol weighting + per-leg 200d own-trend gate never before combined. Registry READ ONLY (engine-owned, no writes; record uses run-dir scratch copy only)."
+acceptance: "Edge claim pre-registered via preregister freeze BEFORE backtest and verified; YAML validates via strategy_registry.validate_spec (2-arg); Sharpe>=0.75, maxDD<=0.35, OOS>=0.50, excess>=0.05pp, DSR>=0.90 (min of lineage cross-family N and fam-N=1, fail-closed), tmin>=0.70, trips>=6, perm_p<=0.05, boot_p<=0.05 (GATESPEC38 Track 5 high_exposure_momentum); L1 Sharpe>=0.50 DD<=0.35 excess>0; WF 3-fold overlay mean fold OOS>=0.50; CPCV-proxy overlay (4 blocks/6 paths returns-level, no embargo, disclosed); verdict recorded via preregister record (HONEST_ABANDON allowed)."
+lookback_constraints: "All inputs past-only: trend SMA200 from closes strictly before month-end rebalance point (iloc[t-200:t] excluding t); vol from trailing-63d returns ending before rebalance (iloc[t-63:t]); full windows required (incomplete -> leg excluded); monthly target weights ffill between rebalances; full-row target weights executed T+1 via shift(1); NaN-init weight frames (never zero-init before ffill); warmup rows fall back to SPY=1 (always invested)."
+kill_criteria: "Falsified in-sample (any Track 5 term fails incl. DD>35% or DSR<0.90 on either N); fails WF OOS or perm/boot (p>0.05); 0 tracks cleared -> HONEST_ABANDON, xasset risk-parity-trend retired to TABOO ledger, no silent overwrite."
+trips_precheck: "Pre-freeze 2026-09-12 (read-only probe, no backtest): panel 1910 bars; 80 month-end rebalances with full 252d windows; zero-pass fallback NEVER fires (0/80); leg pass counts SPY 64 / TLT 33 / GLD 58 / HYG 63 / UUP 56 (all legs contribute, no dead leg); ~80 turnover days -> trips ~40 >= 6 -> PROCEED (not abandoned pre-freeze). Always-invested by construction (weights sum to 1 every row)."
+edge_gate_params:
+  track: high_exposure_momentum
+  primary_track: high_exposure_momentum
+  watch_track: null
+  sharpe_min: 0.75
+  max_dd_max: 0.35
+  oos_min: 0.50
+  excess_min: 0.05
+  dsr_min: 0.90
+  tmin_min: 0.70
+  trips_min: 6
+  perm_p_max: 0.05
+  boot_p_max: 0.05
+  h33_params:
+    legs: [SPY, TLT, GLD, HYG, UUP]
+    trend_sma: 200
+    trend_rule: month_end_close_gt_trailing_200d_sma
+    vol_lookback: 63
+    weighting: inverse_trailing_vol_normalized_over_passing
+    zero_pass_fallback: equal_weight_all_5
+    warmup_fallback: SPY_1
+    rebalance: monthly_month_end
+    exec_delay: 1
+    fam_trials_N: 1
+  cost_model: "tiered W5 (equities/ETF 5-7bps slippage + 2.5bp commission, vol_scalar=rolling_std(20)/median_60 scale 2 cap 2, fallback 7.5bps) via evolve_real._rotation_result lineage on combined notionals, T+1 via target shift(1)"
+  benchmarks: ["SPY identical window", "WF 3-fold (frozen params)", "CPCV-proxy 4 blocks/6 paths returns-level", "rotation-timing perm K=200 (lineage)", "stationary bootstrap block21 (lineage)"]

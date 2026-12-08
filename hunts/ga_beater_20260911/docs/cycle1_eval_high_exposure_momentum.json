@@ -1,0 +1,11 @@
+{
+  "spec_fingerprint": "dec722057b90733239998747403c68d9095dee7eb2d16581e502ff5247e8c13e",
+  "declared_claim": "Bagged-tilt-ensemble-vs-perm-wall",
+  "verdict": "HONEST_ABANDON",
+  "evaluated_at": "2026-09-12T04:03:18.455483",
+  "gate_script": "raw_output",
+  "walk_forward": "hunts/ga_beater_20260911/results/eval_ga_bagged_tilt_ensemble.json",
+  "permutation": "hunts/ga_beater_20260911/results/eval_ga_bagged_tilt_ensemble.json",
+  "report_sha256": "73e66987c7ae3e532d5f104c3936e1f7df9ad149dc66d216322a6d30d94f8b66",
+  "report_source": "hunts/ga_beater_20260911/results/eval_ga_bagged_tilt_ensemble.json"
+}

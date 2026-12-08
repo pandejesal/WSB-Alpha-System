@@ -1,0 +1,39 @@
+family: event_drift
+run_id: 20260912-h17-drift
+variant: event_drift_h17
+universe: "Post-jump drift windows on LOCAL panel: market_data_2019_2026/events/events_all.json (120 filed jumps, effective |z|>=3.671) x market_data_2019_2026/ohlcv/ current vintage; master calendar = SPY 1910 bars 2019-01-02..2026-08-07; identical-window SPY twin for excess; local ONLY, no network"
+hypothesis: "Post-jump drift continuation (PEAD-like gradual-diffusion): names that print an extreme same-day jump (|z|>=3.671 vs trailing-20d vol, the file's own frozen definition) keep drifting the SAME direction over the next 10 trading sessions as information diffuses (Bernard-Thomas 1989: bulk of 60-session drift accrues in the first month; Hou 2007 gradual diffusion concentrated in weeks 1-2). Construction, ALL FROZEN pre-backtest with zero search: LONG positive-kind jumps only (negative-kind -> SPY fill: long-only mandate, no shorts; disclosed drag); enter first master bar STRICTLY after the event date (T+1, event fully knowable at event close); hold N=10 master bars; K=10 equal-weight slots (each active leg 1/10, idle slots SPY-fill => always-invested, tmin=1.0 by construction); per-leg W5 tiered costs on the leg's own closes (equity tier; BTC tier via the same _tiered_cost_bps selector for BTC/ETH legs, disclosed); SPY-fill turnover at equity tier. N=10 picked from literature decay (weeks 1-2 steepest), NOT from data: N=5 (us_pead_top5's choice) truncates week-2 diffusion, N=21 overlaps episodes with only ~102 usable events. Expectation: Sharpe >= 0.65 with maxDD <= 35% and excess >= +0.20pp vs identical-window SPY twin net of W5."
+acceptance: "Edge claim pre-registered via preregister freeze BEFORE backtest and verified; YAML validates via strategy_registry.validate_spec(spec, filepath) 2-arg; GATESPEC38 Track 8 absolute_return_focus full conjunction: sharpe >= 0.65 AND max_dd <= 0.35 AND oos >= 0.40 AND excess >= +0.20pp AND dsr >= 0.75 (fail-closed min of lineage-N and program-N=383 per H16 precedent) AND trips >= 10 (trips = completed event holding episodes, each a genuine entry+exit round trip; lineage turnover-bar count printed alongside for transparency); perm_p <= 0.05 AND boot_p <= 0.05 (event-schedule circular-shift K=200 seed 7 = lineage perm generalized to event time, + lineage-identical stationary bootstrap on net); WF 3-fold overlay mean fold OOS >= 0.40; CPCV-proxy overlay (4 blocks/6 paths, no embargo, disclosed); verdict recorded via BARE preregister.py record (HONEST_ABANDON allowed). Promote ONLY on full conjunction, status PAPER ONLY, atomic tmp+replace. Track 5 high_exposure_momentum carried as watch (tmin>=0.70 structural; dsr>=0.90 harder)."
+kill_criteria: "Any Track 8 term fails (in particular excess < +0.20pp SPY-fill drag trap, or DSR < 0.75 multiple-testing wall), or perm/boot p > 0.05, or WF mean OOS < 0.40 -> HONEST_ABANDON, family retired to TABOO ledger, no silent overwrite, registry.json untouched (READ ONLY, engine-owned)."
+dedup: "Registry has zero event_drift rows (29 rows audited 2026-09-12: nearest is us_pead_top5/event_driven/ported, which is EARNINGS-CALENDAR-driven: yfinance earnings dates + EPS-surprise>=0 filter + hold-5d + max-5 + cash remainder. H17 differs on EVERY dimension: event source (exogenous price jumps incl. macro/crash, not earnings dates), direction rule (jump-direction continuation long-positive-only, not surprise-filtered), holding (10d lit-decay, not 5d), fill (SPY always-invested tmin=1.0, not cash). Inlined H1-H16 TABOO contains no jump-event signal: H2/H4/H6/H8/H10/H11/H12 momentum/formation/SMA/breakout/inv-vol/dual-trend (all continuous-price-rule signals, no discrete-event windows); H1/H3/H5/H7/H9 tail-sentinel stress-rotation INTO-legs (vol-triggered hedges, no post-jump holding); H13 breadth-timing quantile combo (no events); H14/H15 ensembles of momentum sleeves (no event sleeve); H16 spy_ltrend w298 single-name SMA (no events); GA bagged-tilt-ensemble (no events); C-series factor/wsB/mom-LS/xasset/stress/pairs/wide-mom rows (no jump windows)."
+edge_gate_params:
+  track: absolute_return_focus
+  primary_track: absolute_return_focus
+  watch_track: high_exposure_momentum
+  sharpe_min: 0.65
+  max_dd_max: 0.35
+  oos_min: 0.40
+  excess_min: 0.20
+  dsr_min: 0.75
+  trips_min: 10
+  perm_p_max: 0.05
+  boot_p_max: 0.05
+  h17_params:
+    event_file: market_data_2019_2026/events/events_all.json
+    jump_definition: file_own_z_threshold_effective_3.671
+    hold_days_N: 10
+    max_concurrent_K: 10
+    direction: jump_continuation_long_positive_only
+    negative_kind_rule: SPY_fill_no_shorts_mandate
+    excluded_pre_freeze: VIX_8_spot_unholdable_plus_crypto_pre2021_8_no_panel_plus_tail_2
+    usable_events: 102
+    exec_delay: 1
+    fill: SPY_always_invested_tmin_1.0
+    fam_trials_N: lineage_via_dsr_n_trials_AND_program_383_failclosed_min
+  cost_model: "tiered W5 per-leg on leg's own closes (equity tier; BTC tier for BTC/ETH legs via same selector), SPY-fill equity tier, turnover incl. initial build (lineage mirror)"
+  benchmarks: ["SPY identical window twin", "WF 3-fold", "CPCV-proxy 4 blocks/6 paths", "event-schedule circular-shift perm K=200 seed 7", "stationary bootstrap (lineage fn)"]
+honesty_notes:
+  - "sigma20 in the filed events INCLUDES the event bar (C_scan_events.py window i-19..i): close-knowable at the event close, so T+1 entry has zero lookahead. Disclosed, not redefined."
+  - "Events filed on an older OHLCV vintage: current panel differs at dust level (SPY 2025-10-10 z recomputes -3.67056 vs filed -3.67106); crypto history truncated to 2021+ (8 pre-2021 crypto events untradable, excluded pre-freeze). Dates remain ex-ante knowable trading dates; NO revised/reported-later timestamps; variant stands."
+  - "Top-120 cap verified complete-or-superset in current vintage: all 110 recomputed |z|>=3.671 days are in the file; 10 extra are legacy-vintage crypto. Post-filter set (102) is the ex-ante implementable set minus VIX/tail."
+  - "ONE frozen config, zero post-freeze search: DSR gated at fail-closed min(lineage-N>=215, program-N=383)."

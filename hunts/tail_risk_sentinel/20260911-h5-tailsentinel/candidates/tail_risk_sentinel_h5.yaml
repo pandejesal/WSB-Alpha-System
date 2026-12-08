@@ -3,7 +3,7 @@ name: "Tail Risk Sentinel H5 (SPY->defensive8 stress rotation, always-invested)"
 family: tail_risk_sentinel
 venue: alpaca
 universe: "SPY + broad local panel market_data_2019_2026/ohlcv/*.csv (441 full-history names), daily OHLCV 2019-01-02..2026-08-07, T=1910 bars; local CSVs only"
-pre_registration_ref: "docs/data/cycle20_prereg_tail_risk_sentinel.md (freeze BEFORE backtest; bytes frozen)"
+pre_registration_ref: "docs/data/cycle20_prereg_tail_risk_sentinel.md"
 gates_passed: "0/5"
 verdict: "PENDING"
 eval_records: "hunts/tail_risk_sentinel/20260911-h5-tailsentinel/results/eval_tail_risk_sentinel_h5.json"

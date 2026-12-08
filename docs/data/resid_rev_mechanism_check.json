@@ -1,0 +1,22 @@
+{
+  "note": "Pre-freeze mechanism diagnostic. Not a backtest, not a trial.",
+  "params": {
+    "resid_window": 5,
+    "beta_lookback": 252,
+    "beta_min_obs": 180,
+    "illiq_window": 20,
+    "illiq_quantile": 0.6,
+    "adv20_floor": 20000000.0,
+    "hold_days": 10,
+    "deciles": 10
+  },
+  "n_dates": 2469,
+  "n_independent": 247,
+  "spread_bps": 12.91268065481033,
+  "spread_tstat": 0.382641009518214,
+  "spread_tstat_naive_overlapping": 1.2737949454829858,
+  "round_trip_bps": 19.0,
+  "spread_minus_cost_bps": -6.08731934518967,
+  "verdict": "KILLED",
+  "significant_at_t2": false
+}

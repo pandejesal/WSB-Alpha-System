@@ -1,0 +1,42 @@
+family: event_drift
+run_id: 20260912-h18-drift
+variant: event_drift_h18
+universe: "Post-jump drift windows on LOCAL panel: 34-symbol market_data_2019_2026/ohlcv/instruments.csv panel x current-vintage OHLCV, jumps recomputed as z>=+2.5 on lineage master-aligned closes; master calendar = SPY 1910 bars 2019-01-02..2026-08-07; identical-window SPY twin for excess; local ONLY, no network"
+hypothesis: "Post-jump drift continuation (PEAD-like gradual-diffusion) at a LOOSER jump threshold: names that print a same-day jump of z>=+2.5 vs trailing-20d vol keep drifting the SAME direction over the next 10 trading sessions as information diffuses (Bernard-Thomas 1989: bulk of 60-session drift accrues in the first month; Hou 2007 gradual diffusion concentrated in weeks 1-2). H17 (cycle185, HONEST_ABANDON) proved drift directionally right (sharpe 0.996/excess +25.76pp/trips 59, 5/6 Track-8 terms) but sleeve filled <1/10 slots (~97% SPY): |z|>=3.671 too strict -> dsr 0.407/perm 0.125 fail. H18 is a NEW PREREG (not a tweak): LOWER threshold z>=+2.5 for 2-4x+ more episodes + bigger sleeve K=20 so the drift economics fill the sleeve (expectation: mean occupancy >=3/20 slots), feeding trips/perm/DSR while drift persists at the lower threshold. Construction, ALL FROZEN pre-backtest with zero search: LONG positive jumps only (z>=+2.5 with r>=0; non-positive bars -> SPY fill: long-only mandate, no shorts; disclosed drag); enter first master bar STRICTLY after the event date (T+1, event fully knowable at event close); hold N=10 master bars; K=20 equal-weight slots (each active leg 1/20, idle slots SPY-fill => always-invested, tmin=1.0 by construction); K-cap deterministic earliest-entry-first (ties: event_date, symbol), overflow legs SPY-filled; per-leg W5 tiered costs on the leg's own closes (equity tier; BTC tier via the same _tiered_cost_bps selector for BTC/ETH legs, disclosed); SPY-fill turnover at equity tier. N=10 from literature decay (weeks 1-2 steepest), NOT from data. Pre-freeze inventory (mechanical scan, no backtest): 448 usable episodes across 23 loadable symbols (raw z>=2.5 positive 450 on master, minus 2 tail-cutoff; 11/34 panel symbols unloadable via lineage W13 universe filter incl ^VIX spot; 0 crypto-pre2021 on master calendar) >> 15-episode starvation bar -> PROCEED to freeze. Expectation: Sharpe >= 0.65 with maxDD <= 35% and excess >= +0.20pp vs identical-window SPY twin net of W5."
+acceptance: "Edge claim pre-registered via preregister freeze BEFORE backtest and verified; YAML validates via strategy_registry.validate_spec(spec, filepath) 2-arg; GATESPEC38 Track 8 absolute_return_focus full conjunction: sharpe >= 0.65 AND max_dd <= 0.35 AND oos >= 0.40 AND excess >= +0.20pp AND dsr >= 0.75 (fail-closed min of lineage-N and program-N=383 per H16 precedent) AND trips >= 10 (trips = completed event holding episodes, each a genuine entry+exit round trip; sleeve-fill mean occupancy + episode count printed alongside for transparency); perm_p <= 0.05 AND boot_p <= 0.05 (event-schedule circular-shift K=200 seed 7 = lineage perm generalized to event time, + lineage-identical stationary bootstrap on net); WF 3-fold overlay mean fold OOS >= 0.40; CPCV-proxy overlay (4 blocks/6 paths, no embargo, disclosed); verdict recorded via BARE preregister.py record (HONEST_ABANDON allowed). Promote ONLY on full conjunction, status PAPER ONLY, atomic tmp+replace. Track 5 high_exposure_momentum carried as watch (tmin>=0.70 structural; dsr>=0.90 harder)."
+kill_criteria: "Any Track 8 term fails (in particular excess < +0.20pp SPY-fill drag trap, or DSR < 0.75 multiple-testing wall), or perm/boot p > 0.05, or WF mean OOS < 0.40 -> HONEST_ABANDON, family retired to TABOO ledger, no silent overwrite, registry.json untouched by hand (BARE record may append one inert inactive row per sanctioned path, zero live impact)."
+dedup: "H17 combo (N=10/K=10/filed-|z|>=3.671) is TABOO and NOT reused: H18 differs on threshold (recomputed z>=+2.5, no amp trigger, no top-120 cap), sleeve (K=20 + deterministic earliest-first cap rule), and episode set (448 recomputed vs 59 filed). Registry has one event_drift row (event_drift_h17, inactive HONEST_ABANDON); nearest other row is us_pead_top5/event_driven/ported, which is EARNINGS-CALENDAR-driven (yfinance earnings dates + EPS-surprise>=0 filter + hold-5d + max-5 + cash remainder). H18 differs on EVERY dimension: event source (exogenous price jumps incl. macro/crash, not earnings dates), direction rule (jump-direction continuation long-positive-only, not surprise-filtered), holding (10d lit-decay, not 5d), fill (SPY always-invested tmin=1.0, not cash). Inlined H1-H16 TABOO contains no jump-event signal: H2/H4/H6/H8/H10/H11/H12 momentum/formation/SMA/breakout/inv-vol/dual-trend (all continuous-price-rule signals, no discrete-event windows); H1/H3/H5/H7/H9 tail-sentinel stress-rotation INTO-legs (vol-triggered hedges, no post-jump holding); H13 breadth-timing quantile combo (no events); H14/H15 ensembles of momentum sleeves (no event sleeve); H16 spy_ltrend w298 single-name SMA (no events); GA bagged-tilt-ensemble (no events); C-series factor/wsb/mom-LS/xasset/stress/pairs/wide-mom rows (no jump windows)."
+edge_gate_params:
+  track: absolute_return_focus
+  primary_track: absolute_return_focus
+  watch_track: high_exposure_momentum
+  sharpe_min: 0.65
+  max_dd_max: 0.35
+  oos_min: 0.40
+  excess_min: 0.20
+  dsr_min: 0.75
+  trips_min: 10
+  perm_p_max: 0.05
+  boot_p_max: 0.05
+  h18_params:
+    event_universe: instruments_csv_34_symbol_panel_current_vintage
+    jump_definition: recomputed_z_ge_2.5_positive_only_master_aligned
+    jump_formula: r_is_pct_change_sigma20_is_rolling20_std_ddof1_min20_incl_event_bar
+    hold_days_N: 10
+    max_concurrent_K: 20
+    kcap_rule: earliest_entry_first_ties_event_date_symbol_overflow_SPY_filled
+    direction: jump_continuation_long_positive_only
+    negative_nonpositive_rule: SPY_fill_no_shorts_mandate
+    excluded_pre_freeze: universe_guard_11_via_lineage_load_csv_W13_filter_incl_VIX_spot_plus_tail_2
+    usable_episodes_pre_freeze: 448
+    starvation_bar: 15
+    exec_delay: 1
+    fill: SPY_always_invested_tmin_1.0
+    fam_trials_N: lineage_via_dsr_n_trials_AND_program_383_failclosed_min
+  cost_model: "tiered W5 per-leg on leg's own closes (equity tier; BTC tier for BTC/ETH legs via same selector), SPY-fill equity tier, turnover incl. initial build (lineage mirror)"
+  benchmarks: ["SPY identical window twin", "WF 3-fold", "CPCV-proxy 4 blocks/6 paths", "event-schedule circular-shift perm K=200 seed 7", "stationary bootstrap (lineage fn)"]
+honesty_notes:
+  - "sigma20 INCLUDES the event bar (C_scan_events.py window i-19..i, lineage rolling-20 min-20 ddof=1): close-knowable at the event close, so T+1 entry has zero lookahead. Disclosed, not redefined."
+  - "Jumps recomputed on the lineage master-aligned (ffill) closes, NOT on symbols' own-bar calendars: for 1910-bar symbols identical when calendars match; crypto weekend bars fold via ffill (lineage mirror). Mechanical frozen rule, zero search."
+  - "Full 34-symbol panel scanned with NO top-120 cap and NO amp trigger (pure z>=+2.5, positive-only): 11 symbols unloadable via lineage W13 universe filter (^VIX spot among them, auto-excluded as unholdable). Post-filter set (448) is the ex-ante implementable set minus tail-cutoff."
+  - "ONE frozen config, zero post-freeze search: DSR gated at fail-closed min(lineage-N, program-N=383)."

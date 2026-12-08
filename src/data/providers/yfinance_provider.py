@@ -1,5 +1,4 @@
 import logging
-import os
 
 import pandas as pd
 import yfinance as yf
@@ -88,43 +87,29 @@ class YFinanceProvider(BaseDataProvider):
 
         final_df = pd.concat(all_data, ignore_index=True)
 
-        # After fetching df, before storing to cache
+        # Drop tickers with too little history, but say so - silently truncating the
+        # universe made short-range backtests return empty frames with no diagnostic.
         min_history_days = 252
         if 'Ticker' in final_df.columns:
             ticker_counts = final_df.groupby('Ticker').size()
             valid_tickers = ticker_counts[ticker_counts >= min_history_days].index.tolist()
+            dropped = sorted(set(ticker_counts.index) - set(valid_tickers))
+            if dropped:
+                logger.warning(
+                    "Dropped %d ticker(s) with <%d rows: %s",
+                    len(dropped), min_history_days, ", ".join(dropped[:20]),
+                )
             final_df = final_df[final_df['Ticker'].isin(valid_tickers)]
 
-# Standardize column names
+        # Standardize column names
         cols = final_df.columns.tolist()
         rename_map = {c: c.capitalize() for c in cols if c.lower() in ['open', 'high', 'low', 'close', 'volume', 'date', 'ticker']}
         final_df.rename(columns=rename_map, inplace=True)
 
-        if 'Ticker' in final_df.columns and len(final_df['Ticker'].unique()) < 20:
-            import json
-            universe_path = "config/universe.json"
-            if os.path.exists(universe_path):
-                try:
-                    with open(universe_path, "r") as f:
-                        universe = json.load(f).get("tickers", [])
-                    fallback_tickers = [t for t in universe if t not in tickers][:20]
-                    if fallback_tickers:
-                        df_fb = yf.download(fallback_tickers, start=start_date, end=end_date, progress=False, auto_adjust=True)
-                        if isinstance(df_fb.columns, pd.MultiIndex):
-                            df_fb = df_fb.stack(level=1, future_stack=True).reset_index()
-                            df_fb.rename(columns={'level_1': 'Ticker', 'Price': 'Ticker', 'Ticker': 'Ticker'}, inplace=True)
-                            if 'Date' not in df_fb.columns and 'Datetime' in df_fb.columns:
-                                df_fb.rename(columns={'Datetime': 'Date'}, inplace=True)
-                        else:
-                            df_fb = df_fb.reset_index()
-                            df_fb['Ticker'] = fallback_tickers[0]
-                        cols_fb = df_fb.columns.tolist()
-                        rename_map_fb = {c: c.capitalize() for c in cols_fb if c.lower() in ['open', 'high', 'low', 'close', 'volume', 'date', 'ticker']}
-                        df_fb.rename(columns=rename_map_fb, inplace=True)
-                        final_df = pd.concat([final_df, df_fb], ignore_index=True)
-                except Exception as e:  # noqa: BLE001 - Catching Exception to fail gracefully
-                    logger.error(f"Fallback universe failed: {e}")
-
+        # NOTE: a "fallback universe" block previously appended up to 20 tickers from
+        # config/universe.json that the caller never requested whenever fewer than 20
+        # unique tickers came back. That silently injected foreign names into
+        # backtests, so it has been removed. Return only what was asked for.
         return final_df
 
     def fetch_sentiment_feed(self, limit: int) -> pd.DataFrame:

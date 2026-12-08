@@ -1,0 +1,42 @@
+family: ensemble
+run_id: 20260912-h32-blend
+variant: ensemble_h32
+universe: "Sleeve L = H16 frozen spy_ltrend w298 (SPY single-name 1910-bar master 2019-01-02..2026-08-07 via evolve_real.load_csv lineage) + Sleeve R = H30 frozen conviction rotation (31-name rotation_universe panel + SPY + 5-name duration/metals sleeve, dropna-aligned, T=1910 bars; DH1 dispersion series reindexed) via evolve_real lineage; blend measured on identical-window intersection; SPY identical-window twin for excess"
+hypothesis: "Returns-level risk-parity blend of two DIFFERENT families — sleeve L = H16 frozen slow trend (signal 1[close>SMA298.shift1], warmup 298 flat, T+1, W5; recorded cycle184/h16: sharpe 1.073/dd 0.187/oos 1.4317/excess -96.62pp/tmin 0.6906/trips 10/perm 0.055/boot 0.0/dsr_gate 0.4914, HONEST_ABANDON) and sleeve R = H30 frozen conviction rotation (H24-calm x duration/metals-4 stress, H9-loose single trigger, calm+portfolio deleverage-only vol-target, dispersion entry filter, deep/shallow conviction sizing r60 -0.15; recorded cycle198/h30: sharpe 1.593/dd 0.208/oos 1.7296/excess +234.37pp/tmin 0.9995/trips 12/perm 0.075/boot 0.0/dsr_gate 0.9433, HONEST_ABANDON on perm) — clears Track 5 where H14 (rho 0.96), H15 (rho 0.66) and H22 (rho 0.93) died. Mechanism: slow trend is a single-name level filter (in 69% of bars, always SPY-or-flat) while conviction rotation is a cross-sectional crisis allocator (always-invested, stress sleeve only ~17% of days); return streams are driven by structurally different bets (14-month trend level vs episodic crisis rotation), so inter-sleeve daily net-return correlation rho < 0.50 on the identical window; at rho < 0.50 risk-parity weights (inverse mean trailing-63d vol, FROZEN pre-backtest, numeric values in candidate spec before prereg freeze) diversify idiosyncratic risk and lift combined Sharpe above the PC-calibrated ~1.29 bar for DSR >= 0.90 at honest N/T=1910, while excess stays >= +0.05pp, DD <= 0.35, tmin >= 0.70. Combination mechanism is new (slow-trend x conviction-rotation returns blend) — NOT H14's correlated momentum-momentum blend, NOT H15's momentum+defensive blend, NOT H22's drift+tilt blend, NOT another top-N pick, NOT intra-family bagging."
+acceptance: "Each sleeve independently rebuilt standalone from frozen H16/H30 params and re-verified vs its recorded eval (sleeve L vs h16 eval sharpe 1.0730/dd 0.1874/oos 1.4317/excess -96.62/tmin 0.6906/trips 10/perm 0.055/n 1910; sleeve R vs h30 eval sharpe 1.5925/dd 0.2080/oos 1.7296/excess +234.37/tmin 0.9995/trips 12/perm 0.075/n 1910); inter-sleeve rho measured on identical window with PROCEED only if rho < 0.50; risk-parity weights from trailing-63d vol FROZEN in candidate spec before prereg freeze; edge claim pre-registered via preregister freeze BEFORE blend backtest and verified; YAML validates via strategy_registry.validate_spec(spec, filepath) 2-arg; WF OOS>=0.50, Sharpe>=0.75, maxDD<=0.35, excess>=0.05pp, DSR>=0.90 (fail-closed min of lineage ensemble-N and selection-N=383, H22 precedent), tmin>=0.70, trips>=6, perm_p<=0.05, boot_p<=0.05 (GATESPEC38 Track 5 high_exposure_momentum); L1 Sharpe>=0.50 DD<=0.35 excess>0; WF 3-fold overlay mean fold OOS>=0.50; CPCV-proxy overlay (4 blocks/6 paths, returns-level, no embargo, disclosed); verdict recorded via BARE preregister.py record (HONEST_ABANDON allowed and honorable)."
+kill_criteria: "Either sleeve fails standalone reconstruction vs its recorded eval (unverifiable sleeve, no blend); inter-sleeve rho >= 0.50 (no diversification, hypothesis dead) -> HONEST_ABANDON with probe evidence, no blend backtest wasted, blend retired to TABOO ledger; any Track 5 term fails on blend (incl. DD>35% or DSR<0.90 at honest N, or perm/boot p>0.05); WF mean OOS<0.50; no silent overwrite, registry.json promotion only via BARE record tool path."
+edge_gate_params:
+  track: high_exposure_momentum
+  primary_track: high_exposure_momentum
+  sharpe_min: 0.75
+  max_dd_max: 0.35
+  oos_min: 0.50
+  excess_min: 0.05
+  dsr_min: 0.90
+  tmin_min: 0.70
+  trips_min: 6
+  perm_p_max: 0.05
+  boot_p_max: 0.05
+  corr_proceed_max: 0.50
+  param_grid:
+    sleeve_L: [H16_frozen_spy_ltrend_w298_T1_W5]
+    sleeve_R: [H30_frozen_conviction_rotation_deep-0.15_dispersion-gated]
+    weight_rule: [risk_parity_inverse_trailing63d_vol_frozen_pre_backtest]
+  tried_combos_taboo:
+    - {combo: H14_H6_H11_blend, verdict: HONEST_ABANDON, source: cycle37, rho: 0.9609}
+    - {combo: H15_H11_tailv3_riskparity_blend, verdict: HONEST_ABANDON, source: cycle183, rho: 0.6636}
+    - {combo: H22_H20_H11_drifttilt_blend, verdict: HONEST_ABANDON, source: cycle190, rho: 0.9278}
+    - {combo: H16_spy_ltrend_w298_standalone, verdict: HONEST_ABANDON, source: cycle184_h16, sharpe: 1.073, dd: 0.1874, dsr_gate: 0.4914, perm: 0.055}
+    - {combo: H30_conviction_rotation_standalone, verdict: HONEST_ABANDON, source: cycle198_h30, sharpe: 1.593, dd: 0.208, dsr_gate: 0.9433, perm: 0.075}
+    - {combo: GA_bagged_tilt_ensemble_intra_family, verdict: HONEST_ABANDON, source: GA-impl}
+    - {combo: H13_breadth_combo, verdict: HONEST_ABANDON, source: cycle29}
+  h32_params:
+    blend_level: returns
+    exec_delay: 1
+    fam_trials_N: lineage_ensemble_via_dsr_n_trials_failclosed_min_selection_N383
+    weight_rule: "w_i proportional to 1/mean(rolling63d vol of sleeve i net returns); normalized; numeric values frozen in candidate spec before prereg freeze; any post-hoc tuning voids prereg"
+    trips_rule: "trips = trips_L(10) + trips_R(12) per H15/H22 precedent, disclosed"
+    dsr_rule: "fail-closed min(lineage ensemble-N, selection-N=383) per H22 precedent"
+  cost_model: "tiered W5 per sleeve (equities 5-7bps slippage + 2.5bp commission, vol_scalar=rolling_std(20)/median_60 scale 2 cap 2, fallback 7.5bps): sleeve L via evolve_real.backtest lineage on SPY signal; sleeve R via evolve_real._rotation_result lineage on panel weights; blend at returns level sums sleeve nets (each sleeve trades separately, no cross-sleeve netting claimed); T+1 via shift(1)+ffill; NaN-init before ffill"
+  benchmarks: ["SPY identical window", "WF 3-fold (frozen params)", "CPCV-proxy 4 blocks/6 paths returns-level", "blend-schedule circular-shift perm K=200 (lineage)", "stationary bootstrap block21 (lineage)"]
+dedup: "Registry READ ONLY (engine-owned; BARE record tool path only, H14/H15/H22 precedent). TABOO check: H14 50/50 momentum-momentum, H15 momentum+defensive risk-parity, H22 drift+tilt blends are banned and NOT reused (H32 differs on BOTH sleeves: slow-trend x conviction-rotation, neither H14/H15/H22 sleeve pair); standalone ltrend/rotation NOT promoted (reused frozen as components only); no new window search (w298 frozen); no trigger/threshold tuning (H30 params frozen); no bagging; no breadth combo."

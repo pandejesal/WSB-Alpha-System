@@ -1,0 +1,64 @@
+{
+  "family": "ensemble_3sleeve",
+  "id": "ens3_mom_rev_lv",
+  "cycle": 182,
+  "parent": "wide_mom_top10 (cycle173, sole-fail perm 0.115)",
+  "pre_registration_ref": "docs/data/cycle182_prereg_ens3.md",
+  "code_sha16": "0ba0f3f0fbb0c8b9",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.1112032149918776,
+    "cagr": 0.3106676223780682,
+    "max_dd": 0.3854341547479945,
+    "oos": 0.9339423791670436,
+    "trips": 58,
+    "trades": 116,
+    "excess": 431.72,
+    "tmin": 0.9785,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.8368,
+    "dsr_100": 0.6999,
+    "perm_p": 0.185,
+    "boot_p": 0.0,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 1.7169 >= 1.5",
+    "check_tracks": [],
+    "params": {
+      "lookback": 126,
+      "skip": 21,
+      "top_n": 5,
+      "sleeves": "mom5+rev5+lowvol5"
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 1.2497901431402156,
+    "consistency_score": 1.7168711749400818,
+    "windows_tested": 26,
+    "positive_windows": 20,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 1.7169 >= 1.5"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "maxDD 0.385 > 0.35 (BREACH: reversal knives + crash correlation)",
+    "perm_p 0.185 > 0.05 (worse than 0.115)",
+    "WF FAILED consistency 1.72"
+  ],
+  "gates_table": {
+    "G1": "1.111 PASS",
+    "G2": "0.385 FAIL",
+    "G3": "0.93 PASS",
+    "G4": "58 PASS",
+    "G5_perm": "0.185 FAIL",
+    "G5_SPY": "+432 PASS",
+    "G5_dsr": "0.84 PASS",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "3-sleeve MOM+reversal+lowvol ensemble (106-stock)"
+}

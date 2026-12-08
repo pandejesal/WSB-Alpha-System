@@ -1,0 +1,69 @@
+{
+  "family": "volume_attention_voltarget",
+  "id": "attention_voltarget",
+  "cycle": 200,
+  "parent": "wide_attention_highvolratio (cycle199, perm-pass/DD-fail)",
+  "pre_registration_ref": "docs/data/cycle200_prereg_attention_vt.md",
+  "code_sha16": "727c44fce15eef0d",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.0082079000452773,
+    "cagr": 0.21710760619256986,
+    "max_dd": 0.26671497580076525,
+    "oos": 1.2497993851649323,
+    "trips": 1258,
+    "trades": 2516,
+    "excess": 97.89,
+    "tmin": 0.9565,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.7576,
+    "dsr_100": 0.5954,
+    "perm_p": 0.01,
+    "boot_p": 0.005,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 1.9847 >= 1.5",
+    "check_tracks": [
+      "drawdown_warrior",
+      "absolute_return_focus"
+    ],
+    "params": {
+      "vol_target": 0.2,
+      "rv_window": 20,
+      "clip": [
+        0.25,
+        1.0
+      ]
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 0.9804024161525048,
+    "consistency_score": 1.9846566237493324,
+    "windows_tested": 26,
+    "positive_windows": 18,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 1.9847 >= 1.5"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "WF FAILED consistency 1.98: window audit shows genuine regime fragility (quarters at -3.15/-2.49/-2.31/-1.65/-1.31 amid +2..+4s; 8/30 windows negative)"
+  ],
+  "gates_table": {
+    "G1": "1.008 PASS",
+    "G2": "0.267 PASS",
+    "G3": "1.25 PASS",
+    "G4": "1258 PASS",
+    "G5_perm": "0.01 PASS",
+    "G5_boot": "0.005 PASS",
+    "G5_SPY": "+98 PASS",
+    "G5_dsr": "0.76 PASS",
+    "WF": "FAILED (sole fail)"
+  },
+  "taboo_shape": "attention top-10 + 20pct vol-target (106-stock)",
+  "note": "Closest result of entire campaign: ALL 5 loop gates pass, only WF overlay fails. Window audit confirms fail is real (not artifact)."
+}

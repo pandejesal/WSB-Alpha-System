@@ -1,0 +1,63 @@
+{
+  "family": "wide_momentum",
+  "id": "wide_mom_weekly",
+  "cycle": 179,
+  "parent": "wide_mom_top10 (cycle173, sole-fail perm 0.115)",
+  "pre_registration_ref": "docs/data/cycle179_prereg_wide_mom_weekly.md",
+  "code_sha16": "9332f832de8c2ff7",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.0304972472164204,
+    "cagr": 0.3625268050602499,
+    "max_dd": 0.405389323304364,
+    "oos": 0.9106128102136568,
+    "trips": 346,
+    "trades": 692,
+    "excess": 697.47,
+    "tmin": 0.9785,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.7763,
+    "dsr_100": 0.6189,
+    "perm_p": 0.165,
+    "boot_p": 0.0,
+    "wf_status": "PASSED",
+    "wf_reason": "",
+    "check_tracks": [],
+    "params": {
+      "lookback": 126,
+      "skip": 21,
+      "top_n": 10,
+      "rebalance": "weekly_friday"
+    }
+  },
+  "wf": {
+    "status": "PASSED",
+    "average_metric": 1.385227321353012,
+    "consistency_score": 1.3270871020815633,
+    "windows_tested": 26,
+    "positive_windows": 20,
+    "required_positive": 18,
+    "threshold": 0.4
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "maxDD 0.405 > 0.35 (BREACH: weekly whipsaw)",
+    "perm_p 0.165 > 0.05 (worse than 0.115 despite trips 346)",
+    "Sharpe 1.03 below parent"
+  ],
+  "gates_table": {
+    "G1": "1.03 PASS",
+    "G2": "0.405 FAIL",
+    "G3": "0.91 PASS",
+    "G4": "346 PASS",
+    "G5_perm": "0.165 FAIL",
+    "G5_SPY": "+697 PASS",
+    "G5_dsr": "0.78 PASS",
+    "WF": "PASSED"
+  },
+  "taboo_shape": "wide MOM top-10 weekly rebalance (106-stock)"
+}

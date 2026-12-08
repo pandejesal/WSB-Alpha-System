@@ -1,0 +1,63 @@
+{
+  "family": "overnight_momentum",
+  "id": "wide_overnight_mom",
+  "cycle": 195,
+  "parent": "none (virgin OHLC slice)",
+  "pre_registration_ref": "docs/data/cycle195_prereg_overnight_mom.md",
+  "code_sha16": "e90190e11e1fbb0f",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 0.9525411186622484,
+    "cagr": 0.3479176185627304,
+    "max_dd": 0.4407041624764086,
+    "oos": 1.146127707617794,
+    "trips": 56,
+    "trades": 112,
+    "excess": 615.64,
+    "tmin": 0.9565,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.7075,
+    "dsr_100": 0.5354,
+    "perm_p": 0.31,
+    "boot_p": 0.0,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 1.8519 >= 1.5",
+    "check_tracks": [],
+    "params": {
+      "on_lookback": 63,
+      "top_n": 10,
+      "grid": "monthly"
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 1.0796069292650488,
+    "consistency_score": 1.8519495587789492,
+    "windows_tested": 26,
+    "positive_windows": 20,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 1.8519 >= 1.5"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "maxDD 0.44 > 0.35 (BREACH: overnight gaps concentrate in crashes)",
+    "perm_p 0.31 > 0.05",
+    "WF FAILED consistency 1.85"
+  ],
+  "gates_table": {
+    "G1": "0.95 PASS",
+    "G2": "0.44 FAIL",
+    "G3": "1.15 PASS",
+    "G4": "56 PASS",
+    "G5_perm": "0.31 FAIL",
+    "G5_SPY": "+616 PASS",
+    "G5_dsr": "0.71 PASS",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "wide overnight-momentum top-10 (106-stock)"
+}

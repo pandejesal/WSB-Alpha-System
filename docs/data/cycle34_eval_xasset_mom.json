@@ -1,0 +1,67 @@
+{
+  "family": "xasset_momentum",
+  "id": "xasset_mom_top2",
+  "cycle": 34,
+  "pre_registration_ref": "docs/data/cycle34_prereg_xasset_mom.md",
+  "code_sha16": "e9ae50c1e8002937",
+  "paper_only": true,
+  "cost_model": "tiered W5 per-leg T+1 (eq ~8bps, crypto ~22bps)",
+  "metrics": {
+    "sharpe": 0.8400977261364874,
+    "cagr": 0.3618322367604885,
+    "max_dd": 0.6273920114479038,
+    "oos": -0.05639710636586596,
+    "trips": 22,
+    "trades": 44,
+    "excess": 693.39,
+    "tmin": 0.9785,
+    "n_bars": 1910,
+    "dsr": 0.5938,
+    "dsr_100": 0.4129,
+    "perm_p": 0.485,
+    "boot_p": 0.025,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 2.1919 >= 1.5; positive 16/26 < 18 (2/3)",
+    "check_tracks": [],
+    "params": {
+      "lookback": 126,
+      "skip": 21,
+      "top_n": 2,
+      "assets": [
+        "SPY",
+        "QQQ",
+        "BTC",
+        "ETH"
+      ]
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 1.0777287833143516,
+    "consistency_score": 2.19190998992547,
+    "windows_tested": 26,
+    "positive_windows": 16,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 2.1919 >= 1.5; positive 16/26 < 18 (2/3)"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "maxDD 0.627 > 0.35 (held BTC/ETH through crypto winters)",
+    "OOS -0.06 < 0.5 (bought crypto into 2022 winter)",
+    "perm_p 0.485 (pair luck)",
+    "WF FAILED"
+  ],
+  "gates_table": {
+    "G1": "0.84 PASS",
+    "G2": "0.627 FAIL",
+    "G3": "-0.06 FAIL",
+    "G4": "22 PASS",
+    "G5_perm": "0.485 FAIL",
+    "G5_SPY": "+693 PASS"
+  },
+  "taboo_shape": "xasset top-2 MOM12-1 long-only on SPY/QQQ/BTC/ETH",
+  "panel_epoch": "yfinance-window 2019-01-02..2026-08-07 (pre-migration)",
+  "panel_note_20260912": "Current BTC/ETH Alpaca panels cover 2021+ only; preserved as historical record."
+}

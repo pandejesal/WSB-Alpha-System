@@ -1,0 +1,65 @@
+{
+  "family": "mean_reversion_monthly",
+  "id": "wide_monthrev_bot10",
+  "cycle": 184,
+  "parent": "wide_rsi2_oversold (cycle183, perm-pass but turnover death)",
+  "pre_registration_ref": "docs/data/cycle184_prereg_wide_monthrev.md",
+  "code_sha16": "e00a51702398aa63",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 0.5161188825797495,
+    "cagr": 0.13596481433044616,
+    "max_dd": 0.6352926789016708,
+    "oos": 0.5325778052324113,
+    "trips": 59,
+    "trades": 118,
+    "excess": -82.65,
+    "tmin": 0.9885,
+    "n_bars": 1910,
+    "names": 106,
+    "turnover_day": 0.0539,
+    "dsr": 0.2568,
+    "dsr_100": 0.1334,
+    "perm_p": 0.815,
+    "boot_p": 0.1,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 3.7338 >= 1.5; positive 17/26 < 18 (2/3)",
+    "check_tracks": [],
+    "params": {
+      "rev_window": 21,
+      "top_n": 10,
+      "grid": "monthly"
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 0.5481785136083202,
+    "consistency_score": 3.7338002538446395,
+    "windows_tested": 26,
+    "positive_windows": 17,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 3.7338 >= 1.5; positive 17/26 < 18 (2/3)"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "Sharpe 0.52 < 0.8",
+    "maxDD 0.64 (monthly losers keep crashing; momentum dominates 1M horizon)",
+    "excess -83",
+    "perm_p 0.815 (slow loser books hug nulls - L054 mechanism)",
+    "WF FAILED"
+  ],
+  "gates_table": {
+    "G1": "0.52 FAIL",
+    "G2": "0.64 FAIL",
+    "G3": "0.53 PASS",
+    "G4": "59 PASS",
+    "G5_perm": "0.815 FAIL",
+    "G5_SPY": "-83 FAIL",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "wide monthly-reversal bottom-10 (106-stock)"
+}

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-06T03:26:32.118189Z",
+  "generated_at": "2026-09-22T18:29:13.376976Z",
   "verdict": "NEED_MORE_PAPER_TIME",
   "criteria": {
     "months_tracked": 0,
@@ -11,7 +11,58 @@
     "broken_executions": [],
     "no_broken_executions": true
   },
-  "sleeves": {},
+  "sleeves": {
+    "us_momentum_top5:PANW": {
+      "sleeve": "us_momentum_top5",
+      "ticker": "PANW",
+      "net_qty": 0.053392,
+      "buy_cost": 0.0,
+      "sell_value": 0.0,
+      "fills": 1,
+      "realized_pnl": null,
+      "open_exposure_qty": 0.053392
+    },
+    "us_momentum_top5:AMD": {
+      "sleeve": "us_momentum_top5",
+      "ticker": "AMD",
+      "net_qty": 0.032269,
+      "buy_cost": 0.0,
+      "sell_value": 0.0,
+      "fills": 1,
+      "realized_pnl": null,
+      "open_exposure_qty": 0.032269
+    },
+    "us_momentum_top5:MU": {
+      "sleeve": "us_momentum_top5",
+      "ticker": "MU",
+      "net_qty": 0.018478,
+      "buy_cost": 0.0,
+      "sell_value": 0.0,
+      "fills": 1,
+      "realized_pnl": null,
+      "open_exposure_qty": 0.018478
+    },
+    "us_momentum_top5:INTC": {
+      "sleeve": "us_momentum_top5",
+      "ticker": "INTC",
+      "net_qty": 0.163532,
+      "buy_cost": 0.0,
+      "sell_value": 0.0,
+      "fills": 1,
+      "realized_pnl": null,
+      "open_exposure_qty": 0.163532
+    },
+    "us_momentum_top5:TGT": {
+      "sleeve": "us_momentum_top5",
+      "ticker": "TGT",
+      "net_qty": 0.125286,
+      "buy_cost": 0.0,
+      "sell_value": 0.0,
+      "fills": 1,
+      "realized_pnl": null,
+      "open_exposure_qty": 0.125286
+    }
+  },
   "monthly_realized_pnl": {},
   "baseline_equity": 100000.0,
   "backtest_baseline": {

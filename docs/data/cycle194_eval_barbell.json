@@ -1,0 +1,69 @@
+{
+  "family": "barbell_momentum_reversal",
+  "id": "barbell_mom_rsi2",
+  "cycle": 194,
+  "parent": "wide_mom_top10 (c173) + wide_rsi2_oversold (c183)",
+  "pre_registration_ref": "docs/data/cycle194_prereg_barbell.md",
+  "code_sha16": "b44994da71ff1545",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 0.4334937796920788,
+    "cagr": 0.036852923237949975,
+    "max_dd": 0.1770880796229875,
+    "oos": 0.2279353350548952,
+    "trips": 1904,
+    "trades": 3808,
+    "excess": -213.89,
+    "tmin": 0.9979,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.1893,
+    "dsr_100": 0.0905,
+    "perm_p": 0.075,
+    "boot_p": 0.11,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 4.3984 >= 1.5; positive 14/26 < 18 (2/3)",
+    "check_tracks": [],
+    "params": {
+      "w_mom": 0.8,
+      "mom": [
+        126,
+        21,
+        10
+      ],
+      "rsi_n": 2
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 0.5101869557671603,
+    "consistency_score": 4.398357570752998,
+    "windows_tested": 26,
+    "positive_windows": 14,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 4.3984 >= 1.5; positive 14/26 < 18 (2/3)"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "Sharpe 0.43 < 0.8 (RSI2 leg drag drowns MOM economics)",
+    "OOS 0.23 < 0.5",
+    "excess -214",
+    "boot 0.11",
+    "WF FAILED"
+  ],
+  "gates_table": {
+    "G1": "0.43 FAIL",
+    "G2": "0.18 PASS",
+    "G3": "0.23 FAIL",
+    "G4": "1904 PASS",
+    "G5_perm": "0.075 (best since RSI2, still FAIL)",
+    "G5_SPY": "-214 FAIL",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "80/20 MOM+RSI2 barbell (106-stock)",
+  "note": "perm improved 0.115->0.075 (mechanism confirmed twice) but economics collapsed: the discriminator costs more than it buys"
+}

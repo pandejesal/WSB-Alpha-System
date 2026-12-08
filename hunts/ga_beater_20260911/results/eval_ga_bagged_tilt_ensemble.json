@@ -1,0 +1,85 @@
+{
+  "id": "ga_bagged_tilt_ensemble",
+  "family": "high_exposure_momentum",
+  "params": {
+    "vol_lookback": 63,
+    "mom_lookbacks": [
+      63,
+      126,
+      252
+    ],
+    "mom_skip": 21,
+    "tilt_gain": 0.5,
+    "tilt_clip": [
+      0.25,
+      2.0
+    ],
+    "signal_refresh": "monthly",
+    "names_held": 31
+  },
+  "metrics": {
+    "sharpe": 1.2957172735539109,
+    "cagr": 0.2286531137996879,
+    "max_dd": 0.29441297748516787,
+    "oos_sharpe": 1.5908793649830753,
+    "excess": 429.2,
+    "tmin": 0.9925,
+    "dsr": 0.9215,
+    "dsr_fam_N60": 0.9685,
+    "dsr_lineage": 0.9215,
+    "trips": 12,
+    "trades": 12,
+    "perm_p": 0.12,
+    "boot_p": 0.0,
+    "n_bars": 2663,
+    "fam_trials": 60,
+    "regime_coverage": {
+      "bull_sharpe": 2.3356,
+      "covid_sharpe": -0.2079,
+      "bear_sharpe": -0.3076,
+      "bull_2023_2024_sharpe": 2.2612,
+      "sideways_sharpe": -0.3076
+    },
+    "regime_warn": false
+  },
+  "tracks_cleared": [],
+  "tracks": {
+    "high_exposure_momentum": {
+      "passed": true,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": true,
+        "oos_min": true,
+        "excess_min": true,
+        "dsr_min": true,
+        "tmin_min": true
+      },
+      "archetype": "High time-in-market momentum / trend-following"
+    }
+  },
+  "overlays": {
+    "wf_3fold_oos": [
+      1.7744,
+      0.8936,
+      1.646
+    ],
+    "wf_mean_oos": 1.438,
+    "wf_ok": true,
+    "cpcv_proxy_paths": [
+      1.4211,
+      1.4368,
+      1.8808,
+      0.979,
+      1.2182,
+      1.1582
+    ],
+    "cpcv_mean": 1.349,
+    "cpcv_min": 0.979,
+    "cpcv_frac_pos": 1.0,
+    "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge"
+  },
+  "L1_pass": true,
+  "L2_Track5_pass": true,
+  "verdict": "HONEST_ABANDON",
+  "paper_only": true
+}

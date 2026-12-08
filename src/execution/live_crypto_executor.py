@@ -161,7 +161,10 @@ def get_current_positions_and_scores(exchange) -> tuple[dict, dict, dict]:
                     position_val = -position_val
                 current_positions[ticker] = position_val
     except Exception as e:
-        print(f"[!] Error fetching positions: {e}. Defaulting current positions to 0.")
+        # Fail closed: an empty position map makes the rebalance logic treat every
+        # live position as zero and can double-open. Abort instead of continuing.
+        print(f"[!] FATAL: could not fetch live positions: {e}. Aborting before sizing.")
+        return None
 
     # 2. Fetch daily OHLCV and compute indicators
     for ticker in TICKERS:
@@ -306,6 +309,9 @@ def main():
     # 3. Fetch active positions, scores, and volatilities
     print("[*] Retrieving live positions, daily close candles, and volatilities...")
     current_positions, today_scores, today_vols = get_current_positions_and_scores(exchange)
+    if current_positions is None:
+        print("[!] Aborting: live position fetch failed. Refusing to rebalance on unknown positions.")
+        return
 
 
 

@@ -1,0 +1,104 @@
+{
+  "id": "ensemble_h14",
+  "family": "ensemble",
+  "params": {
+    "sleeve_A": "H6_frozen_189_21_28_quarterly_voltarget12",
+    "sleeve_B": "H11_frozen_vol63_mom252-21_gain0.5_monthly_all31",
+    "weight_A": 0.5,
+    "weight_B": 0.5,
+    "blend_level": "weights"
+  },
+  "metrics": {
+    "sharpe": 1.30385539922735,
+    "cagr": 0.22413028020273185,
+    "max_dd": 0.27336393243274937,
+    "oos_sharpe": 1.7302819433544234,
+    "excess": 395.52,
+    "tmin": 0.9925,
+    "dsr": 0.9253,
+    "dsr_lineage": 0.9253,
+    "trips": 12,
+    "trades": 12,
+    "perm_p": 0.175,
+    "boot_p": 0.0,
+    "n_bars": 2663,
+    "sleeve_A": {
+      "sharpe": 1.2598075001032936,
+      "max_dd": 0.2503673125554071,
+      "excess": 299.52,
+      "dsr": 0.903,
+      "perm_p": 0.37
+    },
+    "sleeve_B": {
+      "sharpe": 1.319642912213658,
+      "max_dd": 0.29610281143150236,
+      "excess": 496.95,
+      "dsr": 0.9322,
+      "perm_p": 0.12
+    },
+    "inter_sleeve_rho_all": 0.9607,
+    "inter_sleeve_rho_covid": 0.9964,
+    "inter_sleeve_rho_bear2022": 0.9575,
+    "regime_coverage": {
+      "bull_sharpe": 2.3889,
+      "covid_sharpe": -0.2663,
+      "bear_sharpe": -0.4468,
+      "bull_2023_2024_sharpe": 2.4354,
+      "sideways_sharpe": -0.4468
+    },
+    "regime_warn": false
+  },
+  "tracks_cleared": [],
+  "tracks": {
+    "high_exposure_momentum": {
+      "passed": true,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": true,
+        "oos_min": true,
+        "excess_min": true,
+        "dsr_min": true,
+        "tmin_min": true
+      },
+      "archetype": "High time-in-market momentum / trend-following"
+    },
+    "tail_risk_sentinel_watch": {
+      "passed": false,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": false,
+        "oos_min": true,
+        "excess_min": true,
+        "dsr_min": true,
+        "trips_min": true
+      },
+      "archetype": "Asymmetric downside hedge / crisis alpha overlay"
+    }
+  },
+  "overlays": {
+    "wf_3fold_oos": [
+      1.6474,
+      0.8785,
+      1.7836
+    ],
+    "wf_mean_oos": 1.4365,
+    "wf_ok": true,
+    "cpcv_proxy_paths": [
+      1.3991,
+      1.3759,
+      1.9223,
+      0.9628,
+      1.2689,
+      1.2016
+    ],
+    "cpcv_mean": 1.3551,
+    "cpcv_min": 0.9628,
+    "cpcv_frac_pos": 1.0,
+    "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge"
+  },
+  "L1_pass": true,
+  "L2_Track5_pass": true,
+  "prereg_ref": "docs/data/cycle37_prereg_ensemble.md",
+  "verdict": "HONEST_ABANDON",
+  "paper_only": true
+}

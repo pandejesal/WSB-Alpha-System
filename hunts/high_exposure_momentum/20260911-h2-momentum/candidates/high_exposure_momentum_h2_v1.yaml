@@ -3,7 +3,7 @@ name: "High-Exposure Momentum H2 (252/21/8 slow diversified)"
 family: high_exposure_momentum
 venue: alpaca
 universe: "10-symbol mega-cap panel (SPY/QQQ/AAPL/MSFT/NVDA/AMD/META/GOOGL/AMZN/TSLA, daily OHLCV 2019-2026)"
-pre_registration_ref: "docs/data/ (preregister freeze BEFORE backtest; ref filled by freeze output)"
+pre_registration_ref: "docs/data/cycle205_prereg_high_exposure_momentum.md"
 gates_passed: "0/5"
 verdict: "PENDING"
 eval_records: "hunts/high_exposure_momentum/20260911-h2-momentum/results/eval_high_exposure_momentum_h2.json"

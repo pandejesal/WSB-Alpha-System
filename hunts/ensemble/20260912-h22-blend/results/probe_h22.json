@@ -1,0 +1,145 @@
+{
+  "sleeve_D": {
+    "params": {
+      "hold_days_N": 21,
+      "max_concurrent_K": 20,
+      "jump_z_min": 2.5,
+      "exec_delay": 1,
+      "direction": "jump_continuation_long_positive_only",
+      "fill": "SPY_always_invested"
+    },
+    "verify_vs_recorded": {
+      "sharpe": {
+        "rerun": 1.1431760829775863,
+        "recorded": 1.1431760829775863
+      },
+      "max_dd": {
+        "rerun": 0.3247079538387845,
+        "recorded": 0.3247079538387845
+      },
+      "oos": {
+        "rerun": 1.421414101333936,
+        "recorded": 1.421414101333936
+      },
+      "excess": {
+        "rerun": 156.38,
+        "recorded": 156.38
+      },
+      "tmin": {
+        "rerun": 1.0,
+        "recorded": 1.0
+      },
+      "trips": {
+        "rerun": 448,
+        "recorded": 448
+      },
+      "perm_p": {
+        "rerun": 0.025,
+        "recorded": 0.025
+      },
+      "boot_p": {
+        "rerun": 0.0,
+        "recorded": 0.0
+      },
+      "n_bars": {
+        "rerun": 1910,
+        "recorded": 1910
+      }
+    },
+    "match": true,
+    "metrics": {
+      "sharpe": 1.1431760829775863,
+      "cagr": 0.23729376249819856,
+      "max_dd": 0.3247079538387845,
+      "oos": 1.421414101333936,
+      "excess": 156.38,
+      "tmin": 1.0,
+      "dsr": 0.5678,
+      "trips": 448,
+      "perm_p": 0.025,
+      "boot_p": 0.0,
+      "n_bars": 1910
+    }
+  },
+  "sleeve_T": {
+    "params": {
+      "vol_lookback": 63,
+      "mom_lookback": 252,
+      "mom_skip": 21,
+      "tilt_gain": 0.5,
+      "tilt_clip": [
+        0.25,
+        2.0
+      ]
+    },
+    "verify_vs_recorded": {
+      "sharpe": {
+        "rerun": 1.2455299755380926,
+        "recorded": 1.2455299755380929
+      },
+      "max_dd": {
+        "rerun": 0.3097810370962796,
+        "recorded": 0.3097810370962797
+      },
+      "oos": {
+        "rerun": 1.5030054969702753,
+        "recorded": 1.5030054969702753
+      },
+      "excess": {
+        "rerun": 153.71,
+        "recorded": 153.71
+      },
+      "tmin": {
+        "rerun": 0.9885,
+        "recorded": 0.9885
+      },
+      "trips": {
+        "rerun": 12,
+        "recorded": 12
+      },
+      "perm_p": {
+        "rerun": 0.295,
+        "recorded": 0.295
+      },
+      "boot_p": {
+        "rerun": 0.0,
+        "recorded": 0.0
+      },
+      "n_bars": {
+        "rerun": 1910,
+        "recorded": 1910
+      }
+    },
+    "match": true,
+    "metrics": {
+      "sharpe": 1.2455299755380926,
+      "cagr": 0.23629887618030354,
+      "max_dd": 0.3097810370962796,
+      "oos": 1.5030054969702753,
+      "excess": 153.71,
+      "tmin": 0.9885,
+      "dsr": 0.7369,
+      "trips": 12,
+      "perm_p": 0.295,
+      "boot_p": 0.0,
+      "n_bars": 1910
+    }
+  },
+  "identical_window_n": 1910,
+  "inter_sleeve_rho_all": 0.9278,
+  "inter_sleeve_rho_covid": 0.9867,
+  "inter_sleeve_rho_bear2022": 0.9628,
+  "corr_gate": {
+    "threshold": 0.5,
+    "pass": false
+  },
+  "risk_parity": {
+    "volD_trail63": 0.1858,
+    "volT_trail63": 0.1614,
+    "wD": 0.4649,
+    "wT": 0.5351
+  },
+  "decision": "ABANDON",
+  "reason": "ABANDON: inter-sleeve rho 0.9278 >= 0.5 (no diversification; ensemble thesis dead for this pair)",
+  "paper_only": true
+}

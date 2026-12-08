@@ -1,0 +1,37 @@
+family: high_exposure_momentum
+run_id: 20260912-h24-persist
+variant: persist_h24
+universe: "31-name rotation_universe broad panel (AAPL/MSFT/GOOGL/AMZN/NVDA/META/TSLA/QQQ/JPM/V/JNJ/WMT/MA/PG/UNH/XOM/HD/DIS/BAC/CVX/KO/PEP/COST/AVGO/LLY/ABBV/NKE/CRM/ORCL/NFLX/AMD, daily OHLCV 2019-2026, dropna-aligned, T=1910 bars) via evolve_real.load_csv lineage; identical-window SPY twin for excess"
+hypothesis: "H23 persistence (12-1 formation 252/21, top-decile 4-of-31, annual year-end reselection, T+1, SPY-fill) PLUS deleverage-only vol-targeting (trailing-63d unscaled-sleeve annualized vol, target 15%, scale clipped to [0.5, 1.0] — never lever above 1.0, never flat) preserves H23's Sharpe (1.2567 highest-yet) while compressing DD 0.52 toward <=0.35 (H4 precedent: deleverage-only vol-target halved DD 0.79->0.39 without killing Sharpe), clearing Track 5 (Sharpe>=0.75, DD<=0.35, OOS>=0.50, excess>=+0.05pp, DSR>=0.90 at min(lineage-N, fam-N=55) fail-closed, tmin>=0.70, trips>=6, perm/boot<=0.05). Perm improvement via smoother path is hoped but NOT assumed."
+dedup_vs_H23: "H23=(252,21,top-4,ANNUAL,SPY-fill,equal-weight,unscaled). H24 differs by exactly one overlay axis: deleverage-only trailing-63d vol-target scale [0.5,1.0] applied to scaled notionals (past-only, T+1-aligned, warmup scale=1.0). No other prior combines (annual-decile-persistence + vol-target). H23 combo without overlay is banned for reuse; registry READ ONLY (engine-owned, no writes)."
+acceptance: "Edge claim pre-registered via preregister freeze BEFORE backtest and verified; YAML validates via strategy_registry.validate_spec (2-arg); Walk-Forward OOS>=0.50, Sharpe>=0.75, maxDD<=0.35, excess>=0.05pp, DSR>=0.90 (min of lineage cross-family N and fam-N=55, fail-closed), tmin>=0.70, trips>=6, perm_p<=0.05, boot_p<=0.05 (GATESPEC38 Track 5 high_exposure_momentum); L1 Sharpe>=0.50 DD<=0.35 excess>0; WF 3-fold overlay mean fold OOS>=0.50; CPCV-proxy overlay (4 blocks/6 paths, returns-level, no embargo, disclosed); scale statistics reported (mean/min scale, % bars scaled); verdict recorded via preregister record (HONEST_ABANDON allowed)."
+kill_criteria: "Falsified in-sample (any Track 5 term fails incl. DD>35% or DSR<0.90 on either N); fails WF OOS or perm/boot (p>0.05); 0 tracks cleared -> HONEST_ABANDON, vol-targeted-annual-persistence (252,21,decile,annual,vt15-[0.5,1.0]) retired to TABOO ledger, no silent overwrite."
+trips_precheck: "Pre-freeze: same panel/window as H23 (verified 2026-09-12: 6 usable annual year-slots with >=273 bars formation history >= 6 minimum) -> PROCEED (not abandoned pre-freeze). Vol-target scale floor 0.5 keeps every invested bar invested (tmin guard, never flat). Lineage _rotation_result hardcodes trips=12/trades=12 (rotation-family convention); real reselection count reported alongside."
+edge_gate_params:
+  track: high_exposure_momentum
+  primary_track: high_exposure_momentum
+  sharpe_min: 0.75
+  max_dd_max: 0.35
+  oos_min: 0.50
+  excess_min: 0.05
+  dsr_min: 0.90
+  tmin_min: 0.70
+  trips_min: 6
+  perm_p_max: 0.05
+  boot_p_max: 0.05
+  h24_params:
+    lookback: 252
+    skip: 21
+    decile: 0.10
+    top_n: 4
+    slots: 5
+    fill_asset: SPY
+    reselection: annual_last_trading_day_of_year
+    exec_delay: 1
+    vol_target_ann: 0.15
+    vol_lookback: 63
+    scale_min: 0.5
+    scale_max: 1.0
+    fam_trials_N: 55
+  cost_model: "tiered W5 (equities 5-7bps slippage + 2.5bp commission, vol_scalar=rolling_std(20)/median_60 scale 2 cap 2, fallback 7.5bps) via evolve_real._rotation_result lineage on SCALED notionals (turnover from scaled weights), T+1 via shift(1)+ffill"
+  benchmarks: ["SPY identical window", "WF 3-fold (frozen params)", "CPCV-proxy 4 blocks/6 paths returns-level", "rotation-timing perm K=200 (lineage)", "stationary bootstrap block21 (lineage)"]

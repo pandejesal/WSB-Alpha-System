@@ -1,0 +1,173 @@
+{
+  "id": "rotation_h29",
+  "family": "high_exposure_momentum",
+  "params": {
+    "calm_lookback": 252,
+    "calm_skip": 21,
+    "calm_decile": 0.1,
+    "calm_top_n": 4,
+    "calm_slots": 5,
+    "fill_asset": "SPY",
+    "calm_vol_target_ann": 0.15,
+    "calm_vol_lookback": 63,
+    "calm_scale_min": 0.5,
+    "calm_scale_max": 1.0,
+    "port_vol_target_ann": 0.15,
+    "port_vol_lookback": 63,
+    "port_scale_min": 0.5,
+    "port_scale_max": 1.0,
+    "stress_sma_slow": 200,
+    "stress_trigger_60d": -0.08,
+    "stress_beta_lookback": 252,
+    "stress_k": 4,
+    "disp_fast": 63,
+    "disp_slow": 252,
+    "exit_delay": 21,
+    "defensive_sleeve": [
+      "TLT",
+      "GLD",
+      "SLV",
+      "HYG",
+      "UUP"
+    ],
+    "fam_trials_N": 60,
+    "h28_exact": true,
+    "dispersion_entry_filter": "trailing-63d mean > trailing-252d median at trigger close, entries-only",
+    "exit_delay_trading_days": 21,
+    "portfolio_overlay": "deleverage-only 15% [0.5,1.0] trailing-63d"
+  },
+  "metrics": {
+    "sharpe": 1.4935996165665035,
+    "cagr": 0.2335088733436026,
+    "max_dd": 0.20544465363699052,
+    "oos_sharpe": 1.534139536784702,
+    "excess": 145.23,
+    "tmin": 0.9995,
+    "dsr": 0.9054,
+    "dsr_fam_N60": 0.9605,
+    "dsr_lineage": 0.9054,
+    "dsr_delta_vs_h28": -0.0383,
+    "trips": 12,
+    "trades": 12,
+    "perm_p": 0.105,
+    "boot_p": 0.0,
+    "n_bars": 1910,
+    "fam_trials": 60,
+    "annual_reselections_usable": 8,
+    "raw_stress_entries": 18,
+    "rotations_admitted": 14,
+    "rotations_filtered_out": 4,
+    "rotations_filtered_out_dates": [
+      "2023-01-19",
+      "2023-03-13",
+      "2023-03-16",
+      "2023-10-26"
+    ],
+    "rotations_admitted_usable": 14,
+    "exit_delay_trading_days": 21,
+    "delayed_stress_episodes": 4,
+    "mean_stress_hold_days": 111.2,
+    "delayed_hold_lengths": [
+      82,
+      265,
+      65,
+      33
+    ],
+    "delayed_occupancy": 0.233,
+    "gated_occupancy": 0.1691,
+    "occupancy_target": {
+      "calm": 1214,
+      "stress": 445,
+      "warmup_spy": 251,
+      "n": 1910
+    },
+    "occupancy_executed": {
+      "calm_frac": 0.767,
+      "stress_frac": 0.233
+    },
+    "scale_stats": {
+      "calm_scale_mean": 0.5911,
+      "calm_scale_min": 0.5,
+      "calm_scale_max": 1.0,
+      "port_scale_mean": 0.8801,
+      "port_scale_min": 0.5,
+      "port_scale_max": 1.0,
+      "port_scale_frac_at_floor": 0.0115,
+      "port_scale_frac_at_cap": 0.4335,
+      "port_scale_calm_mean": 0.8839,
+      "port_scale_stress_mean": 0.8676,
+      "scaled_gross_min": 0.4017,
+      "scaled_gross_max": 1.6
+    },
+    "real_turnover_days": 1322,
+    "regime_coverage": {
+      "bull_sharpe": 2.2171,
+      "covid_sharpe": -2.1636,
+      "bear_sharpe": -0.9703,
+      "bull_2023_2024_sharpe": 1.9989,
+      "sideways_sharpe": -0.9703
+    },
+    "regime_warn": true,
+    "perm_n": 200,
+    "perm_method": "circular_shift_entry_signals K=200 lineage",
+    "strict_framework": "strict-2026-09-22",
+    "strict_missing": [
+      "oos_tstat (HAC)",
+      "cost_haircut (net/gross)",
+      "cpcv_signal_level+purge/embargo"
+    ]
+  },
+  "tracks_cleared": [],
+  "tracks": {
+    "high_exposure_momentum": {
+      "passed": true,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": true,
+        "oos_min": true,
+        "excess_min": true,
+        "dsr_min": true,
+        "tmin_min": true
+      },
+      "archetype": "High time-in-market momentum / trend-following"
+    },
+    "tail_risk_sentinel_watch": {
+      "passed": true,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": true,
+        "oos_min": true,
+        "excess_min": true,
+        "dsr_min": true,
+        "trips_min": true
+      },
+      "archetype": "Asymmetric downside hedge / crisis alpha overlay"
+    }
+  },
+  "overlays": {
+    "wf_3fold_oos": [
+      1.7502,
+      1.119,
+      1.5979
+    ],
+    "wf_mean_oos": 1.489,
+    "wf_ok": true,
+    "cpcv_proxy_paths": [
+      1.2013,
+      1.9795,
+      1.6886,
+      1.303,
+      0.9865,
+      1.7673
+    ],
+    "cpcv_mean": 1.4877,
+    "cpcv_min": 0.9865,
+    "cpcv_frac_pos": 1.0,
+    "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge"
+  },
+  "L1_pass": true,
+  "L2_Track5_pass": true,
+  "Track4_watch_pass": false,
+  "verdict": "HONEST_ABANDON",
+  "paper_only": true
+}

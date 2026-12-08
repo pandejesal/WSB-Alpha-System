@@ -1,0 +1,28 @@
+{
+  "strategies": [
+    {
+      "id": "rotation_h25",
+      "name": "Rotation H25 (H24 vol-persistence calm x duration/metals-4 stress, H9-loose single trigger, always-invested)",
+      "family": "high_exposure_momentum",
+      "venue": "alpaca",
+      "spec_file": "hunts/rotation/20260912-h25-rotation/candidates/rotation_h25.yaml",
+      "gates_passed": "0/5",
+      "rank": 1,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data\\cycle193_eval_high_exposure_momentum.json"
+    },
+    {
+      "id": "rotation_h27",
+      "name": "Rotation H27 (H25-exact rotation x portfolio-level deleverage-only vol-target 15% [0.5,1.0], always-invested)",
+      "family": "high_exposure_momentum",
+      "venue": "alpaca",
+      "spec_file": "hunts/rotation/20260912-h27-rotation/candidates/rotation_h27.yaml",
+      "gates_passed": "0/5",
+      "rank": 2,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data\\cycle195_eval_high_exposure_momentum.json"
+    }
+  ]
+}

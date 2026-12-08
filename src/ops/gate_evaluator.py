@@ -4,6 +4,7 @@ import os
 from typing import Any
 
 from src.ops.alerts import AlertManager
+from src.ops.artifacts import extract_fills, is_confirmed_fill, sleeve_of
 from src.ops.killswitch import KillSwitch
 
 logger = logging.getLogger(__name__)
@@ -12,6 +13,9 @@ MIN_PAPER_TRADES = 50
 MIN_TRADES_PER_SLEEVE = 10
 SMA200_EXEMPT = "spy_sma200"
 MIN_CONSECUTIVE_HEARTBEAT_DAYS = 7
+# G4 (audit F12): README promotion bar for the in-sample permutation
+# protocol (see docs/research/VIABILITY-REPRO-2026-08-10.md, validation.main).
+G4_P_MAX = 0.01
 
 
 class GateEvaluator:
@@ -20,6 +24,28 @@ class GateEvaluator:
     If G1/G2/G3 fail -> CRITICAL alert + auto-halt NEW orders only (never auto-flat).
     evaluate_g1..g7 and evaluate_all are PURE functions of data dictionaries:
     no file I/O, no network, no broker. All I/O lives in main()/load_artifacts().
+
+    Artifact contract (src/ops/artifacts.py): fills is the list extracted from
+    docs/data/ops/fills.json, which PaperExecutor writes as
+    {"run_id": ..., "fills": [...]}. Only broker-confirmed fills (status
+    FILLED/PARTIAL with avg_px) count toward G1/G2; submissions do not.
+
+    Gate semantics (audit F12 — one promotion rule, documented):
+    ----------------------------------------------------------
+    OPERATIONAL INTEGRITY gates (G1-G3) auto-halt NEW orders on failure:
+      G1 volume, G2 per-sleeve coverage, G3 OOS-Sharpe CI — their failure
+      means the LIVE/operational process itself is not functioning or not
+      measurable (not running, wrong portfolio coverage, negative edge CI).
+      Halting protects real capital.
+    PROMOTION QUALITY gates (G4-G7) do NOT auto-halt:
+      G4 permutation evidence, G5 heartbeat history, G6 kill-switch
+      rehearsal, G7 reconciliation-clean. Gap: these gates measure
+      RESEARCH QUALITY / READINESS FOR PROMOTION, not live operational
+      integrity. Failing them blocks promotion (registry stays paper-only;
+      evaluate_all results gate registry promotion); they are not evidence
+      that a running process is broken, so halting live ops for them would
+      conflate "not promotable" with "unsafe to operate". G4/G7 failures are
+      still logged loudly the moment they are computed.
     """
     def __init__(self, data_dir: str = "docs/data"):
         self.data_dir = data_dir
@@ -27,15 +53,17 @@ class GateEvaluator:
         self.paper_dir = os.path.join(data_dir, "paper")
 
     def evaluate_g1(self, fills: list) -> tuple[bool, int]:
-        """G1: >= 50 paper trades executed by the live system."""
-        count = len(fills or [])
+        """G1: >= 50 broker-confirmed paper trades executed by the live system."""
+        count = len([f for f in (fills or []) if is_confirmed_fill(f)])
         return count >= MIN_PAPER_TRADES, count
 
     def evaluate_g2(self, fills: list) -> tuple[bool, dict[str, int]]:
-        """G2: >= 10 trades per active sleeve (spy_sma200 exempt)."""
+        """G2: >= 10 broker-confirmed trades per active sleeve (spy_sma200 exempt)."""
         counts: dict[str, int] = {}
         for fill in fills or []:
-            sleeve = fill.get("sleeve_id")
+            if not is_confirmed_fill(fill):
+                continue
+            sleeve = sleeve_of(fill)
             if sleeve:
                 counts[sleeve] = counts.get(sleeve, 0) + 1
 
@@ -56,9 +84,33 @@ class GateEvaluator:
         return ci_lower > 0.0, ci_lower
 
     def evaluate_g4(self, perm_data: dict) -> bool:
-        """G4: Full 200-permutation protocol run (p >= 0.05 passes)."""
+        """G4: permutation-test promotion evidence (audit F12 semantics).
+
+        Hypothesis (aligned with docs/README + validation.py,audit F10/12):
+          H0 : the strategy's joint (return, Sharpe) performance is
+               exchangeable with the performance of the SAME strategy on
+               permuted/random signal schedules — there is no exploitable
+               edge.
+          H1 : the real performance dominates the permutation null.
+        Statistic: empirical one-sided upper-tail permutation p-value
+               p = (k + 1) / (N + 1), k = number of permutations at least as
+               extreme as the real run (both return AND Sharpe), N = 200.
+        Direction: SMALLER p = stronger evidence of a real edge.
+        Promotion condition: p < G4_P_MAX (0.01 — the README's in-sample
+               permutation bar). A p >= threshold means the null distribution
+               plausibly produced the observed performance → no promotion.
+        Missing/corrupt p_value fails closed (>= threshold).
+        """
         p_value = (perm_data or {}).get("p_value", 1.0)
-        return p_value >= 0.05
+        try:
+            numeric = float(p_value)
+        except (TypeError, ValueError):
+            logger.error(f"G4 non-numeric p_value {p_value!r} — failing closed.")
+            return False
+        if numeric != numeric:  # NaN guard
+            logger.error("G4 NaN p_value — failing closed.")
+            return False
+        return numeric < G4_P_MAX
 
     def evaluate_g5(self, heartbeats: dict) -> bool:
         """G5: Telegram heartbeat seen for >= 7 consecutive trading days."""
@@ -105,15 +157,32 @@ class GateEvaluator:
         }
 
     def load_artifacts(self) -> dict:
-        """Reads all gate inputs from disk (the ONLY I/O surface)."""
+        """Reads all gate inputs from disk (the ONLY I/O surface).
+
+        fills.json is read through src.ops.artifacts.extract_fills so the
+        canonical wrapper shape and per-fill schema are validated here; a
+        malformed artifact fails closed (empty fills -> G1/G2 fail) with an
+        error log rather than silently counting the wrong thing.
+        """
         return {
-            "fills": self._read_json(os.path.join(self.ops_dir, "fills.json")) or [],
+            "fills": self._read_fills(os.path.join(self.ops_dir, "fills.json")),
             "sharpe": self._read_json(os.path.join(self.paper_dir, "sharpe.json")) or {},
             "permutation": self._read_json(os.path.join(self.data_dir, "permutation_study.json")) or {},
             "heartbeats": self._read_json(os.path.join(self.ops_dir, "heartbeat.json")) or {},
             "rehearsal": self._read_json(os.path.join(self.ops_dir, "kill_switch_rehearsal.json")) or {},
             "reconciliation": self._read_json(os.path.join(self.ops_dir, "reconciliation.json")) or {}
         }
+
+    def _read_fills(self, path: str) -> list:
+        """Parse + validate the fills artifact; fail closed to [] on any problem."""
+        raw = self._read_json(path)
+        if raw is None:
+            return []
+        try:
+            return extract_fills(raw)
+        except ValueError as e:
+            logger.error(f"Malformed fills artifact {path}: {e} — failing closed (no confirmed fills).")
+            return []
 
     def _read_json(self, path: str) -> Any:
         if os.path.exists(path):
@@ -125,7 +194,15 @@ class GateEvaluator:
         return None
 
     def enforce_halt(self, results: dict) -> None:
-        """CRITICAL alert + auto-halt NEW orders only when G1/G2/G3 fail. Never auto-flat."""
+        """CRITICAL alert + auto-halt NEW orders only when G1/G2/G3 fail. Never auto-flat.
+
+        Why only G1-G3 (audit F12): they measure live operational integrity
+        (trade volume, sleeve coverage, OOS-Sharpe CI). Their failure is
+        evidence the running system is broken or unsafe, so the halt is
+        automatic. G4-G7 failures assess promotion readiness instead; they
+        block PROMOTION through evaluate_all results but must not halt a
+        functioning live/paper process. See the class docstring.
+        """
         if not (results.get("G1") and results.get("G2") and results.get("G3")):
             logger.warning("G1, G2, or G3 failed. Triggering auto-halt of new orders.")
             ks = KillSwitch()

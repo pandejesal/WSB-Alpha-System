@@ -1,0 +1,143 @@
+{
+  "id": "event_drift_h19",
+  "family": "event_drift",
+  "params": {
+    "hold_days_N": 10,
+    "max_concurrent_K_per_side": 20,
+    "gross_slots": 40,
+    "jump_z_min": 2.5,
+    "exec_delay": 1,
+    "direction": "jump_continuation_long_short_both_tails",
+    "long_rule": "z_ge_+2.5_AND_r_ge_0",
+    "short_rule": "z_le_-2.5_AND_r_le_0",
+    "jump_definition": "recomputed_absz_ge_2.5_both_tails_master_aligned_no_amp_no_cap",
+    "kcap_rule": "earliest_entry_first_PER_SIDE_ties_event_date_symbol_overflow_SPY_filled",
+    "fill": "SPY_residual_always_invested",
+    "hedge_ratio_H": 0.5,
+    "hedge_ratio_H_raw": 0.4349,
+    "hedge_ratio_clip": [
+      0.5,
+      2.0
+    ],
+    "mean_beta_long_entry": 0.0492,
+    "mean_beta_short_entry": 0.113,
+    "sleeve_weight": 0.5,
+    "portfolio": "0.5*long_sleeve_minus_0.5H*short_sleeve_plus_SPY_residual",
+    "borrow_model": "short_50bps_annualized_daily_drag_MODEL_ONLY_no_live"
+  },
+  "bridge": {
+    "panel": 34,
+    "universe_guard": 9,
+    "raw_z25_pos": 483,
+    "raw_z25_neg": 500,
+    "date_missing": 0,
+    "tail_cutoff": 5,
+    "long_episodes": 480,
+    "short_episodes": 498
+  },
+  "sleeve_fill": {
+    "long_episodes": 480,
+    "short_episodes": 498,
+    "mean_legs_long": 2.5131,
+    "mean_occ_long": 0.1257,
+    "mean_legs_short": 2.6073,
+    "mean_occ_short": 0.1304,
+    "episodes_trips": 978,
+    "max_concurrent_long": 19,
+    "max_concurrent_short": 20,
+    "kcap_capped_L": 0,
+    "kcap_capped_S": 0,
+    "frac_ge1_long": 0.756,
+    "frac_ge1_short": 0.7455,
+    "turnover_bars": 2760,
+    "borrow_drag_total": 0.001055
+  },
+  "beta_exposure": {
+    "hedge_ratio_H": 0.5,
+    "mean_beta_long_entry": 0.0492,
+    "mean_beta_short_entry": 0.113,
+    "net_beta_exante_construction": 0.7463,
+    "net_beta_timeseries_mean": 0.9689,
+    "gross_exposure_mean": 1.0557,
+    "gross_exposure_max": 1.45,
+    "Wshort_mag_mean": 0.0278
+  },
+  "metrics": {
+    "sharpe": 1.0140193755093307,
+    "cagr": 0.18853564575873838,
+    "max_dd": 0.32850359816404234,
+    "oos_sharpe": 1.2836027910865488,
+    "excess": -78.18,
+    "tmin": 1.0,
+    "dsr": 0.42725007619151384,
+    "dsr_N1": 0.9973,
+    "dsr_lineage": 0.4996,
+    "dsr_N383": 0.4273,
+    "dsr_lineage_N": 215,
+    "trips_episodes": 978,
+    "perm_p": 0.005,
+    "boot_p": 0.0,
+    "n_bars": 1910,
+    "fam_trials": "failclosed_min_lineage_program383",
+    "regime_coverage": {
+      "bull_sharpe": 2.3419,
+      "covid_sharpe": -0.7185,
+      "bear_sharpe": -0.8138,
+      "bull_2023_2024_sharpe": 2.0638,
+      "sideways_sharpe": -0.8138
+    }
+  },
+  "tracks_cleared": [],
+  "tracks": {
+    "absolute_return_focus": {
+      "passed": false,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": true,
+        "oos_min": true,
+        "excess_min": false,
+        "dsr_min": false,
+        "trips_min": true
+      },
+      "archetype": "Absolute-return focused timing or rotation"
+    },
+    "high_exposure_momentum_watch": {
+      "passed": false,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": true,
+        "oos_min": true,
+        "excess_min": false,
+        "dsr_min": false,
+        "tmin_min": true
+      },
+      "archetype": "High time-in-market momentum / trend-following"
+    }
+  },
+  "overlays": {
+    "wf_3fold_oos": [
+      1.3129,
+      0.388,
+      1.3439
+    ],
+    "wf_mean_oos": 1.0149,
+    "wf_ok": true,
+    "cpcv_proxy_paths": [
+      0.695,
+      1.3151,
+      1.116,
+      0.9002,
+      0.6793,
+      1.4765
+    ],
+    "cpcv_mean": 1.0304,
+    "cpcv_min": 0.6793,
+    "cpcv_frac_pos": 1.0,
+    "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge",
+    "perm_disclosure": "JOINT event-schedule circular-shift K=200 seed 7 (same shift both sides), full rebuild incl per-side cap+costs, H held fixed"
+  },
+  "L1_pass": false,
+  "L2_Track8_pass": false,
+  "verdict": "HONEST_ABANDON",
+  "paper_only": true
+}

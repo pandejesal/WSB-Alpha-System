@@ -1,0 +1,47 @@
+family: event_drift
+run_id: 20260912-h19-drift
+variant: event_drift_h19
+universe: "Post-jump drift windows on LOCAL panel: 34-symbol market_data_2019_2026/ohlcv/instruments.csv panel x current-vintage OHLCV, jumps recomputed as |z|>=2.5 BOTH tails on lineage master-aligned closes; master calendar = SPY 1910 bars 2019-01-02..2026-08-07; identical-window SPY twin for excess; local ONLY, no network"
+hypothesis: "LONG-SHORT post-jump drift continuation: names printing a same-day jump of |z|>=2.5 vs trailing-20d vol keep drifting the SAME direction over the next 10 sessions (long z>=+2.5 with r>=0; short z<=-2.5 with r<=0; Bernard-Thomas 1989 + Hou 2007 gradual diffusion weeks 1-2). H18 (cycle186, HONEST_ABANDON) is the closest Track-8 run ever (sharpe 1.0807/dd 0.3211/oos 1.3675/excess +87.92pp/perm 0.005 PASS, ONLY dsr 0.4998 vs 0.75 failing; PC calibration needs true Sharpe>=~1.29). H19 is a NEW PREREG (not a tweak): add the SHORT leg (down-drift after negative jumps, uncorrelated alpha) + beta-hedged sleeve so the combined LS sleeve is closer to market-neutral, lifting combined Sharpe toward 1.29 while compressing DD. Construction ALL FROZEN pre-backtest, zero search: LONG positive jumps + SHORT negative jumps, N=10 hold, K=20 slots PER SIDE (40 gross), T+1, tiered W5 costs BOTH sides + short borrow 50bps annualized modeled as daily drag (modeling honesty, no live trading), beta-aware short sizing via static ex-ante hedge ratio H=mean(long entry betas)/mean(short entry betas) from trailing-63d past-only betas (fallback 1.0 if <63 bars; H clipped [0.5,2.0] disclosed), portfolio = 0.5*long_sleeve - 0.5*H*short_sleeve + SPY residual (always-invested tmin=1.0). Pre-freeze inventory (mechanical scan, no backtest): 448 long + 468 short usable episodes across 23 loadable symbols (11/34 unloadable via lineage W13 filter incl ^VIX; tail-cutoff 3) >> 15/side starvation bar -> PROCEED to freeze."
+acceptance: "Edge claim pre-registered via preregister freeze BEFORE backtest and verified; YAML validates via strategy_registry.validate_spec(spec, filepath) 2-arg; GATESPEC38 Track 8 absolute_return_focus full conjunction: sharpe >= 0.65 AND max_dd <= 0.35 AND oos >= 0.40 AND excess >= +0.20pp AND dsr >= 0.75 (fail-closed min of lineage-N and program-N=383 per H16 precedent) AND trips >= 10 (trips = completed long+short holding episodes, each a genuine entry+exit round trip; sleeve-fill mean occupancy per side + episode counts printed); perm_p <= 0.05 AND boot_p <= 0.05 (JOINT event-schedule circular-shift K=200 seed 7 shifting long+short together preserving cross-side correlation, + lineage-identical stationary bootstrap on net); WF 3-fold overlay mean fold OOS >= 0.40; CPCV-proxy overlay (4 blocks/6 paths, no embargo, disclosed); verdict recorded via BARE preregister.py record (HONEST_ABANDON allowed). Promote ONLY on full conjunction, status PAPER ONLY, atomic tmp+replace. Report net beta (time-series mean via trailing-63d betas + ex-ante construction value) and gross exposure (mean)."
+kill_criteria: "Any Track 8 term fails (in particular DSR < 0.75 multiple-testing wall), or perm/boot p > 0.05, or WF mean OOS < 0.40, or usable events per side post-filter <15 each (pre-freeze starvation) -> HONEST_ABANDON, family retired to TABOO ledger, no silent overwrite, registry.json untouched by hand (BARE record may append one inert inactive row per sanctioned path, zero live impact)."
+dedup: "H17 combo (N=10/K=10/filed-z3.671 long-only) and H18 combo (N=10/K=20/recomputed-z2.5-positive-only long-only, 448 episodes) are TABOO and NOT reused: H19 differs on direction (LONG-SHORT both tails vs long-only), sleeve (K=20 PER SIDE = 40 gross vs K=20 single), sizing (beta-hedged 0.5/-0.5H + SPY residual vs 1.0 long + SPY residual), costs (W5 both sides + 50bps borrow vs long-only), episode set (448 long + 468 short joint vs 448 long). Registry READ ONLY, engine-owned, never hand-edited. Nearest other row us_pead_top5 is EARNINGS-CALENDAR-driven (yfinance earnings + EPS-surprise>=0 + hold-5d + max-5 + cash), differs on event source, direction, holding, fill. H1-H16 TABOO contains no jump-event long-short sleeve."
+edge_gate_params:
+  track: absolute_return_focus
+  primary_track: absolute_return_focus
+  watch_track: high_exposure_momentum
+  sharpe_min: 0.65
+  max_dd_max: 0.35
+  oos_min: 0.40
+  excess_min: 0.20
+  dsr_min: 0.75
+  trips_min: 10
+  perm_p_max: 0.05
+  boot_p_max: 0.05
+  h19_params:
+    event_universe: instruments_csv_34_symbol_panel_current_vintage
+    jump_definition: recomputed_absz_ge_2.5_both_tails_master_aligned
+    jump_formula: r_is_pct_change_sigma20_is_rolling20_std_ddof1_min20_incl_event_bar
+    long_rule: z_ge_+2.5_AND_r_ge_0
+    short_rule: z_le_-2.5_AND_r_le_0
+    hold_days_N: 10
+    max_concurrent_K_per_side: 20
+    gross_slots: 40
+    kcap_rule: earliest_entry_first_per_side_ties_event_date_symbol_overflow_SPY_filled
+    exec_delay: 1
+    fill: SPY_residual_always_invested_tmin_1.0
+    hedge_ratio_H: mean_long_entry_beta_63d_over_mean_short_entry_beta_63d_past_only_fallback1_clip_0.5_2.0
+    portfolio: 0.5*long_sleeve_minus_0.5H*short_sleeve_plus_SPY_residual
+    borrow_model: 50bps_annualized_daily_drag_on_short_magnitude_modeling_only_no_live
+    usable_long_pre_freeze: 448
+    usable_short_pre_freeze: 468
+    starvation_bar_per_side: 15
+    fam_trials_N: lineage_via_dsr_n_trials_AND_program_383_failclosed_min
+  cost_model: "tiered W5 per-leg turnover on leg's own closes BOTH sides (equity tier; BTC tier for BTC/ETH legs via same selector), SPY-fill equity tier, turnover incl. initial build (lineage mirror), PLUS short borrow 50bps annualized as |W_short|*(0.005/252) daily drag (cost MODEL input, documented, not a gate/threshold change; no live trading so modeling honesty)"
+  benchmarks: ["SPY identical window twin", "WF 3-fold", "CPCV-proxy 4 blocks/6 paths", "JOINT event-schedule circular-shift perm K=200 seed 7", "stationary bootstrap (lineage fn)"]
+honesty_notes:
+  - "sigma20 INCLUDES the event bar (lineage C_scan_events window i-19..i, rolling-20 min-20 ddof=1): close-knowable at event close, T+1 entry has zero lookahead. Disclosed, not redefined."
+  - "Jumps recomputed on lineage master-aligned (ffill) closes, NOT own-bar calendars; crypto weekend bars fold via ffill (lineage mirror). Mechanical frozen rule, zero search."
+  - "Trailing-63d entry betas use ONLY bars strictly before entry (past-only, event-date-anchored): cov(r_sym,r_spy)/var(r_spy) over prior 63 master bars; <63 bars -> beta 1.0 fallback disclosed. H is a static scalar from entry betas only, no future peek."
+  - "Short borrow 50bps annualized is a COST model input (borrow assumed, state it), NOT a gate/threshold/commission change; no live-file writes, paper-only."
+  - "ONE frozen config, zero post-freeze search: DSR gated at fail-closed min(lineage-N, program-N=383)."

@@ -1,0 +1,39 @@
+family: ensemble
+run_id: 20260912-h14-ensemble
+variant: ensemble_h14
+universe: "31-symbol rotation_universe panel (config/universe.json rotation_universe; daily OHLCV 2019-2026, dropna-aligned, T~1910 bars) via evolve_real.load_csv lineage (W13 universe-filter max breadth; SPY excluded from panel, used only as identical-window twin)"
+hypothesis: "Frozen 50/50 weights-level blend of two verified sleeves — H6 broad quarterly rotation (189d formation, 21d skip, top-28 equal-weight, quarterly reselection, deleverage-only 12% vol-target scale [0.7,1.0]) and H11 continuous inv-vol tilt (63d vol base, 252-21 momentum z-tilt gain 0.5 clip [0.25,2.0], monthly refresh, all-31 always held) — clears Track 5 where the parts failed DSR (H6 0.6456 / H11 0.7339) and perm (H6 0.645 / H11 0.295). Mechanism: the sleeves differ on BOTH rebalance cadence (quarterly vs monthly) and weighting axis (formation-rank equal-weight vs continuous vol/momentum gradient), so inter-sleeve daily net-return correlation rho < 0.85; at rho <= 0.80 the 50/50 blend Sharpe >= ~1.35 (vs parts 1.151/1.242), clearing the PC-calibrated ~1.29 bar for DSR >= 0.90 at N=215/T=1910, while excess averages to ~+90pp (parts +33.05/+153.52), DD diversifies below 0.35 (parts 0.2285/0.3104), tmin stays >= 0.95 (parts 0.9675/0.9885), and weights-level turnover netting (offsetting sleeve weight changes) keeps costs at/below the sleeve average under identical W5 tiered costing. Weights FROZEN at 0.5/0.5 pre-backtest as the equal-risk prior (both sleeves run gross ~= 1.0 equity-beta; any post-hoc weight tuning voids this prereg). Combination mechanism is new (static inter-family risk-parity blend at weights level) — NOT another top-N pick, NOT intra-family bagging."
+acceptance: "Edge claim pre-registered via preregister freeze BEFORE backtest and verified; YAML validates via strategy_registry.validate_spec(spec, filepath); WF OOS>=0.50, Sharpe>=0.75, maxDD<=0.35, excess>=0.05pp, DSR>=0.90 (lineage cross-family N via _dsr_n_trials, fail-closed), tmin>=0.70, trips>=6, perm_p<=0.05, boot_p<=0.05 (GATESPEC38 Track 5 high_exposure_momentum); L1 Sharpe>=0.50 DD<=0.35 excess>0; WF 3-fold overlay mean fold OOS>=0.50; CPCV-proxy overlay (4 blocks/6 paths, returns-level, no embargo, disclosed); inter-sleeve correlation reported (rho_all, rho_stress); verdict recorded via BARE preregister.py record (HONEST_ABANDON allowed and honorable)."
+kill_criteria: "Falsified in-sample (any Track 5 term fails incl. DD>35% or DSR<0.90 on lineage N, or perm/boot p>0.05 — EXPECTED failure mode: both sleeves are perm-dead beta-like so the blend likely inherits perm death); WF mean OOS<0.50; rho >= 0.95 (no diversification, hypothesis dead) -> HONEST_ABANDON, ensemble (H6-sleeve + H11-sleeve @ 0.5/0.5) retired to TABOO ledger, no silent overwrite, registry.json untouched (promote to fixture copy only on full conjunction)."
+edge_gate_params:
+  track: high_exposure_momentum
+  primary_track: high_exposure_momentum
+  fallback_watch: tail_risk_sentinel
+  sharpe_min: 0.75
+  max_dd_max: 0.35
+  oos_min: 0.50
+  excess_min: 0.05
+  dsr_min: 0.90
+  tmin_min: 0.70
+  trips_min: 6
+  perm_p_max: 0.05
+  boot_p_max: 0.05
+  param_grid:
+    sleeve_A: [H6_frozen_189_21_28_quarterly_voltarget12]
+    sleeve_B: [H11_frozen_vol63_mom252-21_gain0.5_monthly_all31]
+    weight_A: [0.5]
+    weight_B: [0.5]
+  tried_combos_taboo:
+    - {combo: H6_189_21_28_quarterly, verdict: HONEST_ABANDON, source: cycle21, sharpe: 1.151, dd: 0.2285, dsr: 0.6456, perm: 0.645}
+    - {combo: H11_vol63_mom252-21_gain0.5_monthly, verdict: HONEST_ABANDON, source: cycle27, sharpe: 1.242, dd: 0.3104, dsr: 0.7339, perm: 0.295}
+    - {combo: GA_bagged_tilt_ensemble_intra_family, verdict: HONEST_ABANDON, source: GA-impl, sharpe: 1.183, dd: 0.31, dsr: 0.68, perm: 0.51}
+    - {combo: H13_breadth_combo, verdict: HONEST_ABANDON, source: cycle29, sharpe: 0.886, dd: 0.3324, dsr: 0.3616, perm: 0.685}
+  h14_params:
+    weight_A: 0.5
+    weight_B: 0.5
+    blend_level: weights
+    exec_delay: 1
+    fam_trials_N: lineage_cross_family_via_dsr_n_trials
+  cost_model: "tiered W5 (equities 5-7bps slippage + 2.5bp commission, vol_scalar=rolling_std(20)/median_60 scale 2 cap 2, fallback 7.5bps) via evolve_real._rotation_result lineage on blended weights (turnover netting), T+1 via shift(1)+ffill"
+  benchmarks: ["SPY identical window", "WF 3-fold (frozen params)", "CPCV-proxy 4 blocks/6 paths returns-level", "blend-schedule circular-shift perm K=200 (lineage)", "stationary bootstrap block21 (lineage)"]
+dedup: "Registry 16 rows, zero ensemble rows (verified 2026-09-12: breadth_timing_h13 only breadth row, inactive). tail_v3 params absent from this checkout (GA log not present) — NOT used as sleeve (no reconstruction without source). TABOO check: no VIX-grid, no SMA-ladder, no cash de-risk (blend gross floor 0.85, tmin>=0.70 by construction), no formation rotation re-pick (H6 sleeve reused frozen, not re-searched), no per-name SMA own-trend, no breakout-persistence, inv-vol tilt used ONLY as frozen component inside a new inter-family blend (allowed), no dual-trend regime, GA bagged-tilt-ensemble differs (intra-family parameter bagging vs H14 inter-family frozen 50/50 weights blend — new combination mechanism). H13 breadth combo params NOT reused."

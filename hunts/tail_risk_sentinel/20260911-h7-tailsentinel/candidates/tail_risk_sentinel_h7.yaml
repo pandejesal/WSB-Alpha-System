@@ -3,7 +3,7 @@ name: "Tail Risk Sentinel H7 (SPY->duration/metals-4 stress rotation, always-inv
 family: tail_risk_sentinel
 venue: alpaca
 universe: "SPY + fixed duration/metals defensive sleeve [TLT, GLD, SLV, HYG, UUP] from market_data_2019_2026/ohlcv/*.csv, daily OHLCV 2019-01-02..2026-08-07, T=1910 bars; local CSVs only"
-pre_registration_ref: "docs/data/cycle22_prereg_tail_risk_sentinel.md (freeze BEFORE backtest; bytes frozen)"
+pre_registration_ref: "docs/data/cycle22_prereg_tail_risk_sentinel.md"
 gates_passed: "0/5"
 verdict: "PENDING"
 eval_records: "hunts/tail_risk_sentinel/20260911-h7-tailsentinel/results/eval_tail_risk_sentinel_h7.json"

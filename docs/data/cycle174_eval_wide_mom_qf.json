@@ -1,0 +1,68 @@
+{
+  "family": "wide_momentum",
+  "id": "wide_mom_top10_qf",
+  "cycle": 174,
+  "parent": "wide_mom_top10 (cycle173, sole-fail perm 0.115)",
+  "pre_registration_ref": "docs/data/cycle174_prereg_wide_mom_qf.md",
+  "code_sha16": "9bc06a73fd11249b",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.086724409249114,
+    "cagr": 0.3240552297898853,
+    "max_dd": 0.32834527789688867,
+    "oos": 1.3245879404127558,
+    "trips": 58,
+    "trades": 116,
+    "excess": 493.95,
+    "tmin": 0.9785,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.8197,
+    "dsr_100": 0.6761,
+    "perm_p": 0.14,
+    "boot_p": 0.0,
+    "wf_status": "PASSED",
+    "wf_reason": "",
+    "check_tracks": [
+      "drawdown_warrior",
+      "conservative_timing",
+      "absolute_return_focus"
+    ],
+    "params": {
+      "lookback": 126,
+      "skip": 21,
+      "top_n": 10,
+      "rv_window": 20,
+      "qtrim": 0.9
+    }
+  },
+  "wf": {
+    "status": "PASSED",
+    "average_metric": 1.3479317722965858,
+    "consistency_score": 1.3764919930999069,
+    "windows_tested": 26,
+    "positive_windows": 20,
+    "required_positive": 18,
+    "threshold": 0.4
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "perm_p 0.14 > 0.05 (WORSE than unfiltered 0.115)",
+    "Sharpe 1.087 and excess +494 both weaker than parent (filter trimmed the rockets MOM rides)",
+    "asymmetry thesis refuted by its own preregistered test"
+  ],
+  "gates_table": {
+    "G1": "1.087 PASS",
+    "G2": "0.328 PASS",
+    "G3": "1.32 PASS",
+    "G4": "58 PASS",
+    "G5_perm": "0.14 FAIL",
+    "G5_SPY": "+494 PASS",
+    "G5_dsr": "0.82 PASS",
+    "WF": "PASSED"
+  },
+  "taboo_shape": "wide MOM top-10 + trailing-vol 90th-pct pre-filter"
+}

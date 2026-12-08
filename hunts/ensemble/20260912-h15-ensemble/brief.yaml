@@ -1,0 +1,40 @@
+family: ensemble
+run_id: 20260912-h15-ensemble
+variant: ensemble_h15
+universe: "31-symbol rotation_universe panel (config/universe.json rotation_universe; daily OHLCV 2019-2026, dropna-aligned, T~1910 bars) via evolve_real.load_csv lineage (SPY excluded from panel, used only as identical-window twin) + SPY/VIX single-name sleeve (market_data_2019_2026/ohlcv/SPY.csv + ^VIX.csv local read, H1 lineage)"
+hypothesis: "Returns-level blend of two PROVEN low-correlation sleeves — sleeve A = H11 frozen continuous inv-vol tilt (vol63 base, 252-21 momentum z-tilt gain 0.5 clip [0.25,2.0], monthly refresh, all-31 always held; recorded cycle27/h11: sharpe 1.2455/dd 0.3098/excess +153.71, HONEST_ABANDON on dsr 0.7369/perm 0.295) and sleeve B = tail_v3 frozen defensive rotation (VIX60<=30 + ATR3.0x stop + volcap 0.25 SPY long/flat, daily; recorded v3: sharpe 1.114/dd 0.25/oos 1.446/excess -0.142, perm 0.04 PASS/boot 0.03 PASS) — clears Track 5 where H14's correlated 50/50 blend failed (blend sharpe 1.214 underperformed sleeve B 1.246 at rho 0.9609). Mechanism: sleeve B is a single-name SPY timing hedge with crisis-alpha asymmetry (perm-passing timing content), structurally different from sleeve A's 31-name cross-sectional tilt, so inter-sleeve daily net-return correlation rho < 0.50 on the identical window; at rho < 0.50 risk-parity weights (inverse trailing-63d vol, FROZEN pre-backtest, numeric values embedded in candidate spec before prereg freeze) lift combined Sharpe above the PC-calibrated ~1.29 bar for DSR >= 0.90 at N>=215/T=1910, while excess stays >= +0.05pp, DD <= 0.35, tmin >= 0.70. Combination mechanism is new (inter-family momentum + defensive-timing returns blend) — NOT H14's correlated momentum-momentum blend, NOT another top-N pick, NOT intra-family bagging."
+acceptance: "Each sleeve independently re-verified standalone against its recorded eval (sleeve A vs h11 eval, sleeve B vs v3 eval with perm<=0.05 REQUIRED); inter-sleeve rho measured on identical window with PROCEED only if rho < 0.50; risk-parity weights from trailing-63d vol FROZEN in candidate spec before prereg freeze; edge claim pre-registered via preregister freeze BEFORE blend backtest and verified; YAML validates via strategy_registry.validate_spec(spec, filepath); WF OOS>=0.50, Sharpe>=0.75, maxDD<=0.35, excess>=0.05pp, DSR>=0.90 (lineage cross-family N via _dsr_n_trials, fail-closed), tmin>=0.70, trips>=6, perm_p<=0.05, boot_p<=0.05 (GATESPEC38 Track 5 high_exposure_momentum); L1 Sharpe>=0.50 DD<=0.35 excess>0; WF 3-fold overlay mean fold OOS>=0.50; CPCV-proxy overlay (4 blocks/6 paths, returns-level, no embargo, disclosed); verdict recorded via BARE preregister.py record (HONEST_ABANDON allowed and honorable)."
+kill_criteria: "Sleeve B reconstruction fails perm<=0.05 standalone (unverifiable sleeve, no blend); inter-sleeve rho >= 0.50 (no diversification, hypothesis dead) -> HONEST_ABANDON pre-freeze of blend backtest, blend retired to TABOO ledger; any Track 5 term fails on blend (incl. DD>35% or DSR<0.90 on lineage N, or perm/boot p>0.05); WF mean OOS<0.50; no silent overwrite, registry.json promotion only via BARE record tool path (inactive row on abandon, matching H14 precedent)."
+edge_gate_params:
+  track: high_exposure_momentum
+  primary_track: high_exposure_momentum
+  fallback_watch: tail_risk_sentinel
+  sharpe_min: 0.75
+  max_dd_max: 0.35
+  oos_min: 0.50
+  excess_min: 0.05
+  dsr_min: 0.90
+  tmin_min: 0.70
+  trips_min: 6
+  perm_p_max: 0.05
+  boot_p_max: 0.05
+  corr_proceed_max: 0.50
+  param_grid:
+    sleeve_A: [H11_frozen_vol63_mom252-21_gain0.5_monthly_all31]
+    sleeve_B: [tail_v3_frozen_VIX60_30_ATR3.0_volcap0.25_SPY_daily]
+    weight_rule: [risk_parity_inverse_trailing63d_vol_frozen_pre_backtest]
+  tried_combos_taboo:
+    - {combo: H6_189_21_28_quarterly, verdict: HONEST_ABANDON, source: cycle21_h6, sharpe: 1.1505, dd: 0.2285, dsr: 0.6456, perm: 0.645}
+    - {combo: H11_vol63_mom252-21_gain0.5_monthly, verdict: HONEST_ABANDON, source: cycle27_h11, sharpe: 1.2455, dd: 0.3098, dsr: 0.7369, perm: 0.295}
+    - {combo: tail_v3_VIX60_30_ATR3.0_volcap0.25, verdict: HONEST_ABANDON, source: v3_eval, sharpe: 1.114, dd: 0.25, dsr: 0.784, perm: 0.04}
+    - {combo: GA_bagged_tilt_ensemble_intra_family, verdict: HONEST_ABANDON, source: GA-impl, sharpe: 1.183, dd: 0.31, dsr: 0.68, perm: 0.51}
+    - {combo: H13_breadth_combo, verdict: HONEST_ABANDON, source: cycle29, sharpe: 0.886, dd: 0.3324, dsr: 0.3616, perm: 0.685}
+    - {combo: H14_H6_H11_50_50_weights_blend, verdict: HONEST_ABANDON, source: cycle37, sharpe: 1.214, dd: 0.2696, dsr: 0.7082, perm: 0.445, rho: 0.9609}
+  h15_params:
+    blend_level: returns
+    exec_delay: 1
+    fam_trials_N: lineage_cross_family_via_dsr_n_trials
+    weight_rule: "w_i proportional to 1/mean(rolling63d vol of sleeve i net returns); normalized; numeric values frozen in candidate spec before prereg freeze; any post-hoc tuning voids prereg"
+  cost_model: "tiered W5 per sleeve (equities 5-7bps slippage + 2.5bp commission, vol_scalar=rolling_std(20)/median_60 scale 2 cap 2, fallback 7.5bps): sleeve A via evolve_real._rotation_result lineage on panel weights; sleeve B via H1 lineage (_tiered_cost_bps on SPY turnover); blend at returns level sums sleeve nets (each sleeve trades separately, no cross-sleeve netting claimed); T+1 via shift(1)+ffill; NaN-init before ffill"
+  benchmarks: ["SPY identical window", "WF 3-fold (frozen params)", "CPCV-proxy 4 blocks/6 paths returns-level", "blend-schedule circular-shift perm K=200 (lineage)", "stationary bootstrap block21 (lineage)"]
+dedup: "Registry READ ONLY (engine-owned; BARE record tool path only, H14 precedent). TABOO check: no new VIX-grid search (tail_v3 params reused FROZEN as blend component only, not re-searched — same precedent as H14's frozen inv-vol-tilt reuse); no SMA-ladder; no cash de-risk as standalone (sleeve B flat states are frozen component behavior inside a tmin>=0.70 blend, not a new de-risk rule); no formation rotation re-pick (H6 NOT used); no per-name SMA own-trend; no breakout-persistence; standalone inv-vol tilt NOT promoted (H11 reused frozen as component only); no dual-trend regime; no bagged-tilt (GA intra-family differs from H15 inter-family momentum+defensive blend); no H13 breadth combo; no H14 50/50 correlated momentum-momentum blend (that exact combo is taboo, this is momentum+defensive)."

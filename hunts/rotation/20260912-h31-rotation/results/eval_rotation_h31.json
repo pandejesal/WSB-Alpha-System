@@ -1,0 +1,224 @@
+{
+  "id": "rotation_h31",
+  "family": "high_exposure_momentum",
+  "params": {
+    "calm_lookback": 252,
+    "calm_skip": 21,
+    "calm_decile": 0.1,
+    "calm_top_n": 4,
+    "calm_slots": 5,
+    "fill_asset": "SPY",
+    "calm_vol_target_ann": 0.15,
+    "calm_vol_lookback": 63,
+    "calm_scale_min": 0.5,
+    "calm_scale_max": 1.0,
+    "port_vol_target_ann": 0.15,
+    "port_vol_lookback": 63,
+    "port_scale_min": 0.5,
+    "port_scale_max": 1.0,
+    "stress_sma_slow": 200,
+    "stress_trigger_60d": -0.08,
+    "stress_beta_lookback": 252,
+    "stress_k": 4,
+    "disp_fast": 63,
+    "disp_slow": 252,
+    "deep_r60": -0.15,
+    "shallow_stress_w": 0.5,
+    "shallow_calm_w": 0.5,
+    "defensive_sleeve": [
+      "TLT",
+      "GLD",
+      "SLV",
+      "HYG",
+      "UUP"
+    ],
+    "fam_trials_N": 62,
+    "h30_exact": true,
+    "exit_delay_trading_days": 0,
+    "dispersion_entry_filter": "trailing-63d mean > trailing-252d median at trigger close, entries-only",
+    "conviction_sizing": "deep r60<-0.15 full stress 1/K; shallow half stress 0.5/K + half calm 0.5x, frozen ex-ante",
+    "portfolio_overlay": "deleverage-only 15% [0.5,1.0] trailing-63d"
+  },
+  "metrics": {
+    "sharpe": 1.5921324262933203,
+    "cagr": 0.2608683610880742,
+    "max_dd": 0.2079556799474469,
+    "oos_sharpe": 1.7295997065265327,
+    "excess": 233.99,
+    "tmin": 0.9995,
+    "dsr": 0.9432,
+    "dsr_fam_N62": 0.978,
+    "dsr_lineage": 0.9432,
+    "dsr_delta_vs_h29": 0.0375,
+    "trips": 12,
+    "trades": 12,
+    "perm_p": 0.075,
+    "boot_p": 0.0,
+    "n_bars": 1910,
+    "fam_trials": 62,
+    "annual_reselections_usable": 8,
+    "raw_stress_entries": 18,
+    "rotations_admitted": 14,
+    "rotations_filtered_out": 4,
+    "rotations_filtered_out_dates": [
+      "2023-01-19",
+      "2023-03-13",
+      "2023-03-16",
+      "2023-10-26"
+    ],
+    "rotations_admitted_usable": 14,
+    "deep_stress_episodes": 3,
+    "shallow_stress_episodes": 11,
+    "gated_stress_episodes": 14,
+    "deep_stress_days": 38,
+    "shallow_stress_days": 285,
+    "gated_episode_bounds": [
+      [
+        "2020-02-28",
+        "2020-03-02"
+      ],
+      [
+        "2020-03-04",
+        "2020-03-04"
+      ],
+      [
+        "2020-03-06",
+        "2020-05-26"
+      ],
+      [
+        "2022-01-24",
+        "2022-01-24"
+      ],
+      [
+        "2022-01-26",
+        "2022-01-28"
+      ],
+      [
+        "2022-02-14",
+        "2022-02-15"
+      ],
+      [
+        "2022-02-18",
+        "2022-03-18"
+      ],
+      [
+        "2022-04-12",
+        "2022-08-16"
+      ],
+      [
+        "2022-08-18",
+        "2022-11-30"
+      ],
+      [
+        "2022-12-06",
+        "2022-12-13"
+      ],
+      [
+        "2022-12-15",
+        "2023-01-11"
+      ],
+      [
+        "2025-03-11",
+        "2025-03-24"
+      ],
+      [
+        "2025-03-27",
+        "2025-05-12"
+      ],
+      [
+        "2026-03-23",
+        "2026-04-08"
+      ]
+    ],
+    "deep_crisis_r60": -0.15,
+    "gated_occupancy": 0.1691,
+    "occupancy_target": {
+      "calm": 1336,
+      "deep": 38,
+      "shallow": 285,
+      "warmup_spy": 251,
+      "n": 1910
+    },
+    "occupancy_executed": {
+      "calm_frac": 0.8309,
+      "stress_frac": 0.1691
+    },
+    "scale_stats": {
+      "calm_scale_mean": 0.5911,
+      "calm_scale_min": 0.5,
+      "calm_scale_max": 1.0,
+      "port_scale_mean": 0.8336,
+      "port_scale_min": 0.5,
+      "port_scale_max": 1.0,
+      "port_scale_frac_at_floor": 0.0424,
+      "port_scale_frac_at_cap": 0.2785,
+      "port_scale_calm_mean": 0.8492,
+      "port_scale_deep_mean": 0.6221,
+      "port_scale_shallow_mean": 0.775,
+      "scaled_gross_min": 0.3338,
+      "scaled_gross_max": 1.5868
+    },
+    "real_turnover_days": 1557,
+    "regime_coverage": {
+      "bull_sharpe": 2.2171,
+      "covid_sharpe": -1.5918,
+      "bear_sharpe": -1.1238,
+      "bull_2023_2024_sharpe": 2.3481,
+      "sideways_sharpe": -1.1238
+    },
+    "regime_warn": true
+  },
+  "tracks_cleared": [],
+  "tracks": {
+    "high_exposure_momentum": {
+      "passed": true,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": true,
+        "oos_min": true,
+        "excess_min": true,
+        "dsr_min": true,
+        "tmin_min": true
+      },
+      "archetype": "High time-in-market momentum / trend-following"
+    },
+    "tail_risk_sentinel_watch": {
+      "passed": true,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": true,
+        "oos_min": true,
+        "excess_min": true,
+        "dsr_min": true,
+        "trips_min": true
+      },
+      "archetype": "Asymmetric downside hedge / crisis alpha overlay"
+    }
+  },
+  "overlays": {
+    "wf_3fold_oos": [
+      1.8113,
+      1.1973,
+      1.7686
+    ],
+    "wf_mean_oos": 1.5924,
+    "wf_ok": true,
+    "cpcv_proxy_paths": [
+      1.1873,
+      2.1127,
+      1.8477,
+      1.3481,
+      1.069,
+      1.9758
+    ],
+    "cpcv_mean": 1.5901,
+    "cpcv_min": 1.069,
+    "cpcv_frac_pos": 1.0,
+    "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge"
+  },
+  "L1_pass": true,
+  "L2_Track5_pass": true,
+  "Track4_watch_pass": false,
+  "verdict": "HONEST_ABANDON",
+  "paper_only": true
+}

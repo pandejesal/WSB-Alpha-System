@@ -1,0 +1,71 @@
+{
+  "family": "sector_rotation_extended",
+  "id": "sector_mom_top2_ext16",
+  "cycle": 214,
+  "parent": "sector_mom_top2 (cycle213, sole-fail perm 0.09)",
+  "pre_registration_ref": "docs/data/cycle214_prereg_sector_mom_ext16.md",
+  "code_sha16": "b9c99fd75b0f15c7",
+  "panel": "alpaca extended-window sector names, 2016-01-04..2026-08-07",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.2196016529173663,
+    "cagr": 0.2916928652883195,
+    "max_dd": 0.30733398675717066,
+    "oos": 1.4616295440867906,
+    "trips": 43,
+    "trades": 86,
+    "excess": 1043.17,
+    "tmin": 0.9767,
+    "n_bars": 2663,
+    "names": 99,
+    "dsr": 0.9703,
+    "dsr_100": 0.9233,
+    "perm_p": 0.09,
+    "boot_p": 0.0,
+    "wf_status": "PASSED",
+    "wf_reason": "",
+    "check_tracks": [
+      "drawdown_warrior",
+      "conservative_timing",
+      "high_exposure_momentum",
+      "buy_hold_companion",
+      "statistical_rigor",
+      "absolute_return_focus",
+      "benchmark_parity"
+    ],
+    "params": {
+      "lookback": 126,
+      "skip": 21,
+      "top_sectors": 2,
+      "window": "2016+"
+    }
+  },
+  "wf": {
+    "status": "PASSED",
+    "average_metric": 1.5925850345482568,
+    "consistency_score": 1.1174667795680586,
+    "windows_tested": 38,
+    "positive_windows": 31,
+    "required_positive": 26,
+    "threshold": 0.4
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "perm_p 0.09 > 0.05 (IDENTICAL to 2019+ window: extra bears added nothing to null dispersion)"
+  ],
+  "gates_table": {
+    "G1": "1.22 PASS",
+    "G2": "0.307 PASS",
+    "G3": "1.46 PASS",
+    "G4": "43 PASS",
+    "G5_perm": "0.09 FAIL",
+    "G5_boot": "0.0 PASS",
+    "G5_SPY": "+1043 PASS",
+    "G5_dsr": "0.97 PASS",
+    "WF": "PASSED",
+    "tracks": "7 cleared"
+  },
+  "taboo_shape": "sector-momentum top-2 on extended 2016+ window (99-stock)"
+}

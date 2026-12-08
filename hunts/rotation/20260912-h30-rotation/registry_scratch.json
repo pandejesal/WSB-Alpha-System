@@ -1,0 +1,721 @@
+{
+  "strategies": [
+    {
+      "id": "wide_mom_top10",
+      "name": "Wide-panel MOM12-1 long top-10 (106stk Alpaca)",
+      "family": "wide_momentum",
+      "venue": "alpaca",
+      "spec_file": "tools/run_c173_wide_mom.py",
+      "gates_passed": "5/6",
+      "rank": 17,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data/cycle173_eval_wide_mom.json",
+      "metrics": {
+        "sharpe": 1.226,
+        "max_dd": 0.324,
+        "oos": 1.08,
+        "trips": 57,
+        "excess": 1326.85,
+        "perm_p": 0.115,
+        "wf_status": "PASSED",
+        "tracks_cleared": 0
+      },
+      "note": "cycle173: first wide test, one gate short (perm)"
+    },
+    {
+      "id": "wide_mom_absgate",
+      "name": "Wide MOM top-10 + absolute gate to SPY (106stk)",
+      "family": "wide_momentum",
+      "venue": "alpaca",
+      "spec_file": "tools/run_c178_wide_mom_absgate.py",
+      "gates_passed": "5/6",
+      "rank": 23,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data/cycle178_eval_wide_mom_absgate.json",
+      "metrics": {
+        "sharpe": 1.188,
+        "max_dd": 0.338,
+        "oos": 0.98,
+        "trips": 51,
+        "excess": 1021.14,
+        "perm_p": 0.115,
+        "wf_status": "PASSED",
+        "tracks_cleared": 0
+      },
+      "note": "cycle178: gate vacuous, perm identical to parent"
+    },
+    {
+      "id": "wide_mom_top5",
+      "name": "Wide MOM top-5 concentrated (106stk)",
+      "family": "wide_momentum",
+      "venue": "alpaca",
+      "spec_file": "tools/run_c175_wide_mom_top5.py",
+      "gates_passed": "4/6",
+      "rank": 20,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data/cycle175_eval_wide_mom_top5.json",
+      "metrics": {
+        "sharpe": 1.154,
+        "max_dd": 0.386,
+        "oos": 1.01,
+        "trips": 57,
+        "excess": 1884.92,
+        "perm_p": 0.125,
+        "wf_status": "PASSED",
+        "tracks_cleared": 0
+      },
+      "note": "cycle175: concentration hurt DD and perm"
+    },
+    {
+      "id": "wsb_sentiment_top3_vt",
+      "name": "WSB Sentiment Top-3 + vol-target 20pct overlay",
+      "family": "wsb_sentiment",
+      "venue": "alpaca",
+      "spec_file": "tools/run_c32_sentiment_vt.py",
+      "gates_passed": "4/5",
+      "rank": 12,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data/cycle32_eval_wsb_sentiment_vt.json",
+      "metrics": {
+        "sharpe": 1.13,
+        "max_dd": 0.289,
+        "oos": 0.93,
+        "trips": 1406,
+        "excess": 125.26,
+        "perm_p": 0.415,
+        "wf_status": "FAILED",
+        "tracks_cleared": 0
+      },
+      "note": "cycle32: fixed DD 50->29pct, 4 tracks cleared, killed by perm/WF"
+    },
+    {
+      "id": "wide_mom_zthresh",
+      "name": "Wide MOM z>1.0 threshold, SPY fallback (106stk)",
+      "family": "wide_momentum",
+      "venue": "alpaca",
+      "spec_file": "tools/run_c181_wide_mom_zthresh.py",
+      "gates_passed": "4/6",
+      "rank": 26,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data/cycle181_eval_wide_mom_zthresh.json",
+      "metrics": {
+        "sharpe": 1.125,
+        "max_dd": 0.368,
+        "oos": 0.96,
+        "trips": 58,
+        "excess": 824.97,
+        "perm_p": 0.125,
+        "wf_status": "PASSED",
+        "tracks_cleared": 0
+      },
+      "note": "cycle181: fallback never bound; top-13 ~= top-10 but worse"
+    },
+    {
+      "id": "ens3_mom_rev_lv",
+      "name": "Ensemble MOM5+REV5+LV5 thirds (106stk)",
+      "family": "ensemble_3sleeve",
+      "venue": "alpaca",
+      "spec_file": "tools/run_c182_ens3.py",
+      "gates_passed": "3/6",
+      "rank": 27,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data/cycle182_eval_ens3.json",
+      "metrics": {
+        "sharpe": 1.111,
+        "max_dd": 0.385,
+        "oos": 0.93,
+        "trips": 58,
+        "excess": 431.72,
+        "perm_p": 0.185,
+        "wf_status": "FAILED",
+        "tracks_cleared": 0
+      },
+      "note": "cycle182: last preregistered idea fails 3 gates"
+    },
+    {
+      "id": "wide_mom_overlap3",
+      "name": "Wide MOM top-10 overlapping 3M cohorts (106stk)",
+      "family": "wide_momentum",
+      "venue": "alpaca",
+      "spec_file": "tools/run_c180_wide_mom_overlap.py",
+      "gates_passed": "4/6",
+      "rank": 25,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data/cycle180_eval_wide_mom_overlap.json",
+      "metrics": {
+        "sharpe": 1.088,
+        "max_dd": 0.373,
+        "oos": 0.92,
+        "trips": 58,
+        "excess": 666.78,
+        "perm_p": 0.14,
+        "wf_status": "PASSED",
+        "tracks_cleared": 0
+      },
+      "note": "cycle180: forced holds breach DD; perm worse"
+    },
+    {
+      "id": "wide_mom_top10_qf",
+      "name": "Wide MOM top-10 + vol quality filter (106stk)",
+      "family": "wide_momentum",
+      "venue": "alpaca",
+      "spec_file": "tools/run_c174_wide_mom_qf.py",
+      "gates_passed": "5/6",
+      "rank": 19,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data/cycle174_eval_wide_mom_qf.json",
+      "metrics": {
+        "sharpe": 1.087,
+        "max_dd": 0.328,
+        "oos": 1.32,
+        "trips": 58,
+        "excess": 493.95,
+        "perm_p": 0.14,
+        "wf_status": "PASSED",
+        "tracks_cleared": 0
+      },
+      "note": "cycle174: filter backfired (perm worse, Sharpe weaker); asymmetry thesis refuted"
+    },
+    {
+      "id": "wide_mom_fast63",
+      "name": "Wide MOM fast 63d/skip10 top-10 (106stk)",
+      "family": "wide_momentum",
+      "venue": "alpaca",
+      "spec_file": "tools/run_c177_wide_mom_fast.py",
+      "gates_passed": "4/6",
+      "rank": 22,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data/cycle177_eval_wide_mom_fast.json",
+      "metrics": {
+        "sharpe": 1.046,
+        "max_dd": 0.397,
+        "oos": 1.18,
+        "trips": 58,
+        "excess": 608.84,
+        "perm_p": 0.17,
+        "wf_status": "FAILED",
+        "tracks_cleared": 0
+      },
+      "note": "cycle177: speed never engaged; DD breach + perm worse"
+    },
+    {
+      "id": "wide_mom_weekly",
+      "name": "Wide MOM top-10 weekly rebalance (106stk)",
+      "family": "wide_momentum",
+      "venue": "alpaca",
+      "spec_file": "tools/run_c179_wide_mom_weekly.py",
+      "gates_passed": "4/6",
+      "rank": 24,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data/cycle179_eval_wide_mom_weekly.json",
+      "metrics": {
+        "sharpe": 1.03,
+        "max_dd": 0.405,
+        "oos": 0.91,
+        "trips": 346,
+        "excess": 697.47,
+        "perm_p": 0.165,
+        "wf_status": "PASSED",
+        "tracks_cleared": 0
+      },
+      "note": "cycle179: rotation sped (346 trips) but perm worse; whipsaw DD breach"
+    },
+    {
+      "id": "wide_mom_sharpe_rank",
+      "name": "Wide MOM Sharpe-ranked top-10 (106stk)",
+      "family": "wide_momentum",
+      "venue": "alpaca",
+      "spec_file": "tools/run_c176_wide_mom_sr.py",
+      "gates_passed": "5/6",
+      "rank": 21,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data/cycle176_eval_wide_mom_sr.json",
+      "metrics": {
+        "sharpe": 1.021,
+        "max_dd": 0.323,
+        "oos": 1.13,
+        "trips": 58,
+        "excess": 302.57,
+        "perm_p": 0.205,
+        "wf_status": "PASSED",
+        "tracks_cleared": 0
+      },
+      "note": "cycle176: smooth picks help nulls match; refuted"
+    },
+    {
+      "id": "wsb_sentiment_top3",
+      "name": "WSB Sentiment Top-3 monthly rotation (9 mega-caps, 63d sentiment rank)",
+      "family": "wsb_sentiment",
+      "venue": "alpaca",
+      "spec_file": "tools/run_c31_sentiment.py",
+      "gates_passed": "3/5",
+      "rank": 11,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data/cycle31_eval_wsb_sentiment.json",
+      "metrics": {
+        "sharpe": 1.015,
+        "max_dd": 0.503,
+        "oos": 0.88,
+        "trips": 49,
+        "excess": 465.48,
+        "perm_p": 0.44,
+        "wf_status": "FAILED",
+        "tracks_cleared": 0
+      },
+      "note": "cycle31 NEW family: first to beat SPY (+465) with Sharpe>1, killed by DD50%/perm/WF"
+    },
+    {
+      "id": "xasset_mom_top2",
+      "name": "X-asset MOM12-1 long top-2 (SPY/QQQ/BTC/ETH)",
+      "family": "xasset_momentum",
+      "venue": "alpaca",
+      "spec_file": "tools/run_c34_xasset_mom.py",
+      "gates_passed": "3/5",
+      "rank": 14,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data/cycle34_eval_xasset_mom.json",
+      "metrics": {
+        "sharpe": 0.84,
+        "max_dd": 0.627,
+        "oos": -0.06,
+        "trips": 22,
+        "excess": 693.39,
+        "perm_p": 0.485,
+        "wf_status": "FAILED",
+        "tracks_cleared": 0
+      },
+      "note": "cycle34: non-equity direction tried; concentration+OOS kill it"
+    },
+    {
+      "id": "stress_defensive_cond",
+      "name": "Stress-conditional SPY/lowvol-top5 rotation",
+      "family": "stress_conditional",
+      "venue": "alpaca",
+      "spec_file": "tools/run_c35_stress_def.py",
+      "gates_passed": "4/5",
+      "rank": 15,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data/cycle35_eval_stress_defensive.json",
+      "metrics": {
+        "sharpe": 0.82,
+        "max_dd": 0.329,
+        "oos": 1.01,
+        "trips": 88,
+        "excess": -76.26,
+        "perm_p": 0.84,
+        "wf_status": "FAILED",
+        "tracks_cleared": 0
+      },
+      "note": "cycle35: 4 gates pass, killed by excess+perm"
+    },
+    {
+      "id": "factor_momentum_top3",
+      "name": "Factor Momentum Top-3 (Gupta-Kelly style, long-only, W11 rehab)",
+      "family": "factor_momentum",
+      "venue": "alpaca",
+      "spec_file": "strategies/factor_momentum_top3.yaml",
+      "gates_passed": "0/5",
+      "rank": 10,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data/cycle30_eval_verify_factormomentum.json",
+      "metrics": {
+        "sharpe": 0.5425,
+        "max_dd": 0.2349,
+        "oos": 0.5283,
+        "trips": 57,
+        "excess": -158.13,
+        "perm_p": 0.82,
+        "wf_status": "FAILED",
+        "tracks_cleared": 0
+      },
+      "note": "cycle30: recorded 1.27 claim irreproducible under current tree; fresh run fails G1/G5perm/G5excess/WF"
+    },
+    {
+      "id": "dist_pairs_top5",
+      "name": "Distance pairs top-5 (12m form/6m trade, Gatev)",
+      "family": "statarb_pairs",
+      "venue": "alpaca",
+      "spec_file": "tools/run_c36_dist_pairs.py",
+      "gates_passed": "2/5",
+      "rank": 16,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data/cycle36_eval_dist_pairs.json",
+      "metrics": {
+        "sharpe": 0.27,
+        "max_dd": 0.027,
+        "oos": -0.39,
+        "trips": 131,
+        "excess": -243.32,
+        "perm_p": 0.08,
+        "wf_status": "FAILED",
+        "tracks_cleared": 0
+      },
+      "note": "cycle36: last untried axis; flat after costs"
+    },
+    {
+      "id": "mom_ls_30stk",
+      "name": "MOM 12-1 long-top3/short-bottom3 (30stk, gross 1.0)",
+      "family": "momentum_longshort",
+      "venue": "alpaca",
+      "spec_file": "tools/run_c33_mom_ls.py",
+      "gates_passed": "2/5",
+      "rank": 13,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data/cycle33_eval_mom_ls.json",
+      "metrics": {
+        "sharpe": 0.26,
+        "max_dd": 0.326,
+        "oos": 0.13,
+        "trips": 57,
+        "excess": -217,
+        "perm_p": 0.495,
+        "wf_status": "FAILED",
+        "tracks_cleared": 0
+      },
+      "note": "cycle33: first short-leg test; no edge, perm methodology validated"
+    },
+    {
+      "id": "us_momentum_top5",
+      "name": "US Cross-Sectional Momentum Top-5 (no regime filter)",
+      "family": "momentum",
+      "venue": "alpaca",
+      "spec_file": "strategies/us_momentum_top5.yaml",
+      "gates_passed": "5/5",
+      "rank": 1,
+      "status": "ported",
+      "ported_at": "2026-08-16",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "spy_sma200",
+      "name": "SPY SMA-200 Trend Timing",
+      "family": "trend",
+      "venue": "alpaca",
+      "spec_file": "strategies/spy_sma200.yaml",
+      "gates_passed": "4/5",
+      "rank": 2,
+      "status": "ported",
+      "ported_at": "2026-08-16",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "spy_rsi2",
+      "name": "SPY RSI(2) Mean Reversion (buy-the-dip)",
+      "family": "mean_reversion",
+      "venue": "alpaca",
+      "spec_file": "strategies/spy_rsi2.yaml",
+      "gates_passed": "4/5",
+      "rank": 3,
+      "status": "ported",
+      "ported_at": "2026-08-16",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "btc_vol_target_sma100",
+      "name": "BTC Vol-Targeting (30% annualized) with SMA(100) Regime Gate",
+      "family": "vol_targeting",
+      "venue": "alpaca",
+      "spec_file": "strategies/btc_vol_target_sma100.yaml",
+      "gates_passed": "4/5",
+      "rank": 4,
+      "status": "ported",
+      "ported_at": "2026-08-16",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "dual_momentum",
+      "name": "Dual Momentum SPY/QQQ with AGG as cash",
+      "family": "momentum",
+      "venue": "alpaca",
+      "spec_file": "strategies/dual_momentum.yaml",
+      "gates_passed": "3/5",
+      "rank": 5,
+      "status": "inactive",
+      "ported_at": "2026-08-16",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "us_lowvol_top30",
+      "name": "US Low-Volatility Top-30 (recent-calm)",
+      "family": "low_vol",
+      "venue": "alpaca",
+      "spec_file": "strategies/us_lowvol_top30.yaml",
+      "gates_passed": "5/5",
+      "rank": 6,
+      "status": "ported",
+      "ported_at": "2026-08-18",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "us_pead_top5",
+      "name": "US PEAD Top-5",
+      "family": "event_driven",
+      "venue": "alpaca",
+      "spec_file": "strategies/us_pead_top5.yaml",
+      "gates_passed": "5/5",
+      "rank": 7,
+      "status": "ported",
+      "ported_at": "2026-08-18",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "breakout_burst",
+      "name": "US Breakout Burst",
+      "family": "breakout_burst",
+      "venue": "alpaca",
+      "spec_file": "strategies/breakout_burst.yaml",
+      "gates_passed": "5/5",
+      "rank": 8,
+      "status": "ported",
+      "ported_at": "2026-08-18",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "breadth_timing_h13",
+      "name": "Breadth Timing H13 (two-signal combo: breadth-contrarian sizing x dispersion regime filter, SPY-only)",
+      "family": "breadth_timing",
+      "venue": "alpaca",
+      "spec_file": "hunts/breadth_timing/20260911-h13-breadth/candidates/breadth_timing_h13.yaml",
+      "gates_passed": "0/5",
+      "rank": 9,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data\\cycle29_eval_breadth_timing.json",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "ensemble_h14",
+      "name": "Ensemble H14 (frozen 50/50 weights blend: H6 quarterly rotation + H11 inv-vol tilt)",
+      "family": "ensemble",
+      "venue": "alpaca",
+      "spec_file": "hunts/ensemble/20260912-h14-ensemble/candidates/ensemble_h14.yaml",
+      "gates_passed": "0/5",
+      "rank": 18,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data\\cycle37_eval_ensemble.json",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "ensemble_h15",
+      "name": "Uncorrelated Ensemble H15 (H11 momentum + tail_v3 defensive, risk-parity returns blend)",
+      "family": "ensemble",
+      "venue": "alpaca",
+      "spec_file": "hunts/ensemble/20260912-h15-ensemble/candidates/ensemble_h15.yaml",
+      "gates_passed": "0/5",
+      "rank": 28,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data\\cycle183_eval_ensemble.json",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "spy_ltrend_h16",
+      "name": "SPY Long-Trend H16 (window 298, ledger-top reconstruction)",
+      "family": "spy_ltrend",
+      "venue": "alpaca",
+      "spec_file": "hunts/spy_ltrend/20260912-h16-ltrend/candidates/spy_ltrend_h16.yaml",
+      "gates_passed": "0/5",
+      "rank": 29,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data\\cycle184_eval_spy_ltrend.json",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "event_drift_h17",
+      "name": "Post-Jump Drift H17 (continuation, N=10, K=10, SPY-fill)",
+      "family": "event_drift",
+      "venue": "alpaca",
+      "spec_file": "hunts/event_drift/20260912-h17-drift/candidates/event_drift_h17.yaml",
+      "gates_passed": "0/5",
+      "rank": 30,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data\\cycle185_eval_event_drift.json",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "event_drift_h18",
+      "name": "Post-Jump Drift H18 (continuation, z>=2.5, N=10, K=20, SPY-fill)",
+      "family": "event_drift",
+      "venue": "alpaca",
+      "spec_file": "hunts/event_drift/20260912-h18-drift/candidates/event_drift_h18.yaml",
+      "gates_passed": "0/5",
+      "rank": 31,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data\\cycle186_eval_event_drift.json",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "event_drift_h19",
+      "name": "Post-Jump Drift H19 (long-short, |z|>=2.5, N=10, K=20/side, beta-hedged, SPY residual)",
+      "family": "event_drift",
+      "venue": "alpaca",
+      "spec_file": "hunts/event_drift/20260912-h19-drift/candidates/event_drift_h19.yaml",
+      "gates_passed": "0/5",
+      "rank": 32,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data\\cycle187_eval_event_drift.json",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "event_drift_h20",
+      "name": "Post-Jump Slow Drift H20 (continuation, z>=2.5, N=21, K=20, SPY-fill)",
+      "family": "event_drift",
+      "venue": "alpaca",
+      "spec_file": "hunts/event_drift/20260912-h20-drift/candidates/event_drift_h20.yaml",
+      "gates_passed": "0/5",
+      "rank": 33,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data\\cycle188_eval_event_drift.json",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "event_drift_h21",
+      "name": "Post-Jump Slow Drift x Dispersion-Regime H21 (z>=2.5, N=21, K=20, high-disp only, SPY-fill)",
+      "family": "event_drift",
+      "venue": "alpaca",
+      "spec_file": "hunts/event_drift/20260912-h21-drift/candidates/event_drift_h21.yaml",
+      "gates_passed": "0/5",
+      "rank": 34,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data\\cycle189_eval_event_drift.json",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "ensemble_h22",
+      "name": "Drift-Tilt Blend H22 (H20 slow drift + H11 inv-vol tilt, risk-parity returns blend)",
+      "family": "ensemble",
+      "venue": "alpaca",
+      "spec_file": "hunts/ensemble/20260912-h22-blend/candidates/ensemble_h22.yaml",
+      "gates_passed": "0/5",
+      "rank": 35,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data\\cycle190_eval_ensemble.json",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "persist_h23",
+      "name": "Persistence H23 (12-1 annual top-decile, SPY slot-fill, always-invested)",
+      "family": "high_exposure_momentum",
+      "venue": "alpaca",
+      "spec_file": "hunts/persistence/20260912-h23-persist/candidates/persist_h23.yaml",
+      "gates_passed": "0/5",
+      "rank": 36,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data\\cycle191_eval_high_exposure_momentum.json",
+      "metrics": {
+        "tracks_cleared": 0
+      }
+    },
+    {
+      "id": "persist_h24",
+      "name": "Persistence H24 (12-1 annual top-decile, SPY slot-fill, deleverage-only vol-target 15% [0.5,1.0])",
+      "family": "high_exposure_momentum",
+      "venue": "alpaca",
+      "spec_file": "hunts/persistence/20260912-h24-persist/candidates/persist_h24.yaml",
+      "gates_passed": "0/5",
+      "rank": 37,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data\\cycle192_eval_high_exposure_momentum.json"
+    },
+    {
+      "id": "rotation_h29",
+      "name": "Rotation H29 (H28-exact rotation x 21d exit-delay: minimum 21 trading days stress persistence after gated exit, always-invested)",
+      "family": "high_exposure_momentum",
+      "venue": "alpaca",
+      "spec_file": "hunts/rotation/20260912-h29-rotation/candidates/rotation_h29.yaml",
+      "gates_passed": "0/5",
+      "rank": 38,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data\\cycle197_eval_high_exposure_momentum.json"
+    },
+    {
+      "id": "rotation_h30",
+      "name": "Rotation H30 (H29-exact rotation minus exit-delay x conviction-weighted stress sizing: deep -15% full stress / shallow half stress + half calm, always-invested)",
+      "family": "high_exposure_momentum",
+      "venue": "alpaca",
+      "spec_file": "hunts/rotation/20260912-h30-rotation/candidates/rotation_h30.yaml",
+      "gates_passed": "0/5",
+      "rank": 39,
+      "status": "inactive",
+      "verdict": "HONEST_ABANDON",
+      "eval_file": "docs/data\\cycle198_eval_high_exposure_momentum.json"
+    }
+  ],
+  "portfolio": {
+    "id": "flagship_portfolio_v1",
+    "spec_file": "strategies/flagship_portfolio_v1.yaml",
+    "allocation": "inverse_volatility_12m",
+    "status": "ported"
+  },
+  "generations": {
+    "last_prune": "2026-09-12T18:52:18.026281+00:00",
+    "alive": 36,
+    "retired": 0,
+    "purged_stub": 0,
+    "keep_top": 25
+  }
+}

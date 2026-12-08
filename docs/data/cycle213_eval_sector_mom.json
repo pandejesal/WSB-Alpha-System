@@ -1,0 +1,68 @@
+{
+  "family": "sector_rotation",
+  "id": "sector_mom_top2",
+  "cycle": 213,
+  "parent": "wide_mom_sectneut (cycle189, opposite construction)",
+  "pre_registration_ref": "docs/data/cycle213_prereg_sector_mom.md",
+  "code_sha16": "e6c63870d5503ba2",
+  "panel": "alpaca sector-mapped, 2019-01-02..2026-08-07",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1",
+  "metrics": {
+    "sharpe": 1.3180986552278344,
+    "cagr": 0.3541273287663944,
+    "max_dd": 0.32183671719362034,
+    "oos": 1.5752809756115325,
+    "trips": 30,
+    "trades": 60,
+    "excess": 649.71,
+    "tmin": 0.9785,
+    "n_bars": 1910,
+    "names": 105,
+    "dsr": 0.9392,
+    "dsr_100": 0.8624,
+    "perm_p": 0.09,
+    "boot_p": 0.0,
+    "wf_status": "PASSED",
+    "wf_reason": "",
+    "check_tracks": [
+      "drawdown_warrior",
+      "conservative_timing",
+      "high_exposure_momentum",
+      "statistical_rigor",
+      "absolute_return_focus"
+    ],
+    "params": {
+      "lookback": 126,
+      "skip": 21,
+      "top_sectors": 2
+    }
+  },
+  "wf": {
+    "status": "PASSED",
+    "average_metric": 1.4681782661122351,
+    "consistency_score": 1.215863414941337,
+    "windows_tested": 26,
+    "positive_windows": 21,
+    "required_positive": 18,
+    "threshold": 0.4
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "perm_p 0.09 > 0.05 (sole failing gate; best MOM perm yet, still fails)"
+  ],
+  "gates_table": {
+    "G1": "1.318 PASS",
+    "G2": "0.322 PASS",
+    "G3": "1.575 PASS",
+    "G4": "30 PASS",
+    "G5_perm": "0.09 FAIL",
+    "G5_boot": "0.0 PASS",
+    "G5_SPY": "+650 PASS",
+    "G5_dsr": "0.94 PASS",
+    "WF": "PASSED",
+    "tracks": "5 cleared"
+  },
+  "taboo_shape": "sector-momentum top-2 sectors (105-stock, 7 sectors)"
+}

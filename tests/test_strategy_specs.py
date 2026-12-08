@@ -36,9 +36,18 @@ def test_registry_exists_and_matches_specs():
         spec_path = s.get("spec_file")
         if spec_path is not None:
             assert os.path.exists(spec_path), s["id"]
-            spec = load_yaml(spec_path)
-            # Specs use either `id` or legacy `strategy_name` as identity.
-            assert spec.get("id", spec.get("strategy_name")) == s["id"]
+            if spec_path.endswith((".yaml", ".yml")):
+                spec = load_yaml(spec_path)
+                # Specs use either `id` or legacy `strategy_name` as identity.
+                assert spec.get("id", spec.get("strategy_name")) == s["id"]
+            else:
+                # Inactive research prototypes reference their runner script
+                # as spec_file (no YAML spec was ever written for them).
+                # They must not be active: an active strategy needs a real spec.
+                assert spec_path.endswith(".py"), s["id"]
+                assert str(s.get("status", "")).lower() != "active", (
+                    f"{s['id']}: active strategy must have a YAML spec, not {spec_path}"
+                )
 
     gens = registry.get("generations")
     if gens is not None:

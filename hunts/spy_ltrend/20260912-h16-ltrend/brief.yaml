@@ -1,0 +1,49 @@
+family: spy_ltrend
+run_id: 20260912-h16-ltrend
+variant: spy_ltrend_h16_w298
+universe: "SPY single-name daily OHLCV 2019-01-02..2026-08-07 (market_data_2019_2026/ohlcv/SPY.csv, 1910 bars) via evolve_real.load_csv lineage; SPY identical-window twin for excess"
+hypothesis: "Ledger-top trial spy_ltrend w298 (GA-mined: sharpe ~1.095-1.101 / dd ~0.186-0.188, n=383 ledger rows at sharpe>=0.75; NEVER fully gated — no gatespec38 + WF + CPCV + perm/boot + DSR record exists) clears GATESPEC38 Track 5 high_exposure_momentum when honestly reconstructed from scratch: signal = 1[close_t > SMA_298(close)_t-1] with SMA shifted 1 bar (past-only, no lookahead), warmup 298 bars flat, T+1 execution via backtest shift(1), W5 tiered equity costs, identical-window SPY twin. Mechanism: a ~14-month trailing trend filter keeps time-in-market >= 0.70 while sidestepping protracted drawdowns, harvesting positive net excess vs buy-hold with Sharpe>=0.75 and DSR>=0.90 at honest selection-adjusted N."
+acceptance: "Signal reconstructed from scratch (NOT copied) and matches evolve_real.sig_spy_sma(SPY,298) semantics exactly; edge claim pre-registered via preregister freeze BEFORE any backtest and verified; YAML validates via strategy_registry.validate_spec(spec, filepath) 2-arg; full Track 5 conjunction sharpe>=0.75, maxDD<=0.35, oos>=0.50, excess>=+0.05pp, dsr>=0.90 (fail-closed min of lineage-N and selection-N=383), tmin>=0.70, trips>=6, perm_p<=0.05, boot_p<=0.05 (GATESPEC38 Track 5 high_exposure_momentum + H16 trips>=6 per task); WF 3-fold overlay mean fold OOS>=0.50; CPCV-proxy overlay (4 blocks/6 paths, returns-level, no embargo, disclosed); verdict recorded via BARE preregister.py record (HONEST_ABANDON allowed and honorable); independent rerun reproduces all metrics exactly."
+kill_criteria: "ANY Track 5 term fails (incl. excess<+0.05pp, tmin<0.70, dsr<0.90 at honest N, perm/boot p>0.05); WF mean OOS<0.50; reconstruction mismatch vs ledger semantics; duplicate found (fully-gated eval for exact spy_ltrend/298 combo) -> ABANDON as duplicate with pointer, no rerun. Fallback watch: report Track 4 tail_risk_sentinel terms (no promotion on Track 4 alone per task — watch only)."
+edge_gate_params:
+  track: high_exposure_momentum
+  primary_track: high_exposure_momentum
+  fallback_watch: tail_risk_sentinel
+  sharpe_min: 0.75
+  max_dd_max: 0.35
+  oos_min: 0.50
+  excess_min: 0.05
+  dsr_min: 0.90
+  tmin_min: 0.70
+  trips_min: 6
+  perm_p_max: 0.05
+  boot_p_max: 0.05
+  param_grid:
+    window: [298]
+  tried_combos_taboo:
+    - {combo: H1_VIX_grid, verdict: HONEST_ABANDON}
+    - {combo: H2_formation_252_21_8, verdict: HONEST_ABANDON, source: cycle18}
+    - {combo: H3_SMA_ladder, verdict: HONEST_ABANDON}
+    - {combo: H4_126_10_12_invvol_voltarget15, verdict: HONEST_ABANDON, source: cycle19}
+    - {combo: H5_cash_derisk, verdict: HONEST_ABANDON}
+    - {combo: H6_189_21_28_quarterly, verdict: HONEST_ABANDON, source: cycle21}
+    - {combo: H7_stress_trigger, verdict: HONEST_ABANDON}
+    - {combo: H8_own_trend_SMA50_200, verdict: HONEST_ABANDON, source: cycle23}
+    - {combo: H9_duration_metals, verdict: HONEST_ABANDON}
+    - {combo: H10_breakout252_confirm63, verdict: HONEST_ABANDON, source: cycle26}
+    - {combo: H11_vol63_mom252-21_gain0.5, verdict: HONEST_ABANDON, source: cycle27}
+    - {combo: H12_dual_trend_SMA200, verdict: HONEST_ABANDON, source: cycle28}
+    - {combo: GA_bagged_tilt_ensemble, verdict: HONEST_ABANDON, source: GA-impl}
+    - {combo: H13_breadth_combo, verdict: HONEST_ABANDON, source: cycle29}
+    - {combo: H14_H6_H11_blend, verdict: HONEST_ABANDON, source: cycle37}
+    - {combo: H15_H11_tailv3_blend, verdict: HONEST_ABANDON, source: cycle183}
+  h16_params:
+    window: 298
+    exec_delay: 1
+    warmup_bars: 298
+    fam_trials_N: honest_selection_N383_and_lineage
+    recon_source: "evolve_real.py sig_spy_sma lines 233-237 + run_family spy_ltrend branch lines 570-572 (read, not copied)"
+  cost_model: "tiered W5 equities via evolve_real.backtest lineage (5-7bps slippage + 2.5bp commission, vol_scalar=rolling_std(20)/median_60 scale 2 cap 2, fallback 7.5bps); T+1 via signal.shift(1); NaN-init signal frame, every bar assigned (warmup -> 0.0 flat), assert no NaN before backtest"
+  benchmarks: ["SPY identical window", "WF 3-fold frozen params", "CPCV-proxy 4 blocks/6 paths returns-level", "circular-shift perm K=200 lineage", "stationary bootstrap block21 lineage"]
+dedup: "Registry READ ONLY (engine-owned; BARE record tool path only). Searched docs/data/cycle*_eval* + cycle*_prereg* for spy_ltrend (zero hits) and for w298/298-window gated combos (only raw evolve_real_history.jsonl ledger rows: iters 21056/21349/29425/42075 sharpe 1.095-1.101 dd 0.186-0.188 excess -90..-92pp dsr 0.12-0.16 perm 0.05-0.055 — ledger rows are NOT gated evals); searched strategies/ registry specs (zero spy_ltrend rows); searched hunts/ (no spy_ltrend dir, no 298-window H-hunt). CONCLUSION: exact combo spy_ltrend/298 NEVER fully gated -> NOT a duplicate, proceed. NOTE: spy_sma/298 rows (promoted under old REAL-4/4 gate) share signal mechanics via the same sig_spy_sma code path but are a different family label under a retired gate, not a gatespec38 Track 5 eval — disclosed, not blocking."
+recon: "family=spy_ltrend window=298 signal=1[close>SMA298.shift1] warmup298flat T+1 W5-costs SPY-twin n=1910"

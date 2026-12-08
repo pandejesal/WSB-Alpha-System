@@ -103,10 +103,10 @@
     "total_trades": 373,
     "avg_holding_days": 9.040214477211796,
     "roic": 10.852246120064382,
-    "var_95": -0.009,
-    "var_99": -0.0098,
-    "cvar_95": -0.01,
-    "max_dd_duration": 0
+    "var_95": -0.003749999999999999,
+    "var_99": -0.00475,
+    "cvar_95": -0.005,
+    "max_dd_duration": 4
   },
   "quarterly_returns": [
     {

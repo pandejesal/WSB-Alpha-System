@@ -57,11 +57,11 @@ class AlpacaExecutor(BaseExecutor):
         self.broker = AlpacaBroker()
 
     def get_account_equity(self) -> float:
-        try:
-            return float(self.broker.get_account_balance().get('equity', 0.0))
-        except Exception as e:  # noqa: BLE001
-            logger.error(f"[Alpaca] Failed to get equity: {e}")
-            return 0.0
+        # Propagate rather than returning 0.0. Returning 0.0 on a fetch failure
+        # made "cannot read equity" indistinguishable from "equity is zero",
+        # and place_order below then computed max_allowed_risk = 0 and silently
+        # returned False - fail-safe by accident, with no diagnostic.
+        return float(self.broker.get_account_balance()['equity'])
 
     def execute_order(self, ticker: str, direction: str, quantity: float, price: float | None = None) -> bool:
         logger.info(f"[Alpaca] Executing {direction} order for {quantity} of {ticker}")
@@ -84,11 +84,8 @@ class CryptoExecutor(BaseExecutor):
         self.broker = CCXTBroker()
 
     def get_account_equity(self) -> float:
-        try:
-            return float(self.broker.get_account_balance().get('equity', 0.0))
-        except Exception as e:  # noqa: BLE001
-            logger.error(f"[Crypto] Failed to get equity: {e}")
-            return 0.0
+        # Propagate rather than returning 0.0 - see AlpacaExecutor.get_account_equity.
+        return float(self.broker.get_account_balance()['equity'])
 
     def execute_order(self, ticker: str, direction: str, quantity: float, price: float | None = None) -> bool:
         logger.info(f"[Crypto] Executing {direction} order for {quantity} of {ticker}")

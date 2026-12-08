@@ -52,9 +52,18 @@ class CCXTBroker(BaseBroker):
             raise ConnectionError("CCXT exchange not initialized.")
 
         balance = self.exchange.fetch_balance()
-        # For simplicity, assuming USD/USDT is the base currency
-        total_equity = balance.get('total', {}).get('USDT', config.trading.initial_capital)
-        free_cash = balance.get('free', {}).get('USDT', config.trading.initial_capital)
+        # For simplicity, assuming USD/USDT is the base currency.
+        # Fail closed: falling back to config.trading.initial_capital when the
+        # USDT key is absent fabricated a synthetic balance, so a downstream
+        # risk check could not distinguish "no money" from "could not read".
+        total_equity = balance.get('total', {}).get('USDT')
+        free_cash = balance.get('free', {}).get('USDT')
+        if total_equity is None or free_cash is None:
+            raise ConnectionError(
+                "CCXT balance response is missing the USDT 'total'/'free' keys - "
+                "refusing to substitute initial_capital. Raw keys: "
+                f"total={list(balance.get('total', {}).keys())[:10]}"
+            )
 
         return {
             'equity': float(total_equity),
@@ -79,7 +88,7 @@ class CCXTBroker(BaseBroker):
                 })
         return positions
 
-    def place_order(self, symbol: str, qty: float | None, side: str, order_type: str = 'market', stop_loss_price: float | None = None, reduce_only: bool = False) -> dict:
+    def place_order(self, symbol: str, qty: float | None, side: str, order_type: str = 'market', stop_loss_price: float | None = None, reduce_only: bool = False, client_order_id: str | None = None) -> dict:
         if not self.exchange:
             raise ConnectionError("CCXT exchange not initialized.")
 
@@ -91,6 +100,9 @@ class CCXTBroker(BaseBroker):
             params['stopPrice'] = stop_loss_price
         if reduce_only:
             params['reduceOnly'] = True
+        # Broker-side idempotency key (audit finding F4) where the venue supports it.
+        if client_order_id is not None:
+            params['clientOrderId'] = client_order_id
 
         try:
             order = self.exchange.create_order(

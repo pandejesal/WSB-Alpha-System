@@ -1,0 +1,559 @@
+{
+  "window": [
+    "2015-01-01",
+    "2018-12-31"
+  ],
+  "extended": {
+    "AAPL": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "ABBV": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "AEO": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "ALK": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "ALKS": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "AMC": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "AMD": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "AMG": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "AMZN": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "ANF": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "AOS": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "AVGO": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "BJRI": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "BKE": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "BOX": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "CAKE": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "CCL": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "COHR": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "COLM": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "COST": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "CRM": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "CROX": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "CSL": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "CVI": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "CVX": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "DBI": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "DECK": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "DIS": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "DOCU": {
+      "pre2019_bars": 170,
+      "first": "2018-04-27",
+      "total_bars": 2080
+    },
+    "DOV": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "DPZ": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "DRI": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "DXC": {
+      "pre2019_bars": 439,
+      "first": "2017-04-03",
+      "total_bars": 2349
+    },
+    "EAT": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "ENTG": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "EVR": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "EXEL": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "EXLS": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "FAST": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "FIVN": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "FORM": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "GOOGL": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "GPRO": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "GWW": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "HALO": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "HD": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "HLI": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "INCY": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "IONS": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "ITT": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "JBLU": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "JNJ": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "JPM": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "KMT": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "KO": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "LAZ": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "LII": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "LITE": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "LLY": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "M": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "MA": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "MANH": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "META": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "MIDD": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "MKSI": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "MSFT": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "MTDR": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "MUR": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "NBIX": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "NCLH": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "NFLX": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "NKE": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "NOK": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "NVDA": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "ORCL": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "PBF": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "PCRX": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "PEGA": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "PEP": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "PG": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "PJT": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "PLNT": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "PNR": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "PR": {
+      "pre2019_bars": 682,
+      "first": "2016-04-15",
+      "total_bars": 2592
+    },
+    "QQQ": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "SCI": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "SEIC": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "SHAK": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "SITE": {
+      "pre2019_bars": 663,
+      "first": "2016-05-12",
+      "total_bars": 2573
+    },
+    "SM": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "SPY": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "TER": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "TRIP": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "TSLA": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "TWLO": {
+      "pre2019_bars": 634,
+      "first": "2016-06-23",
+      "total_bars": 2544
+    },
+    "TXRH": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "UNH": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "URBN": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "UTHR": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "V": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "WING": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "WMT": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "WSO": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "WWW": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "XOM": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663
+    },
+    "YETI": {
+      "pre2019_bars": 44,
+      "first": "2018-10-25",
+      "total_bars": 1954
+    },
+    "BAC": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663,
+      "note": "retry after transient conn errors"
+    },
+    "BB": {
+      "pre2019_bars": 753,
+      "first": "2016-01-04",
+      "total_bars": 2663,
+      "note": "retry after transient conn errors"
+    }
+  },
+  "skipped": {
+    "BTC": "no pre-2019 bars",
+    "ETH": "no pre-2019 bars"
+  },
+  "overlap_mismatch": [],
+  "effective_window": "2016-01-04..2026-08-07 (Alpaca free-tier equity history starts 2016-01-04, not 2015)",
+  "crypto_limitation": "Alpaca crypto bars start 2021-01-01 (BTC/ETH panels cover 2021-08-2026 only); cycle34 xasset eval remains a yfinance-window (2019+) historical record",
+  "legacy_sp500_yfinance": "~450 S&P500 CSVs from original yfinance panel remain in ohlcv/ (2019+ only). EXCLUDED from Alpaca-only tests.",
+  "extended_window_universe_rule": "Extended-window (2016+) tests: use only universe.json tickers with first bar <= 2016-03-01."
+}

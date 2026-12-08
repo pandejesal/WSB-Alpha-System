@@ -3,7 +3,7 @@ name: "Tail Risk Sentinel v4 (VIX30/24 ATR2.5 vol0.20)"
 family: tail_risk_sentinel
 venue: alpaca
 universe: "SPY + 100-stock liquid large-cap panel with VIX proxy (market_data_2019_2026/ohlcv/^VIX.csv)"
-pre_registration_ref: "hunts/tail_risk_sentinel/20260911-h1-tail-sentinel/docs/data/H1_tail_risk_sentinel_v4_prereg.md"
+pre_registration_ref: "hunts/tail_risk_sentinel/20260911-h1-tail-sentinel/docs/data/cycle17_prereg_tail_risk_sentinel.md"
 gates_passed: "0/5"
 verdict: "HONEST_ABANDON"
 eval_records: "hunts/tail_risk_sentinel/20260911-h1-tail-sentinel/results/eval_tail_risk_sentinel_v4.json"

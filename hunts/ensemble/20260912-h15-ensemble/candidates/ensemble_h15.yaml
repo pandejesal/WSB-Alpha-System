@@ -1,0 +1,29 @@
+id: ensemble_h15
+name: "Uncorrelated Ensemble H15 (H11 momentum + tail_v3 defensive, risk-parity returns blend)"
+family: ensemble
+venue: alpaca
+universe: "31-symbol rotation_universe panel (sleeve A) + SPY single-name (sleeve B); daily OHLCV 2019-2026, identical-window intersection"
+pre_registration_ref: "docs/data/cycle38_prereg_ensemble.md"
+gates_passed: "0/5"
+verdict: "HONEST_ABANDON"
+eval_records: "hunts/ensemble/20260912-h15-ensemble/results/probe_h15.json"
+status: "paper"
+version: 1
+signal:
+  entry: "returns-level blend net = 0.4505*sleeveA_net + 0.5495*sleeveB_net (risk-parity from trailing-63d vol, frozen pre-backtest)"
+  exit: "N/A (continuous sleeves)"
+  sizing: "sleeve A gross ~1.0 panel tilt; sleeve B 0/1 SPY timing; weights frozen"
+  caps:
+    max_concurrent_positions: 32
+  rebalance: "sleeve A monthly / sleeve B daily / blend static"
+parameters:
+  sleeve_A: H11_frozen_vol63_mom252-21_gain0.5_monthly_all31
+  sleeve_B: tail_v3_frozen_VIX60_30_ATR3.0_volcap0.25_SPY_daily
+  weight_A: 0.4505
+  weight_B: 0.5495
+  weight_rule: risk_parity_inverse_trailing63d_vol_frozen_pre_backtest
+  blend_level: returns
+  exec_delay: 1
+  corr_proceed_max: 0.5
+  inter_sleeve_rho_measured: 0.6636
+  probe_decision: ABANDON

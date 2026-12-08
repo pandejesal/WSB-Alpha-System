@@ -1,0 +1,65 @@
+{
+  "family": "volume_neglect",
+  "id": "wide_neglect_lowvolratio",
+  "cycle": 198,
+  "parent": "none (virgin volume column)",
+  "pre_registration_ref": "docs/data/cycle198_prereg_wide_neglect.md",
+  "code_sha16": "a9db655fabc6ee54",
+  "panel": "alpaca 106-stock (QQQ excluded), 1910 bars",
+  "paper_only": true,
+  "cost_model": "tiered W5 T+1 (likely UNDERSTATES neglected-name slippage: disclosed fail-open)",
+  "metrics": {
+    "sharpe": 0.4492468436218812,
+    "cagr": 0.09017592520703754,
+    "max_dd": 0.5101717726593801,
+    "oos": 0.3977418613740407,
+    "trips": 56,
+    "trades": 112,
+    "excess": -153.05,
+    "tmin": 0.9565,
+    "n_bars": 1910,
+    "names": 106,
+    "dsr": 0.2013,
+    "dsr_100": 0.0978,
+    "perm_p": 0.865,
+    "boot_p": 0.145,
+    "wf_status": "FAILED",
+    "wf_reason": "consistency 3.3625 >= 1.5; positive 15/26 < 18 (2/3)",
+    "check_tracks": [],
+    "params": {
+      "vshort": 20,
+      "vlong": 63,
+      "top_n": 10
+    }
+  },
+  "wf": {
+    "status": "FAILED",
+    "average_metric": 0.6448668869343307,
+    "consistency_score": 3.3625287691489145,
+    "windows_tested": 26,
+    "positive_windows": 15,
+    "required_positive": 18,
+    "threshold": 0.4,
+    "reason": "consistency 3.3625 >= 1.5; positive 15/26 < 18 (2/3)"
+  },
+  "spy_baseline_same_window": true,
+  "verdict": "HONEST_ABANDON",
+  "abandon_reasons": [
+    "Sharpe 0.45 < 0.8",
+    "maxDD 0.51 (quiet names die quietly: neglected = dying)",
+    "OOS 0.40 < 0.5",
+    "excess -153",
+    "perm_p 0.865",
+    "WF FAILED"
+  ],
+  "gates_table": {
+    "G1": "0.45 FAIL",
+    "G2": "0.51 FAIL",
+    "G3": "0.40 FAIL",
+    "G4": "56 PASS",
+    "G5_perm": "0.865 FAIL",
+    "G5_SPY": "-153 FAIL",
+    "WF": "FAILED"
+  },
+  "taboo_shape": "wide neglected-firm low volume-ratio (106-stock)"
+}

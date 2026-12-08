@@ -1,0 +1,65 @@
+family: tail_risk_positive_excess
+venue: alpaca
+universe: "SPY + broad local panel market_data_2019_2026/ohlcv/*.csv (441 full-history names), daily OHLCV 2019-01-02..2026-08-07, T=1910 bars; local CSVs only"
+hypothesis: "Tail-risk sentinel with positive excess: SPY in calm, defensive-8 (lowest beta) in stress, but with positive carry component (dividend yield + term premium) that generates positive excess vs SPY while maintaining drawdown protection"
+mechanism: "Stress rotation to low-beta defensive sleeve avoids drawdowns; defensive sleeve selected for positive carry (TLT term premium, GLD inflation hedge, HYG credit spread, UUP dollar carry); positive carry generates excess vs SPY during calm periods"
+parameter_grid:
+  sma_slow: [200]
+  drawdown_trigger_60d: [-0.08, -0.10]
+  beta_lookback: [252]
+  defensive_k: [8]
+  selection: ["monthly_month_end"]
+  dd_cap_trigger_60d: [-0.10]
+  dd_cap_scale: [0.5]
+  exec_delay: [1]
+  defensive_sleeve: [["TLT", "GLD", "SLV", "HYG", "UUP", "IEF", "SHY", "VGIT"]]
+  dd_cap_choice: ["(c) looser -8% single-trigger + 0.5x INTO-leg cap on sleeve 60d DD>10%"]
+parameter_selection_rule: "max OOS Sharpe, then deflate for N trials via DSR"
+indicator_definitions:
+  stress_trigger: "SPY close < SMA200 OR trailing-60d return < -8% (past-only shift1)"
+  beta_rank: "trailing-252d beta vs SPY (lowest k selected)"
+  dd_cap: "sleeve equal-weight index trailing-60d DD > 10% -> scale INTO-leg to 0.5x"
+gate_thresholds:
+  G1_sharpe_min: 0.5
+  G2_max_dd: 0.35
+  G3_oos_sharpe_min: 0.5
+  G4_perm_p_max: 0.05
+  G5_wf_min: true
+  G6_excess_min: 0.0
+  G7_decay_sharpe_min: 0.5
+benchmark_definition: "SPY identical-window twin (1910 bars)"
+fee_model_spec:
+  commission: 0.0
+  slippage_bps: 5
+  vol_scalar_scale: 2
+  vol_scalar_cap: 2
+  settlement: "T+1"
+sample_split_rule:
+  is_start: "2019-01-02"
+  is_end: "2026-08-07"
+  oos_split: 0.3
+  wf_folds: 3
+  wf_purge: 21
+  wf_embargo: 21
+trial_count: 55
+multiple_testing_correction: "Benjamini-Hochberg FDR"
+permutation_details:
+  method: "circular_shift_entry_signals"
+  n_permutations: 200
+  block_size: 21
+walk_forward_windows:
+  n_folds: 3
+  purge: 21
+  embargo: 21
+  expanding: true
+data_version: "market_data_2019_2026_v1"
+universe_hash: "tail_risk_sentinel_v1"
+point_in_time_flag: true
+code_version: "git_sha_placeholder"
+seed: 7
+replication_instructions: "Run hunt_tail_sentinel_H9.py with expanded defensive sleeve"
+cost_sensitivity: [0.5, 1.0, 2.0]
+regime_notes: "Defensive sleeve carry (TLT term premium + GLD inflation hedge + HYG credit spread + UUP dollar carry) generates positive excess"
+known_limitations: "Defensive sleeve may correlate in crisis; carry can be negative in rising rate environment"
+next_steps: "If passes, test dynamic sleeve sizing; if fails, test carry-weighted defensive selection"
+parent_hunt: "tail_risk_sentinel_h9"

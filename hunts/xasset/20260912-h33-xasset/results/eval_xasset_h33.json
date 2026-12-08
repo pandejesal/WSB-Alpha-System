@@ -1,0 +1,104 @@
+{
+  "id": "xasset_h33",
+  "family": "xasset_momentum",
+  "params": {
+    "trend_sma": 200,
+    "vol_lookback": 63,
+    "legs": [
+      "SPY",
+      "TLT",
+      "GLD",
+      "HYG",
+      "UUP"
+    ],
+    "fam_trials_N": 1,
+    "rebalance": "monthly_month_end",
+    "exec_delay": 1,
+    "zero_pass_fallback": "equal_weight_all_5",
+    "warmup_fallback": "SPY_1"
+  },
+  "metrics": {
+    "sharpe": 1.1579683616537695,
+    "cagr": 0.08966497820571151,
+    "max_dd": 0.09627250608464484,
+    "oos_sharpe": 1.8017220677309274,
+    "excess": -153.74,
+    "tmin": 0.9995,
+    "dsr": 0.6531,
+    "dsr_fam_N1": 0.9993,
+    "dsr_lineage": 0.6531,
+    "trips": 12,
+    "trades": 12,
+    "perm_p": 0.17,
+    "boot_p": 0.0,
+    "n_bars": 1910,
+    "fam_trials": 1,
+    "rebalances": 80,
+    "zero_pass_fallbacks": 0,
+    "warmup_spy_rows": 272,
+    "leg_pass_counts": {
+      "SPY": 64,
+      "TLT": 33,
+      "GLD": 58,
+      "HYG": 63,
+      "UUP": 56
+    },
+    "real_turnover_days": 75,
+    "regime_coverage": {
+      "bull_sharpe": 2.2437,
+      "covid_sharpe": -0.7171,
+      "bear_sharpe": -0.0003,
+      "bull_2023_2024_sharpe": 1.1923,
+      "sideways_sharpe": -0.0003
+    },
+    "regime_warn": true,
+    "perm_n": 200,
+    "perm_method": "circular_shift lineage K=200 (rotation lineage via evolve_real)",
+    "strict_framework": "strict-2026-09-22",
+    "strict_missing": [
+      "oos_tstat (HAC)",
+      "cost_haircut (net/gross)",
+      "cpcv_signal_level+purge/embargo"
+    ]
+  },
+  "tracks_cleared": [],
+  "tracks": {
+    "high_exposure_momentum": {
+      "passed": false,
+      "terms": {
+        "sharpe_min": true,
+        "max_dd_max": true,
+        "oos_min": true,
+        "excess_min": false,
+        "dsr_min": false,
+        "tmin_min": true
+      },
+      "archetype": "High time-in-market momentum / trend-following"
+    }
+  },
+  "overlays": {
+    "wf_3fold_oos": [
+      1.5432,
+      0.278,
+      1.9579
+    ],
+    "wf_mean_oos": 1.2597,
+    "wf_ok": true,
+    "cpcv_proxy_paths": [
+      1.4267,
+      1.128,
+      1.5419,
+      0.6858,
+      1.2819,
+      0.8105
+    ],
+    "cpcv_mean": 1.1458,
+    "cpcv_min": 0.6858,
+    "cpcv_frac_pos": 1.0,
+    "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge"
+  },
+  "L1_pass": false,
+  "L2_Track5_pass": false,
+  "verdict": "HONEST_ABANDON",
+  "paper_only": true
+}

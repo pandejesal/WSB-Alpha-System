@@ -12,27 +12,27 @@
     "dd_floor": 0.5
   },
   "metrics": {
-    "sharpe": 1.1131156020719766,
-    "cagr": 0.2851564571269922,
-    "max_dd": 0.38866977958219523,
-    "oos_sharpe": 1.4794378853175747,
-    "excess": 324.1,
-    "tmin": 0.9785,
-    "dsr": 0.6067,
-    "dsr_fam_N54": 0.7747,
-    "dsr_lineage": 0.6067,
+    "sharpe": 1.296978920244733,
+    "cagr": 0.33570776909832833,
+    "max_dd": 0.40307707649615815,
+    "oos_sharpe": 1.7169005493587801,
+    "excess": 1678.41,
+    "tmin": 0.985,
+    "dsr": 0.9221,
+    "dsr_fam_N54": 0.9715,
+    "dsr_lineage": 0.9221,
     "trips": 12,
     "trades": 12,
-    "perm_p": 0.665,
+    "perm_p": 0.1,
     "boot_p": 0.0,
-    "n_bars": 1910,
+    "n_bars": 2663,
     "fam_trials": 54,
     "regime_coverage": {
-      "bull_sharpe": 1.3371,
-      "covid_sharpe": -0.2158,
-      "bear_sharpe": -0.5699,
-      "bull_2023_2024_sharpe": 2.4043,
-      "sideways_sharpe": -0.5699
+      "bull_sharpe": 2.4483,
+      "covid_sharpe": -0.3046,
+      "bear_sharpe": -0.5697,
+      "bull_2023_2024_sharpe": 2.404,
+      "sideways_sharpe": -0.5697
     },
     "regime_warn": true
   },
@@ -45,7 +45,7 @@
         "max_dd_max": false,
         "oos_min": true,
         "excess_min": true,
-        "dsr_min": false,
+        "dsr_min": true,
         "tmin_min": true
       },
       "archetype": "High time-in-market momentum / trend-following"
@@ -53,22 +53,22 @@
   },
   "overlays": {
     "wf_3fold_oos": [
-      1.1996,
-      0.7495,
-      1.5247
+      1.7484,
+      0.8205,
+      1.7449
     ],
-    "wf_mean_oos": 1.1579,
+    "wf_mean_oos": 1.4379,
     "wf_ok": true,
     "cpcv_proxy_paths": [
-      0.7395,
-      1.3362,
-      1.0342,
-      1.2331,
-      0.8501,
-      1.7785
+      1.4398,
+      1.3609,
+      1.8968,
+      0.9435,
+      1.2589,
+      1.1365
     ],
-    "cpcv_mean": 1.1619,
-    "cpcv_min": 0.7395,
+    "cpcv_mean": 1.3394,
+    "cpcv_min": 0.9435,
     "cpcv_frac_pos": 1.0,
     "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge"
   },

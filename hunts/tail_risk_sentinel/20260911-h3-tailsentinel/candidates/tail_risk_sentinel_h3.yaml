@@ -3,7 +3,7 @@ name: "Tail Risk Sentinel H3 (SMA50/100/200 graduated de-risk ladder, no VIX)"
 family: tail_risk_sentinel
 venue: alpaca
 universe: "SPY daily OHLCV 2019-2026 (market_data_2019_2026/ohlcv/SPY.csv, T=1910 bars)"
-pre_registration_ref: "hunts/tail_risk_sentinel/20260911-h3-tailsentinel/docs/data/H3_tail_risk_sentinel_h3_prereg.md"
+pre_registration_ref: "hunts/tail_risk_sentinel/20260911-h3-tailsentinel/docs/data/cycle1_prereg_tail_risk_sentinel.md"
 gates_passed: "0/5"
 verdict: "PENDING"
 eval_records: "hunts/tail_risk_sentinel/20260911-h3-tailsentinel/results/eval_tail_risk_sentinel_h3.json"

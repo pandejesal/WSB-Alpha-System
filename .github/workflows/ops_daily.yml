@@ -31,9 +31,13 @@ jobs:
           pip install yfinance pandas numpy pyyaml
 
       - name: Write Heartbeat
+        env:
+          PYTHONPATH: ${{ github.workspace }}
         run: python src/ops/heartbeat.py --job ops_daily
 
       - name: Run Daily Check Mode
+        env:
+          PYTHONPATH: ${{ github.workspace }}
         run: python -m src.ops.daily --mode check
 
       - name: Commit and Push Changes

@@ -8,27 +8,27 @@
     "vol_confirm": 1.2
   },
   "metrics": {
-    "sharpe": 0.9747056890997143,
-    "cagr": 0.5065902920027436,
-    "max_dd": 0.7938992491568132,
-    "oos_sharpe": 0.9143886814674922,
-    "excess": 1888.53,
-    "tmin": 0.9785,
-    "dsr": 0.4566,
-    "dsr_fam_N53": 0.6486,
-    "dsr_lineage": 0.4566,
+    "sharpe": 1.1031659337022364,
+    "cagr": 0.6022857149863976,
+    "max_dd": 0.7529177767101398,
+    "oos_sharpe": 0.8946933817568237,
+    "excess": 14122.15,
+    "tmin": 0.9767,
+    "dsr": 0.7858,
+    "dsr_fam_N53": 0.9002,
+    "dsr_lineage": 0.7858,
     "trips": 12,
     "trades": 12,
-    "perm_p": 0.82,
+    "perm_p": 0.615,
     "boot_p": 0.0,
-    "n_bars": 1910,
+    "n_bars": 2663,
     "fam_trials": 53,
     "regime_coverage": {
-      "bull_sharpe": 2.1776,
-      "covid_sharpe": -1.3476,
-      "bear_sharpe": -1.2325,
+      "bull_sharpe": 1.8822,
+      "covid_sharpe": -1.1845,
+      "bear_sharpe": -1.2326,
       "bull_2023_2024_sharpe": 1.795,
-      "sideways_sharpe": -1.2325
+      "sideways_sharpe": -1.2326
     },
     "regime_warn": true
   },
@@ -49,22 +49,22 @@
   },
   "overlays": {
     "wf_3fold_oos": [
-      1.3586,
-      0.6954,
-      0.8188
+      1.3472,
+      0.9079,
+      1.1343
     ],
-    "wf_mean_oos": 0.9576,
+    "wf_mean_oos": 1.1298,
     "wf_ok": true,
     "cpcv_proxy_paths": [
-      0.8166,
-      1.339,
-      1.1342,
-      0.7882,
-      0.536,
-      1.1373
+      1.4287,
+      1.1973,
+      1.3127,
+      0.9728,
+      1.0532,
+      0.7788
     ],
-    "cpcv_mean": 0.9585,
-    "cpcv_min": 0.536,
+    "cpcv_mean": 1.1239,
+    "cpcv_min": 0.7788,
     "cpcv_frac_pos": 1.0,
     "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge"
   },

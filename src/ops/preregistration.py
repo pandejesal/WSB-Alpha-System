@@ -52,6 +52,42 @@ def freeze_preregistration(spec_path: str, claim: str, cycle: int | None = None,
 
     spec_sha256 = _sha256_text(spec_content)
 
+    # Extract freeze-block fields from spec (enhanced schema).
+    # Verify-stable by construction: stamp RAW spec values with no defaults,
+    # so the record-time check (frozen vs current spec) compares identical
+    # derivations. Injected defaults (e.g. claim, {}) can never re-derive
+    # from the spec file and would fail every minimal-spec round-trip.
+    freeze_block = {
+        "spec_hash": spec_sha256,
+        "frozen_at": datetime.datetime.now().isoformat(),
+        "frozen_by": os.environ.get("USER", "unknown"),
+        "hypothesis": spec.get("hypothesis"),
+        "parameter_grid": spec.get("parameter_grid"),
+        "parameter_selection_rule": spec.get("parameter_selection_rule"),
+        "indicator_definitions": spec.get("indicator_definitions"),
+        "gate_thresholds": spec.get("gate_thresholds"),
+        "benchmark_definition": spec.get("benchmark_definition"),
+        "fee_model_spec": spec.get("fee_model_spec"),
+        "sample_split_rule": spec.get("sample_split_rule"),
+        "trial_count": spec.get("trial_count"),
+        "multiple_testing_correction": spec.get("multiple_testing_correction"),
+        "permutation_details": spec.get("permutation_details"),
+        "walk_forward_windows": spec.get("walk_forward_windows"),
+        "data_version": spec.get("data_version"),
+        "universe_hash": spec.get("universe_hash"),
+        "point_in_time_flag": spec.get("point_in_time_flag"),
+        "code_version": spec.get("code_version"),
+        "seed": spec.get("seed"),
+        "replication_instructions": spec.get("replication_instructions"),
+        "cost_sensitivity": spec.get("cost_sensitivity"),
+        "regime_notes": spec.get("regime_notes"),
+        "known_limitations": spec.get("known_limitations"),
+        "next_steps": spec.get("next_steps"),
+        "parent_hunt": spec.get("parent_hunt"),
+    }
+
+    freeze_block_yaml = yaml.dump(freeze_block, sort_keys=False, default_flow_style=False)
+
     doc_content = f"""# Pre-registration: {family}
 Cycle: {cycle}
 Date: {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
@@ -59,6 +95,11 @@ Spec-SHA256: {spec_sha256}
 
 ## Claim
 {claim}
+
+## Freeze Block (Machine-Checkable)
+```yaml
+{freeze_block_yaml}
+```
 
 ## Strategy Spec
 ```yaml
@@ -69,6 +110,11 @@ Spec-SHA256: {spec_sha256}
     with open(filepath, 'w') as f:
         f.write(doc_content)
 
+    # Also write freeze.json for machine consumption
+    freeze_json_path = filepath.replace('.md', '.json')
+    with open(freeze_json_path, 'w') as f:
+        json.dump(freeze_block, f, indent=2)
+
     return filepath
 
 def verify_prereg_freeze(spec, claim=None, cycle: int | None = None, docs_dir: str = "docs/data") -> str:
@@ -77,6 +123,7 @@ def verify_prereg_freeze(spec, claim=None, cycle: int | None = None, docs_dir: s
     Checks a freeze file exists for the spec (family + SHA-256 of the raw
     spec file) with matching SHA-256 BEFORE any evaluation is recorded.
     When ``claim`` is provided it must also equal the frozen claim.
+    Also verifies freeze-block fields match current spec.
 
     Exposed as a callable hook so the evolve promotion loop can import it
     later without this module calling into the loop. Raises
@@ -120,6 +167,36 @@ def verify_prereg_freeze(spec, claim=None, cycle: int | None = None, docs_dir: s
             f"spec hash mismatch for family {family} in cycle {cycle}: "
             f"current spec {spec_path} differs from frozen Spec-SHA256 — re-freeze before recording"
         )
+
+    # Verify freeze-block fields match current spec
+    freeze_block_match = re.search(r'## Freeze Block \(Machine-Checkable\)\n```yaml\n(.*?)\n```', prereg_content, re.DOTALL)
+    if freeze_block_match:
+        try:
+            frozen_block = yaml.safe_load(freeze_block_match.group(1))
+            current_spec = load_yaml_spec(spec_path)
+            
+            # Verify critical freeze-block fields
+            critical_fields = [
+                "hypothesis", "parameter_grid", "parameter_selection_rule",
+                "indicator_definitions", "gate_thresholds", "benchmark_definition",
+                "fee_model_spec", "sample_split_rule", "trial_count",
+                "multiple_testing_correction", "permutation_details",
+                "walk_forward_windows", "data_version", "universe_hash",
+                "point_in_time_flag", "code_version", "seed",
+                "replication_instructions", "cost_sensitivity",
+                "regime_notes", "known_limitations", "next_steps", "parent_hunt"
+            ]
+            
+            for field in critical_fields:
+                frozen_val = frozen_block.get(field)
+                current_val = current_spec.get(field)
+                if frozen_val != current_val:
+                    raise ValueError(
+                        f"freeze-block field '{field}' mismatch for family {family} in cycle {cycle}: "
+                        f"frozen={frozen_val} vs current={current_val} — re-freeze before recording"
+                    )
+        except yaml.YAMLError as e:
+            raise ValueError(f"freeze-block YAML parse error in {prereg_filepath}: {e}")
 
     if claim is not None:
         claim_match = re.search(r'## Claim\n(.*?)\n\n## Strategy Spec', prereg_content, re.DOTALL)

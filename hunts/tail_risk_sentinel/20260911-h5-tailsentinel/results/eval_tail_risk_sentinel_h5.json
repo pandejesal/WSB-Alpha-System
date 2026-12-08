@@ -10,18 +10,18 @@
     "exec_delay": 1
   },
   "metrics": {
-    "sharpe": 0.9930540000525908,
-    "cagr": 0.40221336438437416,
-    "max_dd": 0.5213535825748069,
-    "oos_sharpe": 1.3216527062689438,
-    "excess": 950.95,
-    "tmin": 0.9995,
-    "dsr": 0.6671,
-    "trips": 7,
-    "trades": 15,
-    "perm_p": 0.745,
+    "sharpe": 0.9261009464034843,
+    "cagr": 0.41007824098054324,
+    "max_dd": 0.6527896234751471,
+    "oos_sharpe": 1.273915264875553,
+    "excess": 3324.85,
+    "tmin": 0.9996,
+    "dsr": 0.7608,
+    "trips": 10,
+    "trades": 20,
+    "perm_p": 0.435,
     "boot_p": 0.0,
-    "n_bars": 1910,
+    "n_bars": 2663,
     "fam_trials": 53
   },
   "tracks_cleared": [],
@@ -33,7 +33,7 @@
         "max_dd_max": false,
         "oos_min": true,
         "excess_min": true,
-        "dsr_min": false,
+        "dsr_min": true,
         "trips_min": true
       },
       "archetype": "Asymmetric downside hedge / crisis alpha overlay"
@@ -45,7 +45,7 @@
         "max_dd_max": false,
         "oos_min": true,
         "excess_min": true,
-        "dsr_min": false,
+        "dsr_min": true,
         "trips_min": true
       },
       "archetype": "Low-exposure drawdown-avoidance timing"
@@ -53,22 +53,22 @@
   },
   "overlays": {
     "wf_3fold_oos": [
-      1.5268,
-      0.0636,
-      1.3986
+      1.346,
+      0.8499,
+      1.1305
     ],
-    "wf_mean_oos": 0.9963,
+    "wf_mean_oos": 1.1088,
     "wf_ok": true,
     "cpcv_proxy_paths": [
-      0.7021,
-      1.2874,
-      1.2453,
-      0.6913,
-      0.7638,
-      1.2382
+      1.1166,
+      0.2404,
+      1.2237,
+      0.6865,
+      1.4286,
+      0.8387
     ],
-    "cpcv_mean": 0.988,
-    "cpcv_min": 0.6913,
+    "cpcv_mean": 0.9224,
+    "cpcv_min": 0.2404,
     "cpcv_frac_pos": 1.0,
     "cpcv_disclosure": "returns-level proxy, 4 blocks/6 paths, no embargo/purge"
   },

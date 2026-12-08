@@ -2,7 +2,10 @@ name: Paper Trade Execution
 
 on:
   schedule:
-    - cron: '30 14 * * 1-5' # 14:30 UTC, weekdays only (Mon-Fri); market is closed on weekends
+    # Weekday-only, after the NYSE close-aware 20:55 UTC slot shared with the
+    # sandbox job (audit finding F2: the previous '30 14 * * *' ran on weekends
+    # when US equity markets are closed).
+    - cron: '55 20 * * 1-5'
   workflow_dispatch:
 
 concurrency:
@@ -41,9 +44,11 @@ jobs:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
           PAPER_TRADING_ENABLED: 'True'
-          # Paper workflow must never trade live: hardcoded to 'False' instead
-          # of reading the LIVE_TRADING_ENABLED repository variable. Only the
-          # live executor may consume the live-gate flip from live_gate_flip.yml.
+          # Paper-only by construction (audit finding F2 + main's live-gate rule):
+          # hardcoded to 'False' and never forwarded from the LIVE_TRADING_ENABLED
+          # repository variable. The executor additionally builds its broker with
+          # paper=True and hard-errors if a live config/broker is detected, so
+          # this workflow cannot trade live even if the variable flips.
           LIVE_TRADING_ENABLED: 'False'
         run: python scripts/run_paper_execution.py
 

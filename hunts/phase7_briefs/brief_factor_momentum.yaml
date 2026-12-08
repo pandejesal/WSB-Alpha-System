@@ -1,0 +1,66 @@
+family: factor_momentum_genuine
+venue: alpaca
+universe: "31-symbol rotation_universe panel (config/universe.json; SPY excluded from panel, identical-window twin benchmark only), daily OHLCV 2019-2026"
+hypothesis: "Factor-momentum with genuine edge: combining momentum (12-1), quality (ROE/ROA), and value (E/P) factors with regime-aware weighting captures persistent factor premiums; regime filter (SPY > SMA200) activates momentum, quality dominates in bear, value in recovery"
+mechanism: "Multi-factor model with regime-aware factor timing: momentum in bull, quality in bear, value in recovery; factor weights determined by regime probability (HMM on SPY returns); avoids factor crowding via permutation-gated factor selection"
+parameter_grid:
+  momentum_lookback: [126, 189, 252]
+  momentum_skip: [10, 21]
+  quality_metrics: [["ROE", "ROA", "gross_margin"]]
+  value_metrics: [["E/P", "B/P", "FCF/P"]]
+  regime_filter: ["SPY_SMA200", "HMM_2state", "VIX_regime"]
+  factor_weights: ["equal", "risk_parity", "IC_weighted"]
+  top_n: [10, 15, 20]
+  rebalance: ["monthly", "quarterly"]
+  fam_trials_N: [60]
+parameter_selection_rule: "max OOS Sharpe, then deflate for N trials via DSR"
+indicator_definitions:
+  momentum_factor: "12-1 cumulative return (skip 1m)"
+  quality_factor: "composite z-score of ROE, ROA, gross_margin"
+  value_factor: "composite z-score of E/P, B/P, FCF/P"
+  regime_prob: "HMM 2-state on SPY returns (bull/bear)"
+  factor_timing: "momentum weight = P(bull); quality weight = P(bear); value weight = P(recovery)"
+gate_thresholds:
+  G1_sharpe_min: 0.5
+  G2_max_dd: 0.35
+  G3_oos_sharpe_min: 0.5
+  G4_perm_p_max: 0.05
+  G5_wf_min: true
+  G6_excess_min: 0.0
+  G7_decay_sharpe_min: 0.5
+benchmark_definition: "SPY identical-window twin (1910 bars)"
+fee_model_spec:
+  commission: 0.0
+  slippage_bps: 5
+  vol_scalar_scale: 2
+  vol_scalar_cap: 2
+  settlement: "T+1"
+sample_split_rule:
+  is_start: "2019-01-02"
+  is_end: "2026-08-07"
+  oos_split: 0.3
+  wf_folds: 3
+  wf_purge: 21
+  wf_embargo: 21
+trial_count: 60
+multiple_testing_correction: "Benjamini-Hochberg FDR"
+permutation_details:
+  method: "circular_shift_entry_signals"
+  n_permutations: 200
+  block_size: 21
+walk_forward_windows:
+  n_folds: 3
+  purge: 21
+  embargo: 21
+  expanding: true
+data_version: "market_data_2019_2026_v1"
+universe_hash: "factor_momentum_v1"
+point_in_time_flag: true
+code_version: "git_sha_placeholder"
+seed: 7
+replication_instructions: "Run factor_engine.py with regime-aware factor timing"
+cost_sensitivity: [0.5, 1.0, 2.0]
+regime_notes: "Regime-aware factor timing avoids factor crowding; permutation gate ensures genuine factor timing"
+known_limitations: "Factor data requires point-in-time fundamentals; HMM regime detection adds complexity"
+next_steps: "If passes, test dynamic factor weighting; if fails, test single-factor timing"
+parent_hunt: "factor_momentum_top3"
