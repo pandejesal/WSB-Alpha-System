@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ops-runner
+  group: ops-state-writers
   cancel-in-progress: false
 
 jobs:

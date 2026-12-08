@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: docs-data-writers
@@ -40,13 +41,25 @@ jobs:
         run: |
           python -m src.research.self_improvement_agent
 
-      - name: Create Pull Request or Commit Change
+      - name: Create Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add src/backtest/run_historic_backtest.py self_improvement_log.md
-          if ! git diff-index --quiet HEAD; then
-            git commit -m "Self-Improvement: Applied proposed strategy change"
-            git pull --rebase --autostash origin main || (git checkout --theirs -- src/backtest/run_historic_backtest.py self_improvement_log.md && git add src/backtest/run_historic_backtest.py self_improvement_log.md && git rebase --continue)
-            git push origin main
+          if git diff-index --quiet HEAD; then
+            echo "No self-improvement changes to propose."
+            exit 0
           fi
+          branch="self-improve/${GITHUB_RUN_ID}"
+          git checkout -b "${branch}"
+          git commit -m "Self-Improvement: Applied proposed strategy change"
+          git push origin "${branch}"
+          gh pr create \
+            --base main \
+            --head "${branch}" \
+            --title "Self-Improvement: strategy change from run ${GITHUB_RUN_ID}" \
+            --body "Automated self-improvement run ${GITHUB_RUN_ID}: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+
+          Proposes a strategy parameter change produced by the bounded self-improvement agent. Review the diff before merging; nothing is pushed to main directly."
