@@ -10,6 +10,8 @@ Replicates core VectorBTEngine behavior:
 import numpy as np
 import pandas as pd
 
+from src.backtest.metrics import safe_sharpe
+
 
 def run_backtest(data: pd.DataFrame, strategy, init_cash: float = 100.0, fees: float = 0.001) -> dict:
     """
@@ -89,12 +91,9 @@ def run_backtest(data: pd.DataFrame, strategy, init_cash: float = 100.0, fees: f
     # Calculate metrics
     total_return = (equity[-1] / equity[0]) - 1
 
-    # Sharpe ratio (annualized, 252 trading days)
+    # Sharpe ratio (annualized, 252 trading days) via canonical metrics.
     daily_returns = strategy_returns[1:]
-    if len(daily_returns) > 1 and np.std(daily_returns) > 1e-12:
-        sharpe = (np.mean(daily_returns) / np.std(daily_returns)) * np.sqrt(252)
-    else:
-        sharpe = 0.0
+    sharpe = safe_sharpe(pd.Series(daily_returns))
 
     # Max drawdown
     peak = np.maximum.accumulate(equity)
@@ -161,10 +160,7 @@ def run_walk_forward(data: pd.DataFrame, strategy, train_window: int = 252, test
     total_return = (equity[-1] / equity[0]) - 1 if equity[0] != 0 else 0
 
     daily_rets = np.diff(equity) / equity[:-1]
-    if len(daily_rets) > 1 and np.std(daily_rets) > 1e-12:
-        sharpe = (np.mean(daily_rets) / np.std(daily_rets)) * np.sqrt(252)
-    else:
-        sharpe = 0.0
+    sharpe = safe_sharpe(pd.Series(daily_rets))
 
     peak = np.maximum.accumulate(equity)
     drawdown = (equity - peak) / peak

@@ -6,19 +6,9 @@ All scripts must import this; drift test asserts equivalence.
 
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
-
-def _safe_sharpe(returns: pd.Series) -> float:
-    try:
-        m = float(returns.mean())
-        s = float(returns.std())
-        if s == 0 or np.isnan(s):
-            return 0.0
-        return m / s * np.sqrt(252)
-    except Exception:
-        return 0.0
+from ..metrics import safe_sharpe
 
 
 def _cagr(eq: pd.Series) -> float:
@@ -64,7 +54,7 @@ def backtest(
         spy = spy_close.pct_change().fillna(0.0).reindex(net.index).fillna(0.0)
         excess = float((1 + net).prod() - (1 + spy).prod()) * 100 if n else 0.0
         out = {
-            "sharpe": float(_safe_sharpe(net)),
+            "sharpe": float(safe_sharpe(net)),
             "cagr": _cagr(eq),
             "max_dd": _max_dd(eq),
             "trades": int((turnover > 0).sum()),

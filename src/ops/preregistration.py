@@ -5,7 +5,7 @@ import os
 import re
 import shutil
 import threading
-from typing import Any, Dict, Optional
+from typing import Any
 
 import yaml
 
@@ -117,6 +117,13 @@ Spec-SHA256: {spec_sha256}
 
     return filepath
 
+
+def _extract_claim(prereg_content: str) -> str:
+    """Claim paragraph under '## Claim', terminated by the next H2 heading."""
+    m = re.search(r'## Claim\n(.*?)(?:\n\n## |\Z)', prereg_content, re.DOTALL)
+    return m.group(1).strip() if m else ""
+
+
 def verify_prereg_freeze(spec, claim=None, cycle: int | None = None, docs_dir: str = "docs/data") -> str:
     """Fail-closed pre-registration gate (B3a/G9 hot-path hook).
 
@@ -199,8 +206,7 @@ def verify_prereg_freeze(spec, claim=None, cycle: int | None = None, docs_dir: s
             raise ValueError(f"freeze-block YAML parse error in {prereg_filepath}: {e}")
 
     if claim is not None:
-        claim_match = re.search(r'## Claim\n(.*?)\n\n## Strategy Spec', prereg_content, re.DOTALL)
-        declared = claim_match.group(1).strip() if claim_match else ""
+        declared = _extract_claim(prereg_content)
         if declared != str(claim).strip():
             raise ValueError(
                 f"claim mismatch for family {family} in cycle {cycle}: "
@@ -225,8 +231,7 @@ def record_evaluation(spec_path: str, verdict: str, cycle: int | None = None, ev
     with open(prereg_filepath, 'r') as f:
         prereg_content = f.read()
 
-    claim_match = re.search(r'## Claim\n(.*?)\n\n## Strategy Spec', prereg_content, re.DOTALL)
-    declared_claim = claim_match.group(1).strip() if claim_match else ""
+    declared_claim = _extract_claim(prereg_content)
 
     # Generate spec fingerprint
     with open(spec_path, 'r') as f:

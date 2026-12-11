@@ -6,6 +6,8 @@ import pandas as pd
 import yfinance as yf
 from google.genai import types
 
+from src.backtest.metrics import safe_sharpe
+
 
 # ---------------------------------------------------------------------------
 # SKILL: Fetch Microstructure
@@ -213,10 +215,7 @@ def skill_run_sandbox_backtest(cvar_threshold: float, stop_loss_atr: float, take
 
         # Calculate Sharpe Ratio (simplified, assuming daily risk-free rate = 0)
         returns = np.diff(equity_curve) / equity_curve[:-1]
-        if np.std(returns) == 0:
-            sharpe = 0.0
-        else:
-            sharpe = np.mean(returns) / np.std(returns) * np.sqrt(252)
+        sharpe = safe_sharpe(returns, periods=252)
 
         # Calculate Max Drawdown
         peak = np.maximum.accumulate(equity_curve)

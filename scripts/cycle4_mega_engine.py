@@ -32,6 +32,8 @@ import pandas as pd
 from scipy.stats import norm
 from sklearn.ensemble import GradientBoostingRegressor
 
+from src.backtest.metrics import safe_sharpe
+
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(BASE, "scripts"))
 sys.path.insert(0, os.path.join(BASE, "src"))
@@ -357,7 +359,7 @@ def evaluate(fser, label):
     train_consistency = bool(train.mean() > 0)
     oos_median = float(oos.median()) if len(oos) else float("nan")
     oos_mean = float(oos.mean()) if len(oos) else float("nan")
-    oos_sharpe = float(oos.mean() / oos.std() * np.sqrt(52)) if len(oos) > 1 and oos.std() > 0 else float("nan")
+    oos_sharpe = safe_sharpe(oos, periods=52)
     eq = (1 + oos).cumprod()
     oos_maxdd = float((eq / eq.cummax() - 1).min()) if len(eq) else float("nan")
     n_years = len(oos) / 52.0

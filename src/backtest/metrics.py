@@ -2,15 +2,18 @@ import numpy as np
 import pandas as pd
 
 
+def _as_returns_series(returns_series) -> pd.Series:
+    if isinstance(returns_series, list) or not isinstance(returns_series, pd.Series):
+        returns_series = pd.Series(returns_series)
+    return returns_series.fillna(0)
+
+
 def safe_sharpe(returns_series, periods=252):
     """
     Computes Sharpe ratio safely, guarding against near-zero standard deviation
     which causes astronomical results.
     """
-    if isinstance(returns_series, list) or not isinstance(returns_series, pd.Series):
-        returns_series = pd.Series(returns_series)
-
-    returns_series = returns_series.fillna(0)
+    returns_series = _as_returns_series(returns_series)
 
     if len(returns_series) < 2:
         return 0.0
@@ -21,6 +24,7 @@ def safe_sharpe(returns_series, periods=252):
 
     mean = returns_series.mean()
     return float((mean / std) * np.sqrt(periods))
+
 
 def safe_sortino(returns_series, periods=252):
     """
@@ -41,6 +45,36 @@ def safe_sortino(returns_series, periods=252):
 
     mean = returns_series.mean()
     return float((mean / downside_std) * np.sqrt(periods))
+
+
+def max_drawdown(returns_series) -> float:
+    """Maximum drawdown of the compounded equity curve (<= 0, 0.0 if empty).
+
+    Single canonical implementation used by the research/reporting modules
+    (qlib_topk, incubation_manager, self_learning_agent).
+    """
+    returns_series = _as_returns_series(returns_series)
+    if returns_series.empty:
+        return 0.0
+    equity = (1 + returns_series).cumprod()
+    running_max = equity.cummax()
+    drawdown = (equity - running_max) / running_max
+    return float(drawdown.min())
+
+
+def profit_factor(returns_series) -> float:
+    """Gross profit / gross loss (inf when there are no losing trades).
+
+    Preserves the long-standing degenerate-case semantics: with zero gross
+    loss the ratio is +inf (not 0), because callers gate on
+    ``profit_factor > threshold``.
+    """
+    returns_series = _as_returns_series(returns_series)
+    gross_profit = returns_series[returns_series > 0].sum()
+    gross_loss = abs(returns_series[returns_series < 0].sum())
+    if gross_loss == 0:
+        return float("inf")
+    return float(gross_profit / gross_loss)
 
 
 # W12: Vol-regime overlay proxy (daily vol-of-vol, VIX read-only tagging)

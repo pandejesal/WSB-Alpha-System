@@ -89,26 +89,21 @@ class StrategyStateManager:
         return df
 
     def calculate_metrics(self, df: pd.DataFrame) -> dict:
-        """Calculates Profit Factor and Max Drawdown."""
+        """Calculates Profit Factor and Max Drawdown.
+
+        Uses the canonical metrics helpers (Phase 4 C1) instead of local
+        re-implementations.
+        """
+        from src.backtest.metrics import max_drawdown, profit_factor
+
         if df.empty:
             return {"profit_factor": 0.0, "max_drawdown": 0.0, "trade_count": 0}
 
         returns = df['pnl_pct']
 
-        # Profit Factor: Gross Profit / Gross Loss
-        gross_profit = returns[returns > 0].sum()
-        gross_loss = abs(returns[returns < 0].sum())
-        profit_factor = gross_profit / gross_loss if gross_loss != 0 else float('inf')
-
-        # Maximum Drawdown
-        equity_curve = (1 + returns).cumprod()
-        running_max = equity_curve.cummax()
-        drawdown = (equity_curve - running_max) / running_max
-        max_drawdown = drawdown.min()
-
         return {
-            "profit_factor": profit_factor,
-            "max_drawdown": max_drawdown,
+            "profit_factor": profit_factor(returns),
+            "max_drawdown": max_drawdown(returns),
             "trade_count": len(df)
         }
 

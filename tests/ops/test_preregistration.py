@@ -214,7 +214,11 @@ def test_wh1_record_refuses_missing_eval_path(temp_env):
             registry_path=registry_path, docs_dir=docs_dir,
         )
 
-    assert os.listdir(docs_dir) == ["cycle1_prereg_test_family.md"]
+    # freeze writes the .md doc plus its machine-checkable .json sidecar
+    assert sorted(os.listdir(docs_dir)) == [
+        "cycle1_prereg_test_family.json",
+        "cycle1_prereg_test_family.md",
+    ]
     assert not os.path.exists(registry_path)
 
 def test_wh1_record_missing_eval_path_writes_no_registry_row(temp_env):

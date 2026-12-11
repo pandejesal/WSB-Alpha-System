@@ -4,7 +4,6 @@ import os
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 # Add src to path
@@ -14,6 +13,7 @@ from alpha.h3_alpha_ensemble import H3AlphaEnsemble
 from alpha.h3_beta_regime_switch import H3BetaRegimeSwitch
 from alpha.strategy_wsb_alpha import WSBAlphaStrategy
 from backtest.lightweight_engine import run_backtest
+from src.backtest.metrics import safe_sharpe
 
 
 def load_spy_data(csv_path: str) -> pd.DataFrame:
@@ -56,9 +56,7 @@ def compute_max_drawdown(equity_curve: pd.Series) -> float:
 def compute_sharpe(returns: pd.Series, rf: float = 0.0) -> float:
     """Annualized Sharpe ratio."""
     excess = returns - rf / 252
-    if excess.std() == 0:
-        return 0.0
-    return float(excess.mean() / excess.std() * np.sqrt(252))
+    return safe_sharpe(excess, periods=252)
 
 
 def compute_win_rate(returns: pd.Series) -> float:

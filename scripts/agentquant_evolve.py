@@ -21,6 +21,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.backtest.metrics import safe_sharpe
 from src.evolution.agentquant_critic import CriticAgent
 from src.evolution.agentquant_harness import HarnessEvolution
 from src.signals.agentquant_regime import compute_regime_features, detect_regime_full
@@ -127,9 +128,7 @@ def run_evolution(
     # --- SPY buy-hold baseline ---
     spy_returns = df["Close"].pct_change().fillna(0.0)
     spy_equity = 100_000.0 * (1 + spy_returns).cumprod()
-    spy_sharpe = float(
-        spy_returns.mean() / spy_returns.std() * (252 ** 0.5)
-    ) if spy_returns.std() > 0 else 0.0
+    spy_sharpe = safe_sharpe(spy_returns, periods=252)
     spy_max_dd = float(
         abs(((spy_equity - spy_equity.cummax()) / spy_equity.cummax()).min())
     )

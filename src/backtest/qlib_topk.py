@@ -173,20 +173,23 @@ def topk_rotation(
 
 
 def compute_metrics(result: pd.DataFrame, periods_per_year: int = 252) -> dict:
-    """Compute standard portfolio metrics."""
+    """Compute standard portfolio metrics.
+
+    Sharpe and max drawdown come from the canonical ``src.backtest.metrics``
+    helpers (Phase 4 C1); turnover/CAGR/total return stay local to this
+    portfolio-return frame shape.
+    """
+    from src.backtest.metrics import max_drawdown, safe_sharpe
+
     rets = result["portfolio_return"].dropna()
     if len(rets) < 2:
         return {"sharpe": 0.0, "max_drawdown": 0.0, "turnover": 0.0,
                 "total_return": 0.0, "cagr": 0.0}
 
-    std = rets.std()
-    sharpe = (rets.mean() / std * np.sqrt(periods_per_year)) if std > 1e-12 else 0.0
+    sharpe = safe_sharpe(rets, periods=periods_per_year)
+    max_dd = max_drawdown(rets)
 
     eq = (1 + rets).cumprod()
-    running_max = eq.cummax()
-    drawdown = (eq - running_max) / running_max
-    max_dd = float(drawdown.min())
-
     total_ret = float(eq.iloc[-1] / eq.iloc[0] - 1)
     n_years = len(rets) / periods_per_year
     cagr = ((1 + total_ret) ** (1 / n_years) - 1) if n_years > 0 else 0.0

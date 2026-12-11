@@ -18,6 +18,7 @@ from src.backtest.india_hunt import (  # noqa: E402
     momentum_signal,
     simulate,
 )
+from src.backtest.metrics import safe_sharpe
 
 print("loading panel...")
 panels = load_bhavcopy_panel()
@@ -56,7 +57,7 @@ print("=" * 76)
 idx = close.index
 oos = (idx >= cfg.oos_start) & (idx <= cfg.oos_end)
 rets = res["returns"][oos]
-sr = rets.mean() / rets.std() * np.sqrt(252)
+sr = safe_sharpe(rets, periods=252)
 print(f"  OOS Sharpe (this config): {sr:.4f}")
 print(f"  Committed ledger value for lb=252 skip=21 top_n=1 reb=63: 1.0843")
 print()

@@ -170,7 +170,12 @@ def test_do_collect(tmp_path, capsys):
     rejected_dir = target_dir / "rejected"
     os.makedirs(candidates_dir)
 
-    # Valid spec
+    # Valid spec (registry-complete: prereg ref + eval records exist)
+    prereg_path = target_dir / "prereg.md"
+    prereg_path.write_text("# prereg\n")
+    results_dir = target_dir / "results"
+    os.makedirs(results_dir, exist_ok=True)
+    (results_dir / "eval.json").write_text("{}")
     valid_spec_path = candidates_dir / "valid.yaml"
     with open(valid_spec_path, "w") as f:
         yaml.safe_dump({
@@ -179,7 +184,9 @@ def test_do_collect(tmp_path, capsys):
             "family": "momentum",
             "universe": "test_univ",
             "parameters": {},
-            "signal": {"entry": "e", "exit": "x"}
+            "signal": {"entry": "e", "exit": "x"},
+            "pre_registration_ref": str(prereg_path),
+            "eval_records": "eval.json",
         }, f)
 
     # Invalid spec
@@ -196,8 +203,8 @@ def test_do_collect(tmp_path, capsys):
 
     captured = capsys.readouterr()
 
-    assert "✅ Valid Spec: valid.yaml" in captured.out
-    assert "❌ Rejected: invalid.yaml" in captured.out
+    assert "[OK] Valid Spec: valid.yaml" in captured.out
+    assert "[REJECTED] invalid.yaml" in captured.out
 
     # invalid.yaml should be moved
     assert not os.path.exists(invalid_spec_path)
@@ -221,7 +228,7 @@ def test_do_collect_yaml_error(tmp_path, capsys):
 
     captured = capsys.readouterr()
 
-    assert "❌ Rejected: invalid_yaml.yaml" in captured.out
+    assert "[REJECTED] invalid_yaml.yaml" in captured.out
 
     # file should be moved to rejected/
     assert not os.path.exists(invalid_yaml_path)
@@ -245,7 +252,12 @@ def test_do_collect_non_mapping(tmp_path, capsys):
     with open(scalar_path, "w") as f:
         f.write("just a string")
 
-    # Valid file to ensure loop continues
+    # Valid file to ensure loop continues (registry-complete refs created)
+    prereg_path = target_dir / "prereg.md"
+    prereg_path.write_text("# prereg\n")
+    results_dir = target_dir / "results"
+    os.makedirs(results_dir, exist_ok=True)
+    (results_dir / "eval.json").write_text("{}")
     valid_path = candidates_dir / "valid.yaml"
     with open(valid_path, "w") as f:
         yaml.safe_dump({
@@ -254,7 +266,9 @@ def test_do_collect_non_mapping(tmp_path, capsys):
             "family": "momentum",
             "universe": "test_univ",
             "parameters": {},
-            "signal": {"entry": "e", "exit": "x"}
+            "signal": {"entry": "e", "exit": "x"},
+            "pre_registration_ref": str(prereg_path),
+            "eval_records": "eval.json",
         }, f)
 
     args = DummyArgs(dir=str(target_dir), registry="dummy_registry.json")
@@ -264,11 +278,11 @@ def test_do_collect_non_mapping(tmp_path, capsys):
     captured = capsys.readouterr()
 
     # The loop should process the valid file successfully
-    assert "✅ Valid Spec: valid.yaml" in captured.out
+    assert "[OK] Valid Spec: valid.yaml" in captured.out
 
     # Both invalid files should be rejected
-    assert "❌ Rejected: empty.yaml" in captured.out
-    assert "❌ Rejected: scalar.yaml" in captured.out
+    assert "[REJECTED] empty.yaml" in captured.out
+    assert "[REJECTED] scalar.yaml" in captured.out
 
     # Valid file remains
     assert os.path.exists(valid_path)

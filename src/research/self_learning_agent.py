@@ -3,7 +3,6 @@ import logging
 import os
 import sqlite3
 
-import numpy as np
 import pandas as pd
 import yaml
 from google import genai
@@ -66,35 +65,28 @@ class SelfOptimizer:
         return df
 
     def calculate_metrics(self, df: pd.DataFrame) -> dict:
-        """Calculates performance metrics for the trades."""
+        """Calculates performance metrics for the trades.
+
+        Sharpe (annualised by the observed trade frequency) and max drawdown
+        come from the canonical ``src.backtest.metrics`` helpers (Phase 4
+        C1); win rate stays local.
+        """
+        from src.backtest.metrics import max_drawdown as _max_drawdown
+        from src.backtest.metrics import safe_sharpe
+
         if df.empty:
             return {"sharpe": 0.0, "win_rate": 0.0, "max_drawdown": 0.0}
 
         # Win Rate
         win_rate = len(df[df['pnl_pct'] > 0]) / len(df)
 
-        # Sharpe Ratio (Assuming pnl_pct represents trade return and using 0% risk-free rate for simplicity)
-        # Using typical 252 trading days approximation, but scaled for trades.
-        # Standard calculation: Mean / StdDev * sqrt(N)
+        # Annualise by the observed trade frequency rather than calendar days.
         returns = df['pnl_pct']
-        mean_return = returns.mean()
-        std_return = returns.std()
-
-        # To get an annualized sharpe from trades, we need to know the frequency.
-        # Given it's a generic evaluation, let's just use the classic per-trade sharpe
-        # or an annualized version assuming 252 days and scaling by trades/day.
-        # We will use per-trade Sharpe * sqrt(trades per year) approximation.
         trades_per_day = len(df) / 30.0 if len(df) > 0 else 0
         trades_per_year = trades_per_day * 252
 
-        sharpe = (mean_return / std_return) * np.sqrt(trades_per_year) if std_return > 0 else 0.0
-
-        # Maximum Drawdown
-        # Create a cumulative equity curve starting at 1.0
-        equity_curve = (1 + returns).cumprod()
-        running_max = equity_curve.cummax()
-        drawdown = (equity_curve - running_max) / running_max
-        max_drawdown = drawdown.min()
+        sharpe = safe_sharpe(returns, periods=trades_per_year) if trades_per_year > 0 else 0.0
+        max_drawdown = _max_drawdown(returns)
 
         return {
             "sharpe": sharpe,
