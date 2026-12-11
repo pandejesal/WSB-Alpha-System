@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import math
 import os
 import sys
 
@@ -19,6 +18,7 @@ import sys
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_ROOT)
 
+from src.backtest.metrics import safe_sharpe  # noqa: E402
 from src.signals.fingpt_sentiment import (  # noqa: E402
     generate_synthetic_sentiment,
     map_sentiment_to_signal,
@@ -102,12 +102,7 @@ def run_backtest(spy_csv: str, lookback: int = 5, noise_std: float = 0.1) -> dic
                        for i in range(1, len(overlay_values))]
 
     def sharpe(rets: list) -> float:
-        if len(rets) < 2:
-            return 0.0
-        mean_r = sum(rets) / len(rets)
-        var_r = sum((r - mean_r) ** 2 for r in rets) / len(rets)
-        std_r = math.sqrt(var_r) if var_r > 0 else 1e-10
-        return (mean_r / std_r) * math.sqrt(252)
+        return safe_sharpe(rets, periods=252)
 
     # Max drawdown
     def max_drawdown(values: list) -> float:

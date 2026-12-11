@@ -3,6 +3,8 @@ import re
 
 import pandas as pd
 
+from src.backtest.metrics import safe_sharpe
+
 with open('docs/data/backtest_report.json') as f:
     report = json.load(f)
 
@@ -71,8 +73,7 @@ for year in range(2019, 2027):
 
     rf_daily = 0.029/252
     excess = year_data['ret'] - rf_daily
-    std = excess.std()
-    sharpe = (excess.mean() / std * (252**0.5)) if std > 0 else 0
+    sharpe = safe_sharpe(excess, periods=252)
 
     cum = (1 + year_data['ret']).cumprod()
     rmax = cum.cummax()

@@ -25,6 +25,8 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
 
+from src.backtest.metrics import safe_sharpe
+
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OHLCV_DIR = os.path.join(BASE, "market_data_2019_2026", "ohlcv")
 SNAP_PATH = os.path.join(BASE, "cache", "cycle3_13f_ticker_map.json")
@@ -222,11 +224,7 @@ def build_train_rows(panel, cal, timeline, last_i):
 
 
 def sharpe(rets):
-    r = rets.dropna()
-    if len(r) < 2:
-        return 0.0
-    sd = r.std(ddof=1)
-    return 0.0 if sd == 0 or np.isnan(sd) else float(r.mean() / sd * np.sqrt(252))
+    return safe_sharpe(rets.dropna(), periods=252)
 
 
 def max_dd(eq):

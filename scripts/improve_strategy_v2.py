@@ -17,6 +17,8 @@ import sys
 import numpy as np
 import pandas as pd
 
+from src.backtest.metrics import safe_sharpe
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 logging.disable(logging.CRITICAL)
@@ -285,7 +287,7 @@ def portfolio_metrics(port_rets, spy_close):
     years = (df.index.max() - df.index.min()).days / 365.25
     ann = (1 + total) ** (1 / years) - 1 if years > 0 else total
     daily = df["ret"]
-    sharpe = daily.mean() / (daily.std() + 1e-12) * np.sqrt(252) if daily.std() > 0 else 0.0
+    sharpe = safe_sharpe(daily, periods=252)
     dd = (eq / eq.cummax() - 1).min()
 
     spy = pd.Series(spy_close).sort_index()
