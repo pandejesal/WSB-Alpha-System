@@ -16,6 +16,8 @@ import os
 import numpy as np
 import pandas as pd
 
+from src.backtest.metrics import safe_sharpe
+
 DATA_DIR = "market_data_2019_2026/ohlcv"
 SNAPSHOT_JSON = "docs/data/snapshot_SP500.json"
 
@@ -248,7 +250,6 @@ def null_distribution(frames, n=1000, seed=0, oos_start=pd.Timestamp("2024-01-01
 
     rng = np.random.RandomState(seed)
     medians, sharpes = np.empty(n), np.empty(n)
-    ann = np.sqrt(52.0)
     for r in range(n):
         wrets = []
         for w in weeks:
@@ -264,7 +265,7 @@ def null_distribution(frames, n=1000, seed=0, oos_start=pd.Timestamp("2024-01-01
                 wrets.append(ml.mean() - ms.mean())
         wrets = np.asarray(wrets)
         medians[r] = np.median(wrets)
-        sharpes[r] = wrets.mean() / wrets.std() * ann if wrets.std() > 0 else 0.0
+        sharpes[r] = safe_sharpe(wrets, periods=52)
     return pd.DataFrame({"median": medians, "sharpe_ann": sharpes})
 
 
@@ -275,11 +276,10 @@ def time_shuffle_null(series, n=1000, seed=0):
     s = pd.Series(series, dtype=float).dropna().to_numpy()
     rng = np.random.RandomState(seed)
     medians, sharpes = np.empty(n), np.empty(n)
-    ann = np.sqrt(52.0)
     for r in range(n):
         p = rng.permutation(s)
         medians[r] = np.median(p)
-        sharpes[r] = p.mean() / p.std() * ann if p.std() > 0 else 0.0
+        sharpes[r] = safe_sharpe(p, periods=52)
     return pd.DataFrame({"median": medians, "sharpe_ann": sharpes})
 
 
@@ -289,8 +289,7 @@ def summary_stats(series):
         return {"n": len(s), "mean": float("nan"), "median": float("nan"),
                 "sharpe_ann": float("nan"), "pf": float("nan"),
                 "maxdd": float("nan")}
-    ann = np.sqrt(52.0)
-    sharpe = s.mean() / s.std() * ann if s.std() > 0 else 0.0
+    sharpe = safe_sharpe(s, periods=52)
     gains = s[s > 0].sum()
     losses = -s[s < 0].sum()
     pf = gains / losses if losses > 0 else float("inf")

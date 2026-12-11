@@ -20,6 +20,7 @@ from src.alpha.man_ahl_legacy import (
     calculate_volatility_and_atr,
     check_rebalance_required,
 )
+from src.backtest.metrics import safe_sharpe
 
 # Configuration Parameters
 TICKERS = ["BTC-USD", "ETH-USD", "SOL-USD"]
@@ -351,7 +352,7 @@ def run_backtest():
     # Sharpe Ratio (Risk-free rate = 4%)
     rf_daily = 0.04 / 365.0
     excess_returns = returns_series - rf_daily
-    sharpe = (excess_returns.mean() / excess_returns.std() * np.sqrt(365)) if excess_returns.std() > 0 else 0.0
+    sharpe = safe_sharpe(excess_returns, periods=365)
 
     # Win Rate (percentage of round-trip trade returns that are positive)
     # Trend-following relies on positive skew, so expect lower win rates but higher gains on positive days
