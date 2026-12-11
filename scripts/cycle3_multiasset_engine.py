@@ -4,6 +4,8 @@ import os
 import numpy as np
 import pandas as pd
 
+from src.backtest.metrics import safe_sharpe
+
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 INSTRUMENTS = [
@@ -11,8 +13,11 @@ INSTRUMENTS = [
     "BTC-USD", "ETH-USD",
 ]
 CRYPTO = {"BTC-USD", "ETH-USD"}
-EQUITY_COST_BPS = 0.0005
-CRYPTO_COST_BPS = 0.0010
+# NOTE: these are fractional rates (0.0005 = 5 bps), not bps units.
+EQUITY_COST_RATE = 0.0005
+CRYPTO_COST_RATE = 0.0010
+EQUITY_COST_BPS = EQUITY_COST_RATE  # legacy alias (fraction, despite the name)
+CRYPTO_COST_BPS = CRYPTO_COST_RATE  # legacy alias (fraction, despite the name)
 SMA_WINDOW = 200
 TRAIN_END = pd.Timestamp("2023-12-31")
 OOS_END = pd.Timestamp("2026-08-07")
@@ -82,7 +87,7 @@ def main():
         sel = net[net.index.year == y]
         year_med[y] = float(sel.median()) if len(sel) else None
 
-    oos_sharpe = float(oos.mean() / oos.std() * np.sqrt(52)) if len(oos) > 1 else 0.0
+    oos_sharpe = safe_sharpe(oos, periods=52)
     equity = (1.0 + oos).cumprod()
     peak = equity.cummax()
     oos_maxdd = float((equity / peak - 1.0).min())

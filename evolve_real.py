@@ -372,6 +372,8 @@ def stationary_bootstrap_p(values, block_mean: int = 21, boot_n: int = 200,
     Carlo screen the loop was missing. Fail-closed (1.0) on error.
     """
     try:
+        from src.backtest.metrics import safe_sharpe
+
         x = np.asarray(values, dtype=float)
         x = x[np.isfinite(x)]
         n = len(x)
@@ -381,7 +383,7 @@ def stationary_bootstrap_p(values, block_mean: int = 21, boot_n: int = 200,
         sd = x.std(ddof=1)
         if sd < 1e-12:
             return 1.0
-        obs = mu / sd * np.sqrt(252.0)
+        obs = safe_sharpe(x)
         xc = x - mu  # center: null of zero true Sharpe
         rng = np.random.default_rng(seed)
         wins = 0
@@ -395,7 +397,7 @@ def stationary_bootstrap_p(values, block_mean: int = 21, boot_n: int = 200,
             s = sample.std(ddof=1)
             if s < 1e-12:
                 continue
-            if sample.mean() / s * np.sqrt(252.0) >= obs:
+            if safe_sharpe(sample) >= obs:
                 wins += 1
         return wins / boot_n
     except Exception:
@@ -419,50 +421,21 @@ except Exception:
 
 def _fallback_cost_bps(family: str) -> float:
     """Tier-aware fail-closed fallback (B4a): BTC never falls back to equity bps."""
-    return _BTC_FALLBACK_BPS if family in _BTC_FAMILIES else _EQUITY_FALLBACK_BPS
+    from src.backtest.costs import fallback_cost_bps
+
+    return fallback_cost_bps(family)
 
 
 def _tiered_cost_bps(close: pd.Series, family: str) -> pd.Series:
-    """W5 per-asset cost tier, B4a retail honesty (GATESPEC38_TRACKS.md S1).
+    """W5 per-asset cost tier — delegates to src.backtest.costs (single source).
 
-    Equities (SPY/UNI): 5-7bps slippage + 2.5bp commission, vol-scaled
-      => total 7.5-9.5bps.
-    BTC (btc_vol/btc_donchian/btc_regime): 15-25bps slippage + 2.5bp
-    commission, vol-scaled + 10bps borrow guard if short (guard kept
-    though current families are long/flat) => total 17.5-27.5bps.
-
-    Formula: cost_bps = base_slippage + commission + vol_term
-             vol_scalar = rolling_std(20) / median_60
-             vol_term = (vol_scalar - 1).clip(0) * scale
-               scale=2 for equities (cap 2 => slippage 5-7 => cost 7.5-9.5)
-               scale=10 for BTC (cap 10 => slippage 15-25 => cost 17.5-27.5)
-    Identical in backtest() and _rotation_result(). Tier-aware fallback
-    (7.5 equities / 17.5 BTC, never 0) when vol is missing/NaN or on any
-    exception — the old flat 5bps fallback never hits crypto.
+    Preserves the B4a retail commission via the COST_COMMISSION_BPS global
+    (experiments may setattr/restore it; see joint_coevolution_experiment.py).
+    Semantics identical to the pre-extraction implementation (2026-12-11).
     """
-    try:
-        rets = close.pct_change()
-        vol20 = rets.rolling(20).std()
-        vol_med = vol20.rolling(60).median()
-        vol_scalar = vol20 / vol_med.replace(0, np.nan)
-        vol_scalar = vol_scalar.fillna(1.0).clip(lower=0.5, upper=3.0)
-        is_btc = family in _BTC_FAMILIES
-        base = 15.0 if is_btc else 5.0
-        commission = COST_COMMISSION_BPS  # B4a retail realistic (was 1bp flat)
-        scale = 10.0 if is_btc else 2.0
-        cap = 10.0 if is_btc else 2.0
-        vol_term = (vol_scalar - 1.0).clip(lower=0) * scale
-        vol_term = vol_term.clip(upper=cap)
-        cost = base + commission + vol_term
-        fb = _fallback_cost_bps(family)
-        cost = cost.fillna(fb).clip(lower=fb)
-        return cost
-    except Exception:
-        try:
-            return pd.Series(_fallback_cost_bps(family), index=close.index)
-        except Exception:
-            fb = _fallback_cost_bps(family)
-            return pd.Series([fb] * len(close), index=close.index) if len(close) else pd.Series(dtype=float)
+    from src.backtest.costs import tiered_cost_bps
+
+    return tiered_cost_bps(close, family, commission_bps=COST_COMMISSION_BPS)
 
 
 def stat_screens(net: pd.Series, pos: pd.Series, close: pd.Series,
