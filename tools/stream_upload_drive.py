@@ -64,6 +64,19 @@ def _env_user(name: str) -> str:
     return v
 
 
+def _configured_env(name: str) -> str:
+    """Return the HKCU environment value, falling back to the process env.
+
+    The registry wins over ``os.environ`` because long-lived hosts (OpenCode,
+    shells) can retain a stale secret after rotation, while ``setx``-style
+    updates write the current value to HKCU.
+    """
+    try:
+        return _env_user(name)
+    except (FileNotFoundError, OSError):
+        return os.environ.get(name, "")
+
+
 def _pkce() -> tuple[str, str]:
     import base64
 
@@ -76,8 +89,8 @@ def _pkce() -> tuple[str, str]:
 # ---------------------------------------------------------------- authorize
 
 def cmd_authorize(_args) -> int:
-    client_id = os.environ.get("GOOGLE_DRIVE_MCP_CLIENT_ID") or _env_user("GOOGLE_DRIVE_MCP_CLIENT_ID")
-    client_secret = os.environ.get("GOOGLE_DRIVE_MCP_CLIENT_SECRET") or _env_user("GOOGLE_DRIVE_MCP_CLIENT_SECRET")
+    client_id = _configured_env("GOOGLE_DRIVE_MCP_CLIENT_ID")
+    client_secret = _configured_env("GOOGLE_DRIVE_MCP_CLIENT_SECRET")
     verifier, challenge = _pkce()
     state = secrets.token_urlsafe(24)
     params = {
@@ -154,8 +167,8 @@ def load_token() -> dict:
     tok = json.loads(TOKEN_FILE.read_text(encoding="utf-8"))
     exp = datetime.fromisoformat(tok["expires_at"])
     if datetime.now(timezone.utc) >= exp - timedelta(minutes=5):
-        client_id = os.environ.get("GOOGLE_DRIVE_MCP_CLIENT_ID") or _env_user("GOOGLE_DRIVE_MCP_CLIENT_ID")
-        client_secret = os.environ.get("GOOGLE_DRIVE_MCP_CLIENT_SECRET") or _env_user("GOOGLE_DRIVE_MCP_CLIENT_SECRET")
+        client_id = _configured_env("GOOGLE_DRIVE_MCP_CLIENT_ID")
+        client_secret = _configured_env("GOOGLE_DRIVE_MCP_CLIENT_SECRET")
         r = None
         for attempt in range(3):
             try:
@@ -228,8 +241,9 @@ def existing_file(session, tok, folder_id, name) -> int | None:
             params={"q": q, "fields": "files(id,size)", "spaces": "drive"})
     r.raise_for_status()
     files = r.json().get("files", [])
-    if files and files[0].get("size") is not None:
-        return int(files[0]["size"])
+    if files:
+        # Drive omits ``size`` for zero-byte files.
+        return int(files[0].get("size") or 0)
     return None
 
 
@@ -244,6 +258,23 @@ def _resumable_upload_once(session, tok, folder_id, name, local_path: Path, desc
                      "X-Upload-Content-Length": str(size)})
     r.raise_for_status()
     session_uri = r.headers["Location"]
+    if size == 0:
+        headers = {
+            "Content-Length": "0",
+            "Content-Range": "bytes */0",
+        }
+        resp = None
+        for _auth_try in range(3):
+            headers["Authorization"] = f"Bearer {tok['access_token']}"
+            resp = requests.put(session_uri, data=b"", headers=headers, timeout=300)
+            if resp.status_code != 401:
+                break
+            tok.update(load_token())
+        if resp.status_code not in (200, 201):
+            raise RuntimeError(
+                f"zero-byte upload failed: HTTP {resp.status_code} {resp.text[:200]}"
+            )
+        return
     start = 0
     with open(local_path, "rb") as fh:
         while start < size:

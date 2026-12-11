@@ -19,6 +19,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import sys
 from pathlib import Path
 
@@ -30,6 +31,40 @@ import stream_upload_drive as sud
 import stream_upload_more as sumo
 
 LOCAL_ROOT = Path.home() / "My Drive" / "WSB-Alpha-Data"
+
+# Directory names excluded anywhere in the tree (caches, venvs, agent state,
+# live-state dirs). "cache" is deliberate: data/cache (duckdb/parquet) and
+# database/cache regenerate from scripts and must never be uploaded.
+DEFAULT_EXCLUDE_DIRS = {
+    ".git", ".venv", "__pycache__", ".swarm", ".harness", ".opencode",
+    ".kilo", ".pytest_cache", ".ruff_cache", "node_modules", ".obsidian",
+    "scrape_cache", "_orphan", "cache",
+}
+
+
+def is_excluded(p: Path, root: Path, exclude_dirs: set[str],
+                exclude_rels: tuple[str, ...]) -> bool:
+    rel = p.relative_to(root)
+    if any(part in exclude_dirs for part in rel.parts):
+        return True
+    rp = rel.as_posix()
+    if any(rp == x or rp.startswith(x + "/") for x in exclude_rels):
+        return True
+    if p.name.startswith(".env"):
+        return True
+    if p.suffix == ".pyc":
+        return True
+    if fnmatch.fnmatch(p.name, "*.bak-*") or p.name.endswith(".bak"):
+        return True
+    if p.name.endswith(".lock"):
+        return True
+    return "SUPERSEDED-" in p.name
+
+
+def iter_files(root: Path, exclude_dirs: set[str],
+               exclude_rels: tuple[str, ...]) -> list[Path]:
+    return sorted(p for p in root.rglob("*")
+                  if p.is_file() and not is_excluded(p, root, exclude_dirs, exclude_rels))
 
 
 def find_or_create_folder(session, tok, parent_id: str, name: str) -> str:
@@ -49,11 +84,12 @@ def find_or_create_folder(session, tok, parent_id: str, name: str) -> str:
     return r.json()["id"]
 
 
-def upload_tree(session, tok, root_folder_id: str) -> tuple[int, int, int]:
-    """Upload LOCAL_ROOT recursively. Returns (uploaded, skipped, failed)."""
+def upload_tree(session, tok, root: Path, root_folder_id: str,
+                exclude_dirs: set[str], exclude_rels: tuple[str, ...]) -> tuple[int, int, int]:
+    """Upload root recursively. Returns (uploaded, skipped, failed)."""
     uploaded = skipped = failed = 0
     # map local dir -> api folder id, built top-down
-    dir_map: dict[Path, str] = {LOCAL_ROOT: root_folder_id}
+    dir_map: dict[Path, str] = {root: root_folder_id}
 
     def api_folder_for(local_dir: Path) -> str:
         if local_dir in dir_map:
@@ -63,7 +99,7 @@ def upload_tree(session, tok, root_folder_id: str) -> tuple[int, int, int]:
         dir_map[local_dir] = fid
         return fid
 
-    files = sorted(p for p in LOCAL_ROOT.rglob("*") if p.is_file())
+    files = iter_files(root, exclude_dirs, exclude_rels)
     print(f"local files to upload: {len(files)}", flush=True)
     for p in files:
         folder_id = api_folder_for(p.parent)
@@ -74,9 +110,9 @@ def upload_tree(session, tok, root_folder_id: str) -> tuple[int, int, int]:
             continue
         try:
             sud.resumable_upload(session, tok, folder_id, p.name, p,
-                                 f"fetcher corpus {p.relative_to(LOCAL_ROOT)}")
+                                 f"corpus {p.relative_to(root)}")
             uploaded += 1
-            print(f"  [ok] {p.relative_to(LOCAL_ROOT)} {size/1e6:.1f} MB "
+            print(f"  [ok] {p.relative_to(root)} {size/1e6:.1f} MB "
                   f"({uploaded} up, {skipped} skip)", flush=True)
         except Exception as exc:  # noqa: BLE001
             failed += 1
@@ -84,9 +120,10 @@ def upload_tree(session, tok, root_folder_id: str) -> tuple[int, int, int]:
     return uploaded, skipped, failed
 
 
-def verify_tree(session, tok, root_folder_id: str) -> tuple[int, list[str]]:
+def verify_tree(session, tok, root: Path, root_folder_id: str,
+                exclude_dirs: set[str], exclude_rels: tuple[str, ...]) -> tuple[int, list[str]]:
     """Check every local file exists server-side with the same size."""
-    dir_map: dict[Path, str] = {LOCAL_ROOT: root_folder_id}
+    dir_map: dict[Path, str] = {root: root_folder_id}
 
     def api_folder_for(local_dir: Path) -> str | None:
         if local_dir in dir_map:
@@ -106,36 +143,68 @@ def verify_tree(session, tok, root_folder_id: str) -> tuple[int, list[str]]:
         return files[0]["id"]
 
     mismatches: list[str] = []
-    files = sorted(p for p in LOCAL_ROOT.rglob("*") if p.is_file())
+    files = iter_files(root, exclude_dirs, exclude_rels)
     for p in files:
         fid = api_folder_for(p.parent)
         if fid is None:
-            mismatches.append(f"{p.relative_to(LOCAL_ROOT)}: folder missing")
+            mismatches.append(f"{p.relative_to(root)}: folder missing")
             continue
         have = sud.existing_file(session, tok, fid, p.name)
         if have != p.stat().st_size:
-            mismatches.append(f"{p.relative_to(LOCAL_ROOT)}: local={p.stat().st_size} server={have}")
+            mismatches.append(f"{p.relative_to(root)}: local={p.stat().st_size} server={have}")
     return len(files), mismatches
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--root", type=Path, default=LOCAL_ROOT,
+                    help="local tree to upload (default: legacy My Drive corpus)")
+    ap.add_argument("--dest", default="",
+                    help="subfolder path under WSB-Alpha-Data to mirror root into, "
+                         "e.g. WSB-Alpha-System/01-Code/src (default: corpus root)")
+    ap.add_argument("--exclude-dir", action="append", default=[],
+                    help="additional directory name to exclude (repeatable)")
+    ap.add_argument("--exclude-relpath", action="append", default=[],
+                    help="additional root-relative path prefix to exclude (repeatable)")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="list files/sizes that would upload; touch nothing")
     ap.add_argument("--delete-local", action="store_true",
-                    help="delete local copies after successful verification")
+                    help="delete local copies after verification (legacy corpus root only)")
     args = ap.parse_args()
 
-    if not LOCAL_ROOT.exists():
-        print(f"local corpus absent: {LOCAL_ROOT}")
+    root: Path = args.root
+    if not root.exists():
+        print(f"root absent: {root}")
         return 1
+    if args.delete_local and root.resolve() != LOCAL_ROOT.resolve():
+        print("REFUSING --delete-local: only allowed for the legacy corpus root")
+        return 2
+    exclude_dirs = DEFAULT_EXCLUDE_DIRS | set(args.exclude_dir)
+    exclude_rels = tuple(args.exclude_relpath)
+
+    if args.dry_run:
+        files = iter_files(root, exclude_dirs, exclude_rels)
+        total_mb = sum(p.stat().st_size for p in files) / 1e6
+        print(f"DRY RUN root={root} dest=WSB-Alpha-Data/{args.dest or '.'} "
+              f"files={len(files)} total={total_mb:.1f} MB")
+        for p in files[:50]:
+            print(f"  {p.relative_to(root)} ({p.stat().st_size} B)")
+        if len(files) > 50:
+            print(f"  ... and {len(files) - 50} more")
+        return 0
+
     tok = sud.load_token()
     session = requests.Session()
     root_id = sumo.find_data_folder(session, tok)
-    print(f"target folder: {root_id}", flush=True)
+    dest_id = root_id
+    for seg in [s for s in args.dest.replace("\\", "/").split("/") if s]:
+        dest_id = find_or_create_folder(session, tok, dest_id, seg)
+    print(f"target folder: {dest_id} (root={root}, dest={args.dest or '.'})", flush=True)
 
-    up, skip, failed = upload_tree(session, tok, root_id)
+    up, skip, failed = upload_tree(session, tok, root, dest_id, exclude_dirs, exclude_rels)
     print(f"upload done: uploaded={up} skipped={skip} failed={failed}", flush=True)
 
-    total, mismatches = verify_tree(session, tok, root_id)
+    total, mismatches = verify_tree(session, tok, root, dest_id, exclude_dirs, exclude_rels)
     print(f"verify: {total} local files, {len(mismatches)} mismatches", flush=True)
     for m in mismatches[:20]:
         print(f"  MISMATCH {m}", flush=True)
@@ -144,7 +213,7 @@ def main() -> int:
         return 1
 
     if args.delete_local:
-        files = sorted((p for p in LOCAL_ROOT.rglob("*") if p.is_file()),
+        files = sorted(iter_files(LOCAL_ROOT, exclude_dirs, exclude_rels),
                        key=lambda p: len(str(p)), reverse=True)
         freed = 0
         for p in files:
