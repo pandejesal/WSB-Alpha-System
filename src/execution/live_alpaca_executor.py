@@ -172,21 +172,24 @@ def main():
     # CS-01 dual-flag conjunctive gate: must have can_trade AND LIVE_TRADING_ENABLED
     from src.ops.killswitch import dual_gate_allows_trading
 
-    allowed, reason = dual_gate_allows_trading(risk_config.LIVE_TRADING_ENABLED)
+    # Call-time accessor: observes a flag loaded after import instead of the
+    # import-time snapshot.
+    live_enabled = risk_config.live_trading_enabled()
+    allowed, reason = dual_gate_allows_trading(live_enabled)
     # Paper path: no live trading — still enforce paper-URL allowlist (CS-03) below
     # Live path: require dual gate
-    if risk_config.LIVE_TRADING_ENABLED and not allowed:
+    if live_enabled and not allowed:
         print(f"[!] Dual-gate blocked: {reason}. Aborting for safety.")
         logger.critical(f"Live Alpaca executor blocked by dual gate: {reason}")
         return
 
     # CS-03 exact allowlist guard (replaces substring check)
-    if not _is_alpaca_url_allowed(ALPACA_BASE_URL, risk_config.LIVE_TRADING_ENABLED):
+    if not _is_alpaca_url_allowed(ALPACA_BASE_URL, live_enabled):
         print(f"[!] CRITICAL: ALPACA_BASE_URL {ALPACA_BASE_URL!r} violates allowlist {ALLOWED_ALPACA_URLS}. Aborting.")
         logger.critical(f"ALPACA_BASE_URL {ALPACA_BASE_URL!r} violates allowlist — aborting (fail-closed).")
         return
 
-    if risk_config.LIVE_TRADING_ENABLED:
+    if live_enabled:
         print("[!] LIVE TRADING IS ENABLED. REAL CAPITAL IS AT RISK.")
     else:
         print("[*] Paper trading mode active. Live trading is disabled.")

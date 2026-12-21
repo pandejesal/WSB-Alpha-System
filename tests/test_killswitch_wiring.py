@@ -90,20 +90,19 @@ def test_live_crypto_main_aborts_on_dual_gate(monkeypatch, tmp_path):
 
     sys.modules.setdefault("ccxt", MagicMock())
     from src.execution import live_crypto_executor
-    from src.risk import position_sizing as risk_config
 
     # halt + True -> abort, no order. Exercise the REAL dual gate against
     # the tmp ops_state file (only the filepath is redirected, via a wrapper
-    # around the real function); LIVE flag patched True, exchange init must
-    # never be reached.
+    # around the real function); LIVE flag set in the env so the call-time
+    # accessor resolves True. Exchange init must never be reached.
     fp = _write_state(tmp_path, "halt_new_orders")
     from src.ops.killswitch import dual_gate_allows_trading as real_dual_gate
 
     def _gate_with_tmp_filepath(live_enabled):
         return real_dual_gate(live_enabled, filepath=fp)
 
+    monkeypatch.setenv("LIVE_TRADING_ENABLED", "1")
     with (
-        patch.object(risk_config, "LIVE_TRADING_ENABLED", True),
         patch("src.ops.killswitch.dual_gate_allows_trading", side_effect=_gate_with_tmp_filepath),
         patch("src.execution.live_crypto_executor.init_bybit_exchange") as mock_init,
     ):

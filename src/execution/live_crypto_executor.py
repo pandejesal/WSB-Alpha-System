@@ -26,6 +26,11 @@ from dotenv import (
     load_dotenv,
 )
 
+# Load environment variables BEFORE importing local modules that snapshot
+# them at import time (src.risk.position_sizing keeps LIVE_TRADING_ENABLED
+# as an import-time constant; live_trading_enabled() resolves it at call time).
+load_dotenv()
+
 from src.alpha.strategy_man_ahl import (
     calculate_momentum_score,
     calculate_target_position_sizes,
@@ -35,9 +40,6 @@ from src.alpha.strategy_man_ahl import (
 from src.risk import (
     position_sizing as risk_config,
 )
-
-# Load environment variables
-load_dotenv()
 
 # ============================================================================
 # BYBIT CONFIGURATION
@@ -279,12 +281,15 @@ def main():
         dual_gate_allows_trading,  # local import to avoid cycles
     )
 
-    allowed, reason = dual_gate_allows_trading(risk_config.LIVE_TRADING_ENABLED)
+    # Call-time accessor: observes a flag loaded after import (e.g. .env via
+    # load_dotenv) instead of the import-time snapshot.
+    live_enabled = risk_config.live_trading_enabled()
+    allowed, reason = dual_gate_allows_trading(live_enabled)
     if not allowed:
         print(f"[!] Dual-gate blocked: {reason}. Aborting for safety.")
         logger.critical(f"Live crypto executor blocked by dual gate: {reason}")
         return
-    if USE_SANDBOX is False and risk_config.LIVE_TRADING_ENABLED is False:
+    if USE_SANDBOX is False and live_enabled is False:
         print("[!] ERROR: LIVE_TRADING_ENABLED is False but sandbox is false. Aborting for safety.")
         return
 

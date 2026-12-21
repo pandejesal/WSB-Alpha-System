@@ -119,19 +119,22 @@ class UniversalBroker:
         # S3/F2-R03 live-route gate (fail CLOSED): live-broker routes require
         # BOTH KillSwitch.can_trade() AND LIVE_TRADING_ENABLED. Paper/sandbox
         # paths (paper_executor.py) do not route through here and are unchanged.
+        # Resolve the flag at call time so a late-loaded .env is observed; the
+        # module constant is only an import-time snapshot.
         from src.ops.killswitch import dual_gate_allows_trading
         from src.risk import position_sizing as risk_config
 
-        allowed, reason = dual_gate_allows_trading(risk_config.LIVE_TRADING_ENABLED)
+        live_enabled = risk_config.live_trading_enabled()
+        allowed, reason = dual_gate_allows_trading(live_enabled)
         if not allowed:
             logger.critical(
                 f"Live order BLOCKED by dual gate: KillSwitch.can_trade vs "
-                f"LIVE_TRADING_ENABLED={risk_config.LIVE_TRADING_ENABLED} — {reason}. "
+                f"LIVE_TRADING_ENABLED={live_enabled} — {reason}. "
                 f"Failing closed; no broker call made."
             )
             raise RuntimeError(
                 f"Live order blocked: dual gate denied (KillSwitch.can_trade vs "
-                f"LIVE_TRADING_ENABLED={risk_config.LIVE_TRADING_ENABLED}): {reason}"
+                f"LIVE_TRADING_ENABLED={live_enabled}): {reason}"
             )
 
         executor = self.get_executor(asset_class)
