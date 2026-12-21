@@ -73,9 +73,13 @@ class DataProviderChain(BaseDataProvider):
         covered one.
 
         require_complete=True exposes the data-quality contract: after the
-        fetch completes, any requested ticker (minus delisted-likely ones)
-        that still lacks coverage raises DataCoverageError instead of
-        silently returning partial data. require_complete=False preserves
+        fetch completes, any requested ticker that still lacks coverage
+        raises DataCoverageError instead of silently returning partial data.
+        Delisted-likely tickers are NOT exempt here: staleness is not proof
+        of delisting, and silently accepting it was exactly how a live ticker
+        with a month of provider failures slipped through. Callers that know
+        their universe contains delisted symbols can ask the cache engine for
+        the exemption explicitly. require_complete=False preserves
         best-effort behavior and logs the freshness of what was served.
         """
         missing_ranges = self.cache.determine_missing_ranges(tickers, start_date, end_date)
@@ -152,7 +156,10 @@ class DataProviderChain(BaseDataProvider):
         # even when nothing at all could be loaded (the refusal then carries
         # the problem report instead of an empty, silent hand-back).
         if require_complete:
-            self.cache.ensure_complete(tickers, start_date, end_date, allow_delisted=True)
+            # No implicit delisted exemption: a stale cache halt must not be
+            # accepted as fresh. Opt in explicitly at a call site that knows
+            # its universe contains delisted symbols.
+            self.cache.ensure_complete(tickers, start_date, end_date)
 
         if not all_data:
             return pd.DataFrame()

@@ -156,9 +156,11 @@ class CacheEngine:
           first_date    / last_date : cached min/max (None when absent)
           internal_gaps : list[(gap_start, gap_end)] INSIDE the cached span
           trailing_days : business days missing after last cached date
-          delisted_likely : cached data ends >= 30 business calendar days
-                            before the requested end (cache-halt ≠ fresh data;
-                            refresh is deliberately skipped for these)
+          delisted_likely : INFORMATIONAL warning flag: cached data ends
+                            >= 30 calendar days before the requested end.
+                            Staleness is not proof of delisting, so this flag
+                            alone never exempts a ticker from refresh or from
+                            completeness checks (see allow_delisted_exemption)
           complete      : True only when boundaries align and no gaps exist
           freshest_date : alias of last_date — the exposed freshness field
         """
@@ -243,10 +245,9 @@ class CacheEngine:
                 and not internal_gaps
                 and trailing_days == 0
             )
-            # NOTE: delisted_likely tickers are NOT "complete" (their history
-            # legitimately ends early) but they are EXEMPT where a refresh or
-            # refusal decision is made (determine_missing_ranges /
-            # incomplete_problems(allow_delisted=True)).
+            # NOTE: delisted_likely is a warning, not proof. The ticker is NOT
+            # "complete" and is NOT exempt from refresh or refusal unless a
+            # caller explicitly opts in with allow_delisted_exemption=True.
 
             report[ticker] = {
                 "status": "covered" if complete else "partial",
@@ -260,29 +261,47 @@ class CacheEngine:
             }
         return report
 
-    def incomplete_problems(self, tickers: list[str], start_date: str, end_date: str, allow_delisted: bool = True) -> dict:
+    def incomplete_problems(
+        self,
+        tickers: list[str],
+        start_date: str,
+        end_date: str,
+        allow_delisted_exemption: bool = False,
+    ) -> dict:
         """Subset of coverage_report entries that are NOT complete.
 
-        Delisted-likely tickers are exempt (their history legitimately ends
-        before today) unless allow_delisted=False. Backtests must refuse to
-        run on non-exempt problems.
+        ``delisted_likely`` is only a warning: a live ticker whose provider
+        failed for a month looks exactly like a delisted one, so it is NOT
+        exempt by default. Pass allow_delisted_exemption=True only when the
+        caller already knows its universe contains delisted instruments.
         """
         report = self.coverage_report(tickers, start_date, end_date)
         problems = {}
         for ticker, info in report.items():
             if info["complete"]:
                 continue
-            if allow_delisted and info["delisted_likely"]:
+            if allow_delisted_exemption and info["delisted_likely"]:
                 continue
             problems[ticker] = info
         return problems
 
-    def ensure_complete(self, tickers: list[str], start_date: str, end_date: str, allow_delisted: bool = True) -> dict:
+    def ensure_complete(
+        self,
+        tickers: list[str],
+        start_date: str,
+        end_date: str,
+        allow_delisted_exemption: bool = False,
+    ) -> dict:
         """Refuse incomplete inputs: raise DataCoverageError when any
-        requested ticker (minus delisted-likely ones) lacks the requested
-        coverage. Returns the content of the refusal report on — well —
-        nothing if complete."""
-        problems = self.incomplete_problems(tickers, start_date, end_date, allow_delisted=allow_delisted)
+        requested ticker lacks the requested coverage. Delisted-likely
+        tickers are included unless allow_delisted_exemption=True is passed
+        explicitly. Returns an empty dict when complete."""
+        problems = self.incomplete_problems(
+            tickers,
+            start_date,
+            end_date,
+            allow_delisted_exemption=allow_delisted_exemption,
+        )
         if problems:
             details = "; ".join(
                 f"{t}: {info['status']}, gaps={info['internal_gaps']}, "
@@ -295,7 +314,13 @@ class CacheEngine:
             )
         return {}
 
-    def determine_missing_ranges(self, tickers: list[str], start_date: str, end_date: str) -> dict:
+    def determine_missing_ranges(
+        self,
+        tickers: list[str],
+        start_date: str,
+        end_date: str,
+        allow_delisted_exemption: bool = False,
+    ) -> dict:
         """Missing-range determination on REAL per-ticker coverage (audit F11).
 
         The old implementation checked only min/max cached dates, could not
@@ -306,9 +331,12 @@ class CacheEngine:
           cached span starts after the requested start (leading gap), when
           there are INTERNAL gaps inside the cached span, or when the cached
           span ends before the requested end (trailing gap, capped at today),
-        - deliberately SKIPS delisted-likely tickers (cache legitimately ends
-          well before the requested end) — delisted is not the same as
-          stale/failed; their cached history stays readable downstream,
+        - refreshes delisted-likely tickers by default: a stale cache halt is
+          not proof of delisting (a live ticker whose provider failed for a
+          month looks identical). Only an explicit
+          allow_delisted_exemption=True skips them, for callers that already
+          know the symbol is delisted; their cached history stays readable
+          downstream either way,
         - never equates "not selected for refresh" with "data proven
           complete": callers needing that guarantee must use
           ensure_complete()/incomplete_problems().
@@ -326,17 +354,22 @@ class CacheEngine:
                 missing_ranges[ticker] = (start_date, end_date)
                 continue
 
-            delisted = info["delisted_likely"]
             first = pd.to_datetime(info["first_date"]).date()
             last = pd.to_datetime(info["last_date"]).date()
 
-            if delisted:
-                # Delisted ≠ stale: do not refresh, cached history is used as-is
-                logger.info(
-                    f"{ticker}: delisted-likely (last cached {last}, requested end {end_eff}) — "
-                    "no refresh; relying on cached history."
+            if info["delisted_likely"]:
+                if allow_delisted_exemption:
+                    # Explicit opt-in: caller knows the symbol is delisted
+                    logger.info(
+                        f"{ticker}: delisted-likely (last cached {last}, requested end {end_eff}) — "
+                        "exemption opted in; no refresh, relying on cached history."
+                    )
+                    continue
+                logger.warning(
+                    f"{ticker}: delisted-likely (last cached {last}, requested end {end_eff}) "
+                    "but staleness is not proof of delisting; refreshing. Pass "
+                    "allow_delisted_exemption=True to skip known-delisted symbols."
                 )
-                continue
 
             if first > start_dt or info["internal_gaps"] or last < end_eff:
                 # Refresh the whole requested range for any boundary or
