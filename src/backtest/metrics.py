@@ -19,7 +19,9 @@ def safe_sharpe(returns_series, periods=252):
         return 0.0
 
     std = returns_series.std()
-    if std < 1e-12:
+    # NaN std (e.g. returns containing inf) must not propagate: the old
+    # canonical _safe_sharpe coerced it to 0.0 and callers expect a number.
+    if not np.isfinite(std) or std < 1e-12:
         return 0.0
 
     mean = returns_series.mean()

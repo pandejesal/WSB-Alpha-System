@@ -45,7 +45,9 @@ def monthly_pnl(fills_doc) -> dict[str, float]:
         if not is_confirmed_fill(fill):
             continue
         mk = month_key(fill.get("ts", ""))
-        if mk is None:
+        # month_key("") returns "" (ts[:7]); a fill without a timestamp must
+        # not create a phantom "" month that counts toward the paper GO gate.
+        if not mk:
             continue
         qty = float(fill.get("qty") or 0.0)
         px = float(fill.get("avg_px") or 0.0)
