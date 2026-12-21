@@ -1,6 +1,8 @@
 """Frozen cycle219 PEAD-SUE backtest + strict-2026-09-22 gates.
 
-Implements docs/data/cycle219_prereg_pead_sue_wide_v1.md exactly as frozen:
+Implements docs/data/cycle219_prereg_pead_sue_wide_v1.md with the deviations
+listed in DEVIATIONS (stamped into the eval JSON framework_version; see
+hunts/pead_sue/20261211-h34-pead/DEVIATIONS.md):
 primary cell hold=20d/top5, W5 tiered costs (src.backtest.costs), event-calendar
 circular-shift permutation (K=200, seed 7), stationary bootstrap, DSR (N=4),
 rolling WF + CPCV-lite, cost sensitivity 0.5x/2.0x, expanding quintile kill-check.
@@ -12,6 +14,7 @@ never trades.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import itertools
 import json
 import subprocess
@@ -31,6 +34,18 @@ from src.backtest.metrics import safe_sharpe
 PANEL_DIR = ROOT / "market_data_2019_2026" / "ohlcv"
 PANEL_START, PANEL_END = "2019-01-02", "2026-08-07"
 SEED = 7
+
+# Known deviations from the frozen prereg, stamped into the eval JSON so the
+# artifact never claims exact compliance.
+DEVIATIONS = [
+    "CPCV-lite: signal-level test-block interiors with 21-bar boundary purge, not full path-level CPCV",
+    ("walk-forward is an inline rolling 63-bar fold loop after 252 train + 21 purge "
+     "(no embargo, no per-window fit); the prereg's src/backtest/walk_forward_engine.py "
+     "WalkForwardValidator is NOT wired"),
+    "split handling is v1 discontinuity-drop, not the full point-in-time split-factor table",
+    ("permutation offsets are drawn from arange(21, n_days-21) i.e. 21..1888 sessions, "
+     "while the prereg text states [21, 1889]"),
+]
 
 
 def load_close(ticker: str) -> pd.Series | None:
@@ -77,6 +92,42 @@ def build_matrices(tickers: list[str]):
 def entry_index(dates: pd.DatetimeIndex, accepted: str) -> int:
     acc_date = pd.Timestamp(accepted).normalize()
     return int(dates.searchsorted(acc_date, side="right"))
+
+
+def shifted_events(events: list[dict], offset: int, n_days: int) -> list[dict]:
+    """Circularly shift the whole event calendar by one common offset.
+
+    Every event keeps its ticker and SUE and moves ``offset`` trading sessions
+    (wrapping), so per-event structure and relative spacing are preserved.
+    This is the prereg ``block_circular_event_calendar_shift``; rolling the
+    return vector is explicitly banned.
+    """
+    return [{**ev, "entry_idx": (int(ev["entry_idx"]) + offset) % n_days} for ev in events]
+
+
+def permutation_pvalue(events: list[dict], build_cell, R: np.ndarray, C: np.ndarray,
+                       observed_sharpe: float, n_days: int,
+                       n_perm: int = 200, seed: int = SEED) -> tuple[float, np.ndarray]:
+    """Event-calendar circular-shift permutation test (frozen seed/draw).
+
+    ``build_cell`` receives a shifted calendar and must return weights using
+    the FIXED return/cost/close matrices. Offsets are drawn uniformly without
+    replacement from ``[21, n_days - 21)`` exactly as frozen.
+    """
+    rng = np.random.default_rng(seed)
+    offsets = rng.choice(np.arange(21, n_days - 21), size=n_perm, replace=False)
+    wins = 0
+    for offset in offsets:
+        weights = build_cell(shifted_events(events, int(offset), n_days))
+        sharpe = float(safe_sharpe(pd.Series(net_returns(weights, R, C))))
+        if sharpe >= observed_sharpe:
+            wins += 1
+    return wins / n_perm, offsets
+
+
+def universe_sha256(panel_tickers: list[str]) -> str:
+    """SHA-256 of the sorted eligible panel ticker list (canonical JSON array)."""
+    return hashlib.sha256(json.dumps(sorted(panel_tickers)).encode("utf-8")).hexdigest()
 
 
 def build_weights(n_days: int, n_assets: int, events_by_entry: dict[int, list[tuple[float, int]]],
@@ -214,9 +265,9 @@ def main() -> int:
 
     # (per-entry grouping is built inline in build_for_cell below)
 
-    def build_for_cell(hold: int, slots: int, CloseM, entry_allowed=None):
+    def build_for_cell(hold: int, slots: int, CloseM, entry_allowed=None, event_calendar=None):
         by: dict[int, list[tuple[float, int]]] = {}
-        for ev in events:
+        for ev in (events if event_calendar is None else event_calendar):
             ei = ev["entry_idx"]
             if ei + hold >= len(dates):
                 continue
@@ -263,17 +314,13 @@ def main() -> int:
     import evolve_real
     boot_p = float(evolve_real.stationary_bootstrap_p(np.asarray(primary_net, dtype=float)))
 
-    # Permutation: circular event-calendar shifts (roll R/C/Close together)
-    rng = np.random.default_rng(SEED)
-    offsets = rng.choice(np.arange(21, 1889), size=200, replace=False)
-    wins = 0
-    for off in offsets:
-        Wp = build_for_cell(20, 5, np.roll(close_np, int(off), axis=0))
-        shp = float(safe_sharpe(pd.Series(net_returns(Wp, np.roll(R, int(off), axis=0),
-                                                      np.roll(C, int(off), axis=0)))))
-        if shp >= m["sharpe"]:
-            wins += 1
-    perm_p = wins / 200.0
+    # Permutation: circular shifts of the ENTIRE EVENT CALENDAR. Returns,
+    # costs and closes stay fixed; each shifted calendar is rebuilt through
+    # the same cell code path. Rolling the return vector is prereg-banned.
+    perm_p, _perm_offsets = permutation_pvalue(
+        events,
+        lambda calendar: build_for_cell(20, 5, close_np, event_calendar=calendar),
+        R, C, m["sharpe"], len(dates))
     print(f"perm_p={perm_p} boot_p={boot_p} dsr={dsr}", flush=True)
 
     # Walk-forward: rolling 63-bar folds after 252 train + 21 purge
@@ -368,8 +415,14 @@ def main() -> int:
         "abandon_reasons": reasons,
         "panel": {"bars": len(dates), "kept_tickers": kept, "dropped": dropped},
         "event_table_sha256": build_summary.get("event_table_sha256"),
+        "cik_map_sha256": build_summary.get("cik_map_sha256"),
+        "universe_hash": universe_sha256(panel_tickers),
+        "universe_hash_scheme": ("sha256(json.dumps(sorted(upper panel tickers))) over "
+                                 "config/universe.json minus QQQ/GLD/TLT/AGG/SPY; build_summary.json "
+                                 "predates this field, so it is stamped at eval time"),
         "code_version": code_version,
-        "framework_version": "strict-2026-09-22 (custom runner; CPCV-lite deviation disclosed)",
+        "framework_version": "strict-2026-09-22 (custom runner, NOT exact compliance; deviations: "
+                             + "; ".join(DEVIATIONS) + ")",
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=2), encoding="utf-8")

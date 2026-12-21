@@ -14,7 +14,7 @@
     "cum_return": 0.8112682018061279,
     "cum_spy": 2.449274445901415,
     "boot_p": 0.1,
-    "perm_p": 0.78,
+    "perm_p": 0.715,
     "dsr": 0.5824541219298386,
     "dsr_N": 4,
     "wf_status": "FAILED",
@@ -259,6 +259,9 @@
     "dropped": []
   },
   "event_table_sha256": "f56c2126b2b08f846bab1dffc00cea9f52c30c1cd2156c2f576fd11b10d1734e",
-  "code_version": "0c5b146ad3d77e1c8b2c6e38a935c2fa5d2a0d4d",
-  "framework_version": "strict-2026-09-22 (custom runner; CPCV-lite deviation disclosed)"
+  "cik_map_sha256": "6df823c519daae8f30e897aff36cfabe52519e3577f00f7c13065909e8edf13c",
+  "universe_hash": "7c9f7bd5dd227be9a9ad9a8b5372ee35a2911db7e795362dfe45d271c23ca39f",
+  "universe_hash_scheme": "sha256(json.dumps(sorted(upper panel tickers))) over config/universe.json minus QQQ/GLD/TLT/AGG/SPY; build_summary.json predates this field, so it is stamped at eval time",
+  "code_version": "05f707cd3d22a9249d9243f0bc6b5fdc7d36e828",
+  "framework_version": "strict-2026-09-22 (custom runner, NOT exact compliance; deviations: CPCV-lite: signal-level test-block interiors with 21-bar boundary purge, not full path-level CPCV; walk-forward is an inline rolling 63-bar fold loop after 252 train + 21 purge (no embargo, no per-window fit); the prereg's src/backtest/walk_forward_engine.py WalkForwardValidator is NOT wired; split handling is v1 discontinuity-drop, not the full point-in-time split-factor table; permutation offsets are drawn from arange(21, n_days-21) i.e. 21..1888 sessions, while the prereg text states [21, 1889])"
 }
