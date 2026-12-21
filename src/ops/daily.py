@@ -1,6 +1,43 @@
+"""Ops daily check: compute sleeve signals and write docs/data/ops/plan.json.
+
+Plan target contract (consumed by src/execution/paper_executor.py)
+-------------------------------------------------------------------
+Every entry in a sleeve's ``targets`` list is an executable order intent and
+must carry a positive numeric ``qty`` -- PaperExecutor fails closed with
+``ValueError("Missing quantity ...")`` otherwise. This writer is the only
+place that has a fresh reference price in hand (the run blocks on stale data
+before any sleeve is processed), so it sizes each target here:
+
+    target = {
+      "symbol": str,             # broker symbol
+      "side": "buy" | "sell",
+      "qty": float > 0,          # fractional shares, floored to 6 dp
+      "notional_pct": float,     # fraction of the book, capped at MAX_POSITION_SIZE_PCT
+      "drift_ok": bool,
+      "sizing": {
+        "book": float,           # ACCOUNT_BASE_CAPITAL
+        "notional": float,       # book * notional_pct
+        "ref_px": float > 0,      # last fresh close used for qty
+        "ref_date": "YYYY-MM-DD", # date of that close
+        "source": "yfinance-close",
+      },
+    }
+
+A symbol without a usable fresh close is skipped (never sized from a stale
+or invented price) and recorded in the plan ``warnings``.
+
+Exit targets: this plan is entry-only. The check-mode writer has no broker
+or holdings access (it must not touch Alpaca), and PaperExecutor has no
+sleeve -> position ownership, so neither can emit a truthful exit qty for a
+held position. Exits are therefore not represented in the plan;
+``spy_rsi2.signal.action == "EXIT"`` and friends stay informational. Closing
+or rotating positions needs a positions-aware reconciler.
+"""
+
 import argparse
 import datetime
 import json
+import math
 import os
 import sys
 
@@ -15,6 +52,7 @@ from src.ops.signals import (
     get_spy_sma200_signal,
     get_us_momentum_top5_signal,
 )
+from src.risk.position_sizing import ACCOUNT_BASE_CAPITAL, MAX_POSITION_SIZE_PCT
 
 # Constants
 # Top ~100 US large-cap liquid equities (from S&P 100), no penny/ADR/REITs
@@ -30,6 +68,13 @@ MOMENTUM_UNIVERSE = [
     "ADI", "ZTS", "BSX", "PGR", "FI", "KLAC", "SNPS", "CDNS", "ETN", "PANW",
     "MU", "LRCX", "GPN", "TGT", "SLB", "MO", "USB", "PNC", "T", "VZ"
 ]
+
+# Sleeve-internal fraction of the book per momentum name (5 names -> 100%).
+MOMENTUM_TARGET_NOTIONAL_PCT = 0.2
+
+# Alpaca fractional market orders allow 6 decimal places; flooring at that
+# precision keeps the written qty from implying more notional than the cap.
+TARGET_QTY_DECIMALS = 6
 
 
 def load_yaml(filepath):
@@ -53,6 +98,65 @@ def check_freshness(data: pd.DataFrame, max_days: int = 3) -> bool:
          last_date = last_date.tz_localize(None)
     now = pd.Timestamp.now().normalize()
     return (now - last_date).days <= max_days
+
+
+def _latest_close(close_frame, symbol):
+    """Latest usable close for ``symbol`` as (price, date), else (None, None).
+
+    A price is usable only if it exists, is finite and is positive. The caller
+    must treat (None, None) as "do not trade", never as "price 0".
+    """
+    if close_frame is None:
+        return None, None
+    try:
+        series = close_frame[symbol].dropna()
+    except (KeyError, IndexError, TypeError):
+        return None, None
+    if series.empty:
+        return None, None
+    try:
+        price = float(series.iloc[-1])
+    except (TypeError, ValueError):
+        return None, None
+    if not math.isfinite(price) or price <= 0:
+        return None, None
+    last = series.index[-1]
+    ref_date = last.date().isoformat() if hasattr(last, "date") else str(last)
+    return price, ref_date
+
+
+def build_target(symbol, notional_pct, side, close_frame, book=ACCOUNT_BASE_CAPITAL, drift_ok=True):
+    """Size one executable plan target, or return None when it cannot be sized.
+
+    The returned target always carries a positive ``qty`` (PaperExecutor's hard
+    requirement) plus a ``sizing`` block recording the exact book, notional,
+    reference price and price date that produced it, so a consumer can audit or
+    refuse the number instead of trusting it blindly.
+    """
+    ref_px, ref_date = _latest_close(close_frame, symbol)
+    if ref_px is None:
+        return None
+    capped_pct = max(0.0, min(float(notional_pct), MAX_POSITION_SIZE_PCT))
+    notional = round(book * capped_pct, 2)
+    if notional <= 0:
+        return None
+    qty = math.floor((notional / ref_px) * 10 ** TARGET_QTY_DECIMALS) / 10 ** TARGET_QTY_DECIMALS
+    if qty <= 0:
+        return None
+    return {
+        "symbol": symbol,
+        "side": side,
+        "qty": qty,
+        "notional_pct": capped_pct,
+        "drift_ok": drift_ok,
+        "sizing": {
+            "book": book,
+            "notional": notional,
+            "ref_px": ref_px,
+            "ref_date": ref_date,
+            "source": "yfinance-close",
+        },
+    }
 
 
 def run_check_mode():
@@ -134,8 +238,8 @@ def run_check_mode():
         sys.exit(0)
 
     # CS-05: extend freshness to every ticker in Close matrix (not only SPY/BTC)
+    close_frame = data.get('Close', None)
     try:
-        close_frame = data['Close'] if 'Close' in data else None
         if close_frame is not None:
             tickers = list(close_frame.columns)
             now = pd.Timestamp.now().normalize()
@@ -171,9 +275,19 @@ def run_check_mode():
             "targets": []
         })
     else:
-        if "top_5" in mom_data:
-            for t in mom_data["top_5"]:
-                 targets.append({"symbol": t, "notional_pct": 0.2, "side": "buy", "drift_ok": True})
+        for t in mom_data.get("top_5", []):
+            target = build_target(
+                t,
+                notional_pct=MOMENTUM_TARGET_NOTIONAL_PCT,
+                side="buy",
+                close_frame=close_frame,
+            )
+            if target is None:
+                plan_data["warnings"].append(
+                    f"us_momentum_top5: no fresh reference price for {t}; target skipped (fail closed)."
+                )
+                continue
+            targets.append(target)
 
         plan_data["sleeves"].append({
             "id": "us_momentum_top5",
