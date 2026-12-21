@@ -19,6 +19,7 @@ idx = prices.index
 w = pd.DataFrame(0.0, index=idx, columns=prices.columns.tolist())
 t = FORM
 nb = 0
+allbooks = []
 while t + TRADE <= len(idx):
     f = logp.iloc[t - FORM:t]
     norm = f - f.iloc[0]
@@ -39,7 +40,6 @@ while t + TRADE <= len(idx):
         books.append((a, b, beta, mu, sd))
     tseg = idx[t:t + TRADE]
     nb += 1
-    allbooks = allbooks if 'allbooks' in dir() else []
     allbooks.append((tseg, books))
     t += TRADE
 
