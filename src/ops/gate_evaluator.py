@@ -13,6 +13,9 @@ MIN_PAPER_TRADES = 50
 MIN_TRADES_PER_SLEEVE = 10
 SMA200_EXEMPT = "spy_sma200"
 MIN_CONSECUTIVE_HEARTBEAT_DAYS = 7
+# Registry rows with these statuses are not deployed sleeves (the registry's
+# inactive/retired convention; rows without a status count as alive).
+REGISTRY_INACTIVE_STATUSES = frozenset({"inactive", "retired"})
 # G4 (audit F12): README promotion bar for the in-sample permutation
 # protocol (see docs/research/VIABILITY-REPRO-2026-08-10.md, validation.main).
 G4_P_MAX = 0.01
@@ -47,18 +50,31 @@ class GateEvaluator:
       conflate "not promotable" with "unsafe to operate". G4/G7 failures are
       still logged loudly the moment they are computed.
     """
-    def __init__(self, data_dir: str = "docs/data"):
+    def __init__(self, data_dir: str = "docs/data", registry_path: str = "strategies/registry.json"):
         self.data_dir = data_dir
         self.ops_dir = os.path.join(data_dir, "ops")
         self.paper_dir = os.path.join(data_dir, "paper")
+        self.registry_path = registry_path
 
     def evaluate_g1(self, fills: list) -> tuple[bool, int]:
         """G1: >= 50 broker-confirmed paper trades executed by the live system."""
         count = len([f for f in (fills or []) if is_confirmed_fill(f)])
         return count >= MIN_PAPER_TRADES, count
 
-    def evaluate_g2(self, fills: list) -> tuple[bool, dict[str, int]]:
-        """G2: >= 10 broker-confirmed trades per active sleeve (spy_sma200 exempt)."""
+    def evaluate_g2(
+        self,
+        fills: list,
+        active_sleeves: list[str] | None = None,
+    ) -> tuple[bool, dict[str, int]]:
+        """G2: >= 10 broker-confirmed trades per active sleeve (spy_sma200 exempt).
+
+        ``active_sleeves`` is the roster of sleeves that are supposed to be
+        trading. When it is provided, every non-exempt roster sleeve must reach
+        MIN_TRADES_PER_SLEEVE confirmed fills; a roster sleeve with no fills is
+        treated as zero and fails the gate. When it is None only sleeves that
+        appear in fills can be checked (historical behavior), so callers that
+        know the roster should always pass it.
+        """
         counts: dict[str, int] = {}
         for fill in fills or []:
             if not is_confirmed_fill(fill):
@@ -76,6 +92,19 @@ class GateEvaluator:
         # silently skipped: without any fills the gate cannot pass.
         if not counts:
             passed = False
+
+        # Roster coverage: a roster sleeve missing from counts has zero
+        # confirmed fills. Without this loop one traded sleeve hid every silent
+        # sleeve, which is fail-open for an operational halt gate.
+        for sleeve in active_sleeves or []:
+            if not sleeve or sleeve == SMA200_EXEMPT:
+                continue
+            count = counts.get(sleeve, 0)
+            if count < MIN_TRADES_PER_SLEEVE:
+                logger.warning(
+                    f"G2 sleeve {sleeve} has {count} confirmed fills (< {MIN_TRADES_PER_SLEEVE}) — failing."
+                )
+                passed = False
         return passed, counts
 
     def evaluate_g3(self, sharpe_data: dict) -> tuple[bool, float]:
@@ -130,11 +159,13 @@ class GateEvaluator:
     def evaluate_all(self, data: dict) -> dict:
         """
         Pure evaluation of all gates from a data dictionary:
-        data = {"fills": [...], "sharpe": {...}, "permutation": {...},
-                "heartbeats": {...}, "rehearsal": {...}, "reconciliation": {...}}
+        data = {"fills": [...], "active_sleeves": [...], "sharpe": {...},
+                "permutation": {...}, "heartbeats": {...}, "rehearsal": {...},
+                "reconciliation": {...}}
+        ``active_sleeves`` is optional; when omitted G2 cannot see silent sleeves.
         """
         g1_pass, g1_count = self.evaluate_g1(data.get("fills", []))
-        g2_pass, g2_counts = self.evaluate_g2(data.get("fills", []))
+        g2_pass, g2_counts = self.evaluate_g2(data.get("fills", []), data.get("active_sleeves"))
         g3_pass, g3_ci = self.evaluate_g3(data.get("sharpe", {}))
         g4_pass = self.evaluate_g4(data.get("permutation", {}))
         g5_pass = self.evaluate_g5(data.get("heartbeats", {}))
@@ -166,12 +197,27 @@ class GateEvaluator:
         """
         return {
             "fills": self._read_fills(os.path.join(self.ops_dir, "fills.json")),
+            "active_sleeves": self._active_sleeves(),
             "sharpe": self._read_json(os.path.join(self.paper_dir, "sharpe.json")) or {},
             "permutation": self._read_json(os.path.join(self.data_dir, "permutation_study.json")) or {},
             "heartbeats": self._read_json(os.path.join(self.ops_dir, "heartbeat.json")) or {},
             "rehearsal": self._read_json(os.path.join(self.ops_dir, "kill_switch_rehearsal.json")) or {},
             "reconciliation": self._read_json(os.path.join(self.ops_dir, "reconciliation.json")) or {}
         }
+
+    def _active_sleeves(self) -> list[str] | None:
+        """Active sleeve roster, or None when no roster is knowable.
+
+        Union of the registry's deployed rows and the latest plan's sleeves:
+        a sleeve is active if either artifact says so. That is deliberately
+        fail-closed (an extra roster entry can only make G2 stricter), and it
+        matters because plan.json is optional in CI while the registry is
+        tracked. Both artifacts are optional; a missing or corrupt one
+        contributes nothing.
+        """
+        registry = self._read_json(self.registry_path)
+        plan = self._read_json(os.path.join(self.ops_dir, "plan.json"))
+        return _merge_sleeves(_sleeves_from_registry(registry), _sleeves_from_plan(plan))
 
     def _read_fills(self, path: str) -> list:
         """Parse + validate the fills artifact; fail closed to [] on any problem."""
@@ -212,6 +258,58 @@ class GateEvaluator:
                     AlertManager().send("CRITICAL", f"Gate Evaluator auto-halt triggered. Results: {results}")
                 except Exception as e:  # noqa: BLE001 - alerting must not crash the job
                     logger.error(f"Failed to send CRITICAL alert: {e}")
+
+
+def _sleeves_from_registry(registry: Any) -> list[str]:
+    """Active sleeve ids from a registry document.
+
+    A row is active unless its status is inactive/retired; a row without a
+    status is active, matching the registry's alive/dead convention
+    (src/ops/strategy_registry.recompute_generation_counts) and
+    PortfolioManager's ``status != "inactive"`` filter.
+    """
+    if not isinstance(registry, dict):
+        return []
+    rows = registry.get("strategies")
+    if not isinstance(rows, list):
+        return []
+    roster: list[str] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        if str(row.get("status", "")).lower() in REGISTRY_INACTIVE_STATUSES:
+            continue
+        sleeve_id = row.get("id")
+        if isinstance(sleeve_id, str) and sleeve_id and sleeve_id not in roster:
+            roster.append(sleeve_id)
+    return roster
+
+
+def _sleeves_from_plan(plan: Any) -> list[str]:
+    """Sleeve ids from a plan artifact's ``sleeves`` entries, order preserved."""
+    if not isinstance(plan, dict):
+        return []
+    entries = plan.get("sleeves")
+    if not isinstance(entries, list):
+        return []
+    roster: list[str] = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        sleeve_id = entry.get("id")
+        if isinstance(sleeve_id, str) and sleeve_id and sleeve_id not in roster:
+            roster.append(sleeve_id)
+    return roster
+
+
+def _merge_sleeves(*rosters: list[str]) -> list[str] | None:
+    """Ordered union of rosters; None when all are empty (roster unknowable)."""
+    merged: list[str] = []
+    for roster in rosters:
+        for sleeve_id in roster:
+            if sleeve_id not in merged:
+                merged.append(sleeve_id)
+    return merged or None
 
 
 def _trading_days_from_data(heartbeats: dict) -> list[str]:

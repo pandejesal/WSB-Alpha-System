@@ -38,6 +38,13 @@ def _fills() -> list[dict]:
     return fills
 
 
+def _confirmed_fills(sleeve_id: str, n: int) -> list[dict]:
+    return [
+        {"client_order_id": f"{sleeve_id}-{i}", "sleeve_id": sleeve_id, "status": "FILLED", "avg_px": 100.0}
+        for i in range(n)
+    ]
+
+
 def _pass_data(**overrides) -> dict:
     data = {
         "fills": _fills(),
@@ -77,6 +84,57 @@ def test_gate_evaluator_g2_fails_no_fills():
     results = GateEvaluator().evaluate_all(data)
     assert results["G1"] is False
     assert results["G2"] is False
+
+
+def test_g2_roster_sleeve_with_no_fills_fails():
+    """Fail-open hole: fills covering only A must not pass while B is active."""
+    ge = GateEvaluator()
+    passed, counts = ge.evaluate_g2(_confirmed_fills("us_momentum_top5", 10), active_sleeves=["us_momentum_top5", "spy_rsi2"])
+    assert passed is False
+    assert counts == {"us_momentum_top5": 10}
+
+
+def test_g2_roster_fully_covered_passes():
+    ge = GateEvaluator()
+    passed, counts = ge.evaluate_g2(_confirmed_fills("us_momentum_top5", 10), active_sleeves=["us_momentum_top5"])
+    assert passed is True
+    assert counts == {"us_momentum_top5": 10}
+
+
+def test_g2_sma200_exempt_with_zero_fills():
+    ge = GateEvaluator()
+    passed, _ = ge.evaluate_g2(_confirmed_fills("us_momentum_top5", 10), active_sleeves=["us_momentum_top5", "spy_sma200"])
+    assert passed is True
+
+
+def test_g2_empty_fills_still_fails_even_with_exempt_roster():
+    # "if not counts: passed = False" is kept: an exempt-only roster with no
+    # fills at all is still not evidence the operational process works.
+    ge = GateEvaluator()
+    passed, counts = ge.evaluate_g2([], active_sleeves=["spy_sma200"])
+    assert passed is False
+    assert counts == {}
+
+
+def test_g2_backward_compatible_without_roster():
+    ge = GateEvaluator()
+    passed, _ = ge.evaluate_g2(_confirmed_fills("us_momentum_top5", 10))
+    assert passed is True
+    passed, counts = ge.evaluate_g2([])
+    assert passed is False
+    assert counts == {}
+
+
+def test_gate_evaluator_g2_uses_roster_from_data():
+    data = _pass_data(active_sleeves=["us_momentum_top5", "spy_rsi2", "spy_sma200", "us_pead_top5"])
+    results = GateEvaluator().evaluate_all(data)
+    assert results["G2"] is False
+
+
+def test_gate_evaluator_g2_roster_covered_by_fills_passes():
+    data = _pass_data(active_sleeves=["us_momentum_top5", "spy_rsi2", "spy_sma200"])
+    results = GateEvaluator().evaluate_all(data)
+    assert results["G2"] is True
 
 
 def test_gate_evaluator_g3_fails_negative_ci():
@@ -188,6 +246,10 @@ def mock_data_dir(tmp_path):
 
     with open(ops_dir / "fills.json", "w") as f:
         json.dump(_fills(), f)
+    with open(ops_dir / "plan.json", "w") as f:
+        json.dump({"run_id": "test", "sleeves": [
+            {"id": "us_momentum_top5"}, {"id": "spy_rsi2"}, {"id": "spy_sma200"},
+        ]}, f)
     with open(paper_dir / "sharpe.json", "w") as f:
         json.dump({"ci_lower": 0.5}, f)
     with open(data_dir / "permutation_study.json", "w") as f:
@@ -203,11 +265,40 @@ def mock_data_dir(tmp_path):
 
 
 def test_gate_evaluator_load_artifacts_and_evaluate(mock_data_dir):
-    ge = GateEvaluator(data_dir=mock_data_dir)
+    # Isolate from the repo's real registry: the roster comes from the fixture plan.json.
+    ge = GateEvaluator(data_dir=mock_data_dir, registry_path=os.path.join(mock_data_dir, "no_registry.json"))
     data = ge.load_artifacts()
+    assert data["active_sleeves"] == ["us_momentum_top5", "spy_rsi2", "spy_sma200"]
     results = ge.evaluate_all(data)
     for gate in ("G1", "G2", "G3", "G4", "G5", "G6", "G7"):
         assert results[gate] is True
+
+
+def test_gate_evaluator_load_artifacts_roster_from_registry(tmp_path):
+    data_dir = tmp_path / "docs" / "data"
+    ops_dir = data_dir / "ops"
+    os.makedirs(ops_dir)
+    registry_path = tmp_path / "registry.json"
+    with open(registry_path, "w") as f:
+        json.dump({"strategies": [
+            {"id": "us_momentum_top5", "status": "ported"},
+            {"id": "spy_rsi2", "status": "inactive"},
+            {"id": "legacy_sleeve", "status": "retired"},
+        ]}, f)
+    with open(ops_dir / "fills.json", "w") as f:
+        json.dump({"run_id": "test", "fills": _confirmed_fills("us_momentum_top5", 10)}, f)
+
+    ge = GateEvaluator(data_dir=str(data_dir), registry_path=str(registry_path))
+    data = ge.load_artifacts()
+    assert data["active_sleeves"] == ["us_momentum_top5"]
+    passed, counts = ge.evaluate_g2(data["fills"], data["active_sleeves"])
+    assert passed is True
+    assert counts == {"us_momentum_top5": 10}
+
+
+def test_gate_evaluator_load_artifacts_no_roster_is_none(tmp_path):
+    ge = GateEvaluator(data_dir=str(tmp_path / "data"), registry_path=str(tmp_path / "none.json"))
+    assert ge.load_artifacts()["active_sleeves"] is None
 
 
 def test_gate_evaluator_pure_no_io(tmp_path):
