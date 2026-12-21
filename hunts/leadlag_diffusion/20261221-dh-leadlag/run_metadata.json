@@ -1,0 +1,27 @@
+{
+  "hunt_id": "20261221-dh-leadlag",
+  "seed": 20261221,
+  "calendar_start": "2016-01-04",
+  "calendar_end": "2026-08-07",
+  "universe_json_tickers": 110,
+  "non_etf_on_disk": 106,
+  "min_bars_universe": 106,
+  "analysis_panel": 104,
+  "complete_case_dropped": [
+    "DOCU",
+    "YETI"
+  ],
+  "panel_start_required": "2018-01-02",
+  "corr_window": 252,
+  "ret_window": 5,
+  "forward_horizons": [
+    5,
+    10,
+    21
+  ],
+  "n_shifts": 999,
+  "n_rebalances": 91,
+  "first_rebalance": "2019-02-01",
+  "features_rows": 196456,
+  "features_sha256": "9b2d924a55641ffccd8bc96e9a1197c1f30fa0e40e133aaf0d39cabb8193b171"
+}
