@@ -67,9 +67,14 @@ def iter_files(root: Path, exclude_dirs: set[str],
                   if p.is_file() and not is_excluded(p, root, exclude_dirs, exclude_rels))
 
 
+def _drive_query_literal(value: str) -> str:
+    """Escape a value embedded in a Drive v3 query string literal."""
+    return value.replace("\\", "\\\\").replace("'", "\\'")
+
+
 def find_or_create_folder(session, tok, parent_id: str, name: str) -> str:
-    q = (f"name='{name}' and mimeType='application/vnd.google-apps.folder' "
-         f"and '{parent_id}' in parents and trashed=false")
+    q = (f"name='{_drive_query_literal(name)}' and mimeType='application/vnd.google-apps.folder' "
+         f"and '{_drive_query_literal(parent_id)}' in parents and trashed=false")
     r = sud.api(session, tok, "GET", "https://www.googleapis.com/drive/v3/files",
                 params={"q": q, "fields": "files(id,name)", "spaces": "drive"})
     r.raise_for_status()
