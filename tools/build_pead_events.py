@@ -6,9 +6,35 @@ constructs first-filing-per-period events with seasonal SUE. Fail-closed:
 missing CIK mappings are listed, amendments/restated values never used, and
 the run aborts (exit 2, NOT_EVALUABLE_MISSING_PLUMBING) when coverage is thin.
 
-Split handling (v1, documented deviation): instead of a full point-in-time
-split-factor table, events whose EPS ratio vs the year-ago quarter is outside
-[0.4, 2.5] (split-like discontinuity) are dropped. See build_summary.json.
+Split handling (v1, documented deviation)
+-----------------------------------------
+The prereg (docs/data/cycle219_prereg_pead_sue_wide_v1.md) requires every
+historical EPS - including the Q1..Q3 components subtracted from the 10-K
+annual EPS to derive Q4 - to be split-adjusted to the current event's share
+basis. This builder does NOT do that: values are used exactly as filed, and
+SPLIT_ADJUSTMENT_STATUS ('unadjusted_raw_basis_v1') is exported so the runner
+can stamp eval provenance. No point-in-time split-factor source exists in
+local data: the frozen Alpaca panel is adjustment=all (splits and dividends
+already baked into one close series, no raw price, no split ex-dates), no
+FSDS quarter zips or num.txt share counts are cached locally, and h4_raw only
+holds EDGAR full-index files. Do not treat a split-affected event as clean
+until this is resolved.
+
+Instead of a split-factor table, v1 applies a split-like discontinuity guard
+to the year-ago event (4 filings back, 300..420 day period gap):
+  * prior EPS > 0: drop when the EPS ratio is outside [0.4, 2.5].
+  * prior EPS < 0: a signed ratio is meaningless around zero, so the same
+    multiplicative band is applied to magnitudes |EPS|/|prior EPS| (a split
+    scales EPS magnitude by one positive factor regardless of sign); outside
+    the band the event is dropped.
+  * prior EPS == 0: the ratio is undefined -> drop (fail-closed).
+The diff history keeps exactly one slot per event once four prior filings
+exist (the diff, or None when the event was dropped or the year-ago quarter is
+missing), so the 8-slot SUE window stays aligned with D_{q-1}..D_{q-8} as the
+prereg defines. Per-reason counts are written to build_summary.json:
+dropped_discontinuity, dropped_nonpositive_prior and dropped_missing_quarters
+(missing_quarters = no year-ago event in the 300..420 day window; the first
+four events per CIK are warm-up and are not counted as drops).
 
 Usage:
     python tools/build_pead_events.py [--quarters 2009Q1..2026Q3] [--out DIR]
@@ -36,6 +62,13 @@ import stream_upload_drive as sud
 
 EXCLUDE_TICKERS = {"QQQ", "GLD", "TLT", "AGG", "SPY"}
 EPS_TAG = "EarningsPerShareDiluted"
+
+# Read by the runner for eval provenance; see the module docstring. Changing
+# this value is a prereg-visible deviation, not a refactor.
+SPLIT_ADJUSTMENT_STATUS = "unadjusted_raw_basis_v1"
+SPLIT_RATIO_LOW = 0.4
+SPLIT_RATIO_HIGH = 2.5
+YEAR_GAP_DAYS = (300, 420)
 
 
 def load_panel_tickers() -> list[str]:
@@ -127,6 +160,63 @@ def process_quarter(session: requests.Session, quarter: str, panel_ciks: set[int
     print(f"  {quarter}: panel filings cumulative={len(filings)} eps rows={len(eps_rows)}", flush=True)
 
 
+def split_guard_reason(eps: float, prev_eps: float) -> str | None:
+    """v1 split-like discontinuity guard for one year-ago EPS pair.
+
+    Returns a drop reason (``discontinuity`` or ``nonpositive_prior``) or None
+    when the pair is usable. A split scales EPS by one positive factor, so the
+    magnitude ratio is the sign-independent statistic:
+    - prior EPS > 0: the signed ratio is meaningful; outside [0.4, 2.5] drops.
+    - prior EPS < 0: a signed ratio is meaningless around zero, so the same
+      band is applied to |eps| / |prev_eps|.
+    - prior EPS == 0: the ratio is undefined -> drop (fail-closed).
+    """
+    if prev_eps > 0:
+        return None if SPLIT_RATIO_LOW <= eps / prev_eps <= SPLIT_RATIO_HIGH else "discontinuity"
+    if prev_eps < 0:
+        ratio = abs(eps) / abs(prev_eps)
+        return None if SPLIT_RATIO_LOW <= ratio <= SPLIT_RATIO_HIGH else "nonpositive_prior"
+    return "nonpositive_prior"
+
+
+def seasonal_sue(evs: list[dict]) -> tuple[list[dict], dict[str, int]]:
+    """Attach SUE to one CIK's events, in acceptance order.
+
+    The diff history keeps exactly one slot per event once four prior filings
+    exist: the seasonal diff when the year-ago gap and the split guard pass,
+    None otherwise (dropped event or missing year-ago quarter). Returns the
+    per-event rows plus counters; ``diff_slots`` / ``diff_nan`` make the
+    history invariant observable without leaking diffs into the event table.
+    """
+    evs = sorted(evs, key=lambda e: e["accepted"])
+    counts = {"discontinuity": 0, "nonpositive_prior": 0, "missing_quarters": 0}
+    rows: list[dict] = []
+    diffs: list[float | None] = []
+    for i, ev in enumerate(evs):
+        sue = None
+        if i >= 4:
+            prev = evs[i - 4]
+            gap_days = (pd.Timestamp(ev["period_end"]) - pd.Timestamp(prev["period_end"])).days
+            slot: float | None = None
+            if YEAR_GAP_DAYS[0] <= gap_days <= YEAR_GAP_DAYS[1]:
+                reason = split_guard_reason(ev["eps"], prev["eps"])
+                if reason is None:
+                    d = ev["eps"] - prev["eps"]
+                    prior = [x for x in diffs[-8:] if x is not None]
+                    if len(prior) >= 6 and float(np.std(prior, ddof=1)) > 0:
+                        sue = float(d / np.std(prior, ddof=1))
+                    slot = float(d)
+                else:
+                    counts[reason] += 1
+            else:
+                counts["missing_quarters"] += 1
+            diffs.append(slot)
+        rows.append({**ev, "sue": sue})
+    counts["diff_slots"] = len(diffs)
+    counts["diff_nan"] = sum(1 for x in diffs if x is None)
+    return rows, counts
+
+
 def build_events(filings: dict, eps_rows: list, cik_to_ticker: dict[int, str]) -> pd.DataFrame:
     eps_by_key: dict[tuple, set[float]] = {}
     for r in eps_rows:
@@ -150,17 +240,13 @@ def build_events(filings: dict, eps_rows: list, cik_to_ticker: dict[int, str]) -
     for (cik, period), row in first_filing.items():
         eps = eps_of(row["adsh"], period, "1")
         if row["form"] == "10-K":
+            # Q4 EPS is not filed directly: derive annual (qtrs=4) minus the
+            # three first-filed 10-Q quarters. Components are as filed and NOT
+            # split-adjusted to the 10-K basis (SPLIT_ADJUSTMENT_STATUS).
             annual = eps_of(row["adsh"], period, "4")
-            quarters = []
-            fy = row.get("fy", "")
-            ok = annual is not None
-            for fp in ("Q1", "Q2", "Q3"):
-                qeps = None
-                # find first filing for (cik, fy, fp) via period lookup below
-                quarters.append((fp, qeps))
             eps_q4 = None
-            if ok:
-                # Q1..Q3 first-filing EPS by (fy, fp) match
+            if annual is not None:
+                fy = row.get("fy", "")
                 q_by_fp: dict[str, float] = {}
                 for (c2, _p2), r2 in first_filing.items():
                     if c2 == cik and r2.get("fy") == fy and r2["form"] == "10-Q":
@@ -185,36 +271,23 @@ def build_events(filings: dict, eps_rows: list, cik_to_ticker: dict[int, str]) -
         by_cik_period[(cik, period)] = ev
 
     events.sort(key=lambda e: (e["cik"], e["accepted"]))
-    out: list[dict] = []
     by_cik: dict[int, list[dict]] = {}
     for ev in events:
         by_cik.setdefault(ev["cik"], []).append(ev)
-    dropped_discontinuity = 0
-    for cik, evs in by_cik.items():
-        evs.sort(key=lambda e: e["accepted"])
-        diffs: list[float] = []
-        for i, ev in enumerate(evs):
-            sue = None
-            if i >= 4:
-                prev = evs[i - 4]
-                gap_days = (pd.Timestamp(ev["period_end"]) - pd.Timestamp(prev["period_end"])).days
-                if 300 <= gap_days <= 420:
-                    d = ev["eps"] - prev["eps"]
-                    # split-like discontinuity -> drop event (v1 rule, see docstring)
-                    if prev["eps"] > 0 and not (0.4 <= (ev["eps"] / prev["eps"]) <= 2.5):
-                        dropped_discontinuity += 1
-                    else:
-                        prior = [x for x in diffs[-8:] if x is not None]
-                        if len(prior) >= 6 and float(np.std(prior, ddof=1)) > 0:
-                            sue = float(d / np.std(prior, ddof=1))
-                        diffs.append(float(d))
-                    if prev["eps"] <= 0:
-                        diffs.append(float(d))
-                else:
-                    diffs.append(None)  # type: ignore[arg-type]
-            out.append({**ev, "sue": sue})
+    out: list[dict] = []
+    totals = {"discontinuity": 0, "nonpositive_prior": 0, "missing_quarters": 0,
+              "diff_slots": 0, "diff_nan": 0}
+    for evs in by_cik.values():
+        rows, counts = seasonal_sue(evs)
+        out.extend(rows)
+        for key, value in counts.items():
+            totals[key] += value
     df = pd.DataFrame(out)
-    df.attrs["dropped_discontinuity"] = dropped_discontinuity
+    df.attrs["dropped_discontinuity"] = totals["discontinuity"]
+    df.attrs["dropped_nonpositive_prior"] = totals["nonpositive_prior"]
+    df.attrs["dropped_missing_quarters"] = totals["missing_quarters"]
+    df.attrs["diff_slots"] = totals["diff_slots"]
+    df.attrs["diff_nan"] = totals["diff_nan"]
     return df
 
 
@@ -258,9 +331,17 @@ def main() -> int:
         "filings_first_per_period": int(df.shape[0]) if not df.empty else 0,
         "events_with_sue": len(valid),
         "dropped_discontinuity": int(df.attrs.get("dropped_discontinuity", 0)),
+        "dropped_nonpositive_prior": int(df.attrs.get("dropped_nonpositive_prior", 0)),
+        "dropped_missing_quarters": int(df.attrs.get("dropped_missing_quarters", 0)),
         "event_table_sha256": table_sha,
         "cik_map_sha256": cik_sha,
-        "split_handling": "v1 discontinuity-drop (ratio outside [0.4,2.5] vs year-ago EPS drops event); full PIT split-factor table is a documented deviation to resolve before ACCEPT",
+        "split_adjustment_status": SPLIT_ADJUSTMENT_STATUS,
+        "split_handling": (
+            "v1 discontinuity guard (prior EPS>0: EPS ratio outside [0.4,2.5]; "
+            "prior EPS<0: same band on |EPS| magnitudes; prior EPS==0 dropped); "
+            "EPS is unadjusted raw-as-filed basis - no point-in-time split "
+            "adjustment, documented deviation to resolve before ACCEPT"
+        ),
         "quarters": args.quarters,
     }
     (args.out / "build_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
