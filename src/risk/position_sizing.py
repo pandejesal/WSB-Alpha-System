@@ -15,9 +15,28 @@ CIRCUIT_BREAKER_ENABLED = os.getenv("CIRCUIT_BREAKER_ENABLED", "1").lower() not 
 # ============================================================================
 
 # Live trading gate — FAIL-CLOSED: absent/blank/garbage env => False (paper).
-# Strict token match (no stripping/casing tricks): only 1/true/yes enables.
-# Flipped to true ONLY via the live_gate_flip.yml manual dispatch after CI passes.
-LIVE_TRADING_ENABLED = os.getenv("LIVE_TRADING_ENABLED", "0") in ("1", "true", "yes", "True", "Yes", "TRUE", "YES")
+# Strict token match (no stripping/casing normalization): only these exact
+# tokens enable. Flipped to true ONLY via the live_gate_flip.yml manual
+# dispatch after CI passes.
+_LIVE_TRADING_TRUE_TOKENS = frozenset(
+    {"1", "true", "yes", "True", "Yes", "TRUE", "YES"}
+)
+
+
+def live_trading_enabled() -> bool:
+    """Resolve the live-trading gate from the environment AT CALL TIME.
+
+    Single source of truth for live gating: unlike the module constant, this
+    observes values set after import (``load_dotenv()``, process manager,
+    tests). Fail-closed: absent, blank and unrecognized values are False.
+    """
+    return os.getenv("LIVE_TRADING_ENABLED", "0") in _LIVE_TRADING_TRUE_TOKENS
+
+
+# Import-time snapshot kept for backward compatibility with callers that
+# import the constant (brokers, config/risk_config.py, docs). Prefer
+# live_trading_enabled() wherever the value must reflect a late-loaded .env.
+LIVE_TRADING_ENABLED = live_trading_enabled()
 
 # Hard-coded safety rails for the $100 micro-account constraint
 ACCOUNT_BASE_CAPITAL = 100.0
