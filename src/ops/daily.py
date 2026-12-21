@@ -452,16 +452,6 @@ def run_check_mode():
 
     plan_data["portfolio"]["weights"] = weights
 
-    # Opt-in heatmap generation (LuxAlgo-style day-of-week / monthly)
-    if os.environ.get("HEATMAP_ENABLED") == "1":
-        try:
-            # We don't have trades_df directly here, but for a quick demo
-            # we can create a simple trades_df from the plan if needed
-            # For now, skip - this is opt-in and would need trades data
-            pass
-        except Exception as e:
-            plan_data["warnings"].append(f"Heatmap generation failed: {e}")
-
     write_outputs(plan_data, heartbeat_data)
     print(f"Daily Check Run Complete: {run_id}")
 
