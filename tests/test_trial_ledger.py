@@ -279,6 +279,20 @@ class CliIngestTest(unittest.TestCase):
         with open(self.ledger, "r", encoding="utf-8") as fh:
             self.assertEqual(len(fh.readlines()), 2)
 
+    def test_dsr_uses_per_observation_sharpe_units(self):
+        # Rankings Sharpes are annualized; DSR expects per-observation units.
+        # Feeding the annualized value would inflate DSR toward 1.0.
+        result = self._run("--max-deflate", "10", "--obs", "2500", "--top", "1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        line = next(
+            ln for ln in result.stdout.splitlines() if ln.strip().startswith("deflated")
+        )
+        reported = float(line.split(":")[1].split()[0])
+        expected = deflated_sharpe_ratio(2500, 1.6 / math.sqrt(252.0), 10)
+        inflated = deflated_sharpe_ratio(2500, 1.6, 10)
+        self.assertAlmostEqual(reported, round(expected, 4), places=4)
+        self.assertNotAlmostEqual(reported, round(inflated, 4), places=4)
+
     def test_ingest_does_not_modify_rankings(self):
         before = open(self.rankings, "rb").read()
         self._run("--max-deflate", "10")
