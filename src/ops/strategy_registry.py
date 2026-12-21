@@ -117,6 +117,60 @@ def validate_crypto_data_freshness(last_update_ts: float, max_age_seconds: int =
         raise MalformedSpecError(f"Crypto data stale: age {age:.0f}s > {max_age_seconds}s")
     return True
 
+def recompute_generation_counts(data: dict[str, Any]) -> dict[str, Any]:
+    """Recompute the registry's ``generations`` counters from its actual rows.
+
+    Single source of truth for every writer of strategies/registry.json:
+    counters are DERIVED from ``data["strategies"]`` instead of being
+    incremented by hand, so an append after a prune cannot leave ``alive``
+    stale (the drift this replaces: evolve_real appended a row while only
+    scripts/evolve_generations.py ever rewrote the counters).
+
+    Contract:
+      - ``alive``: rows whose ``status`` is not ``"retired"``. A row with no
+        status counts as alive, matching the prune's own alive/dead split.
+      - ``retired``: rows whose ``status`` is ``"retired"``.
+      - ``purged_stub``: always 0. Purged rows are removed from
+        ``strategies`` and quarantined under docs/data/, so they are not rows
+        of the current registry; carrying a positive count here would break
+        the pinned ``alive + retired + purged_stub == len(strategies)``
+        invariant (tests/test_strategy_specs.py).
+      - Other ``generations`` keys (``last_prune``, ``keep_top``, ...) are
+        preserved; a missing or non-dict ``generations`` is replaced with {}.
+      - Non-dict rows are tolerated and counted as alive: a malformed row must
+        not abort a registry write.
+      - A non-list ``strategies`` raises TypeError (fail closed, no counter
+        mutation) rather than guessing at a corrupt registry.
+
+    Mutates and returns ``data["generations"]``.
+    """
+    if not isinstance(data, dict):
+        raise TypeError(
+            "recompute_generation_counts() expects the registry object (dict), "
+            f"got {type(data).__name__}"
+        )
+    if "strategies" not in data:
+        data["strategies"] = []
+    strategies = data["strategies"]
+    if not isinstance(strategies, list):
+        raise TypeError(
+            "registry['strategies'] must be a list to recount generations, "
+            f"got {type(strategies).__name__}"
+        )
+    retired = sum(
+        1 for row in strategies
+        if isinstance(row, dict) and row.get("status") == "retired"
+    )
+    generations = data.get("generations")
+    if not isinstance(generations, dict):
+        generations = {}
+        data["generations"] = generations
+    generations["alive"] = len(strategies) - retired
+    generations["retired"] = retired
+    generations["purged_stub"] = 0
+    return generations
+
+
 def load_registry(registry_path: str = "strategies/registry.json") -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """
     Loads the registry.json, resolves each spec_file, validates it, and returns the list of active registry entries

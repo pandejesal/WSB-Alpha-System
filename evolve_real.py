@@ -48,6 +48,7 @@ import pandas as pd
 from src.backtest.gatespec38_tracks import apply_union_gate, check_track, recompute_dsr
 from src.backtest.metrics import safe_sharpe
 from src.backtest.walk_forward_engine import WalkForwardValidator
+from src.ops.strategy_registry import recompute_generation_counts
 
 HIST = ROOT / "docs/data/evolve_real_history.jsonl"
 PROM = ROOT / "docs/data/evolve_real_promoted.jsonl"
@@ -857,6 +858,9 @@ def append_registry(entry: dict):
         except ValueError:
             obj, _ = json.JSONDecoder().raw_decode(raw)
         obj.setdefault("strategies", []).append(entry)
+        # One source of truth: recount generations from the rows actually in
+        # the registry, so an append after a prune cannot leave alive stale.
+        recompute_generation_counts(obj)
         tmp = REG.with_suffix(".tmp")
         tmp.write_text(json.dumps(obj, indent=1), encoding="utf-8")
         os.replace(tmp, REG)
