@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import shutil
+import subprocess
 import sys
 from datetime import datetime, timezone
 
@@ -10,9 +11,32 @@ import yaml
 from src.backtest.defend.discard_log import spec_sha256_of, append_failure, append_discard
 from src.backtest.defend.trial_ledger import TrialLedger
 from src.ops import preregistration, strategy_registry
-from src.ops.hunt_gate_evaluator import HuntGateEvaluator, evaluate_candidate
+from src.ops.hunt_gate_evaluator import HuntGateEvaluator, evaluate_candidate, load_metrics_from_eval
 
 KNOWN_FAMILIES = ["momentum", "mean_reversion", "carry", "volatility", "sentiment", "arbitrage"]
+
+# HUNT_PROTOCOL §2 freeze block: the runner-written fields bound by spec_hash.
+FREEZE_FILENAME = "freeze.json"
+FROZEN_BRIEF_SPEC = "brief_spec.yaml"
+BRIEF_COPY = "brief.yaml"
+HASH_SCHEME = "sha256-text-utf8-universal-newlines"
+PROTOCOL_VERSION = 2
+
+# HUNT_PROTOCOL §5: minimum gate-evidence keys an eval JSON must carry before
+# collect treats a candidate as complete. Chosen from the metrics block shared
+# by every existing hunt eval (hunts/*/results/eval_*.json) and mapped 1:1:
+#   G1 in-sample Sharpe  -> sharpe
+#   G2 max drawdown      -> max_dd
+#   G3 out-of-sample     -> oos_sharpe
+#   G4 permutation p     -> perm_p
+#   G6 excess vs bench   -> excess
+# G5 (walk-forward) and G7 (decay) evidence are deliberately NOT in this hard
+# set: existing eval schemas carry them in incompatible shapes (top-level
+# "wf"/"walk_forward", metrics "wf_status", "overlays"), and G7 is already
+# evaluated numerically by the existing Gate 7 check below.
+GATE_EVIDENCE_KEYS = ("sharpe", "max_dd", "oos_sharpe", "perm_p", "excess")
+
+_SHA256_HEX_CHARS = frozenset("0123456789abcdef")
 
 # B5a (P2-S9 / F3-H1): hunt→evolve taxonomy alignment.
 # The hunt factory briefs use 6 conceptual families (KNOWN_FAMILIES above),
@@ -86,6 +110,60 @@ def load_brief(brief_path):
 
     return brief
 
+
+def _is_sha256_hex(value):
+    """True when ``value`` is a lowercase SHA-256 hex digest."""
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and all(char in _SHA256_HEX_CHARS for char in value)
+    )
+
+
+def _load_freeze_block(path):
+    """Load and shape-check a hunt freeze block.
+
+    Returns ``(block, error)``. ``block`` is the parsed mapping only when the
+    file exists, parses as a JSON object and carries a 64-hex ``spec_hash``;
+    otherwise it is ``None`` and ``error`` says why (missing, unreadable,
+    malformed). Fail-closed by contract: callers must treat any error as a
+    reason to reject, never as a reason to skip the check.
+    """
+    if not os.path.exists(path):
+        return None, f"freeze block not found at {path} (run `hunt_runner.py run` first)"
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            block = json.load(fh)
+    except (OSError, ValueError) as exc:
+        return None, f"freeze block at {path} is unreadable or malformed ({exc})"
+    if not isinstance(block, dict):
+        return None, f"freeze block at {path} is malformed (expected a JSON object)"
+    if not _is_sha256_hex(block.get("spec_hash")):
+        return None, f"freeze block at {path} is malformed (missing or invalid spec_hash)"
+    return block, None
+
+
+def _git_head_sha():
+    """Best-effort git HEAD sha for the freeze block's ``code_version``.
+
+    Runs in the repository that owns this script, so it resolves even when the
+    process cwd is elsewhere. Never raises: provenance, not a gate.
+    """
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=os.path.dirname(os.path.abspath(__file__)),
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        sha = proc.stdout.strip()
+        return sha if proc.returncode == 0 and sha else "unknown"
+    except Exception:  # noqa: BLE001 - code_version is best effort
+        return "unknown"
+
+
 def do_run(args):
     brief = load_brief(args.brief)
     family = brief["family"]
@@ -154,8 +232,9 @@ def do_run(args):
     docs_dir = os.path.join(out_dir, "docs", "data")
     os.makedirs(docs_dir, exist_ok=True)
 
+    freeze_result = None
     try:
-        preregistration.freeze_preregistration(
+        freeze_result = preregistration.freeze_preregistration(
             spec_path=dummy_spec_path,
             claim=brief["hypothesis"],
             cycle=cycle_int,
@@ -184,6 +263,61 @@ def do_run(args):
     # Remove dummy spec
     if os.path.exists(dummy_spec_path):
         os.remove(dummy_spec_path)
+
+    # ------------------------------------------------------------------
+    # Freeze block (HUNT_PROTOCOL §2 / §8.6): bind the frozen brief spec
+    # bytes to a deterministic SHA-256 so a post-freeze candidate edit is
+    # detectable at collect time. spec_sha256_of is reused on purpose: it is
+    # the same text-mode utf-8 scheme as the eval's spec_fingerprint, so one
+    # hashing convention covers freeze, eval and discard records.
+    # ------------------------------------------------------------------
+    spec_hash = spec_sha256_of(brief_spec_path)
+    if not spec_hash:
+        print(f"Error: could not hash frozen brief spec at {brief_spec_path}")
+        sys.exit(2)
+
+    freeze_path = os.path.join(out_dir, FREEZE_FILENAME)
+    existing_freeze, existing_error = _load_freeze_block(freeze_path)
+    if existing_freeze is not None and existing_freeze["spec_hash"] == spec_hash:
+        # Idempotent re-run: keep the original frozen_at/frozen_by record.
+        print(f"Freeze block unchanged at {freeze_path} (spec_hash {spec_hash[:12]}...).")
+    else:
+        if os.path.exists(freeze_path) and not args.force_reuse:
+            bound = existing_error or f"spec_hash {existing_freeze.get('spec_hash')}"
+            print(
+                f"Error: freeze block at {freeze_path} already binds a different brief spec "
+                f"({bound}). Post-freeze changes require a new hunt with parent_hunt linkage; "
+                "use --force-reuse to override."
+            )
+            sys.exit(2)
+        if os.path.exists(freeze_path):
+            print("WARNING: Rewriting existing freeze block (--force-reuse).")
+
+        prereg_doc = (
+            freeze_result
+            if isinstance(freeze_result, str) and os.path.exists(freeze_result)
+            else os.path.join(docs_dir, f"cycle{cycle_int}_prereg_{family}.md")
+        )
+        freeze_block = {
+            "protocol_version": PROTOCOL_VERSION,
+            "spec_hash": spec_hash,
+            "hash_scheme": HASH_SCHEME,
+            "frozen_at": datetime.now(timezone.utc).isoformat(),
+            "frozen_by": os.environ.get("OPENCODE_SESSION_ID") or "hunt_runner",
+            "brief_path": BRIEF_COPY,
+            "brief_spec_path": FROZEN_BRIEF_SPEC,
+            "family": family,
+            "cycle_id": cycle_id_str,
+            "prereg_cycle": cycle_int,
+            "prereg_ref": (
+                os.path.relpath(prereg_doc, out_dir) if os.path.exists(prereg_doc) else None
+            ),
+            "code_version": _git_head_sha(),
+        }
+        with open(freeze_path, "w", encoding="utf-8") as f:
+            json.dump(freeze_block, f, indent=2)
+            f.write("\n")
+        print(f"Freeze block written to {freeze_path} (spec_hash {spec_hash[:12]}...).")
 
     # Print the session brief payload
     print("=========================================")
@@ -267,6 +401,180 @@ def _append_hunt_trial_to_ledger(target_dir, results_dir, cand_file, spec):
         return None
 
 
+def _resolve_eval_path(spec, results_dir):
+    """Eval JSON path for a candidate: the spec's ref, else results/<basename>.
+
+    The spec ref is tried first (it may point anywhere), then the same
+    filename inside the run's results/ directory. Returns ``None`` when the
+    spec carries no usable ref or neither location exists.
+    """
+    eval_ref = spec.get("eval_records") if isinstance(spec, dict) else None
+    if not isinstance(eval_ref, str) or not eval_ref:
+        return None
+    if os.path.exists(eval_ref):
+        return eval_ref
+    candidate = os.path.join(results_dir, os.path.basename(eval_ref))
+    if os.path.exists(candidate):
+        return candidate
+    return None
+
+
+def _current_brief_hash(target_dir, freeze_block):
+    """SHA-256 of the frozen brief spec as it exists on disk right now.
+
+    Tries the path recorded in the freeze block first (relative to the hunt
+    run directory), then ``brief_spec.yaml``, then ``brief.yaml``. Returns
+    ``(sha256, path, error)``; any error means the freeze binding cannot be
+    verified and collect must reject.
+    """
+    names = []
+    recorded = freeze_block.get("brief_spec_path")
+    if isinstance(recorded, str) and recorded:
+        names.append(recorded)
+    for default_name in (FROZEN_BRIEF_SPEC, BRIEF_COPY):
+        if default_name not in names:
+            names.append(default_name)
+    for name in names:
+        path = name if os.path.isabs(name) else os.path.join(target_dir, name)
+        if os.path.exists(path):
+            digest = spec_sha256_of(path)
+            if digest is None:
+                return None, path, f"brief spec at {path} is unreadable; cannot verify freeze.spec_hash"
+            return digest, path, None
+    return None, None, (
+        "cannot verify freeze.spec_hash: none of the brief specs exist "
+        f"({', '.join(names)}) under {target_dir}"
+    )
+
+
+def _candidate_integrity_errors(spec, target_dir, results_dir, freeze_block, freeze_error):
+    """Fail-closed artifact checks for one candidate (HUNT_PROTOCOL §7-§8).
+
+    Returns a list of human-readable reasons; an empty list means the
+    candidate's freeze binding and eval artifacts are intact. Checks, in
+    order:
+      (a) the run's freeze block exists and is well formed,
+      (b) the brief spec on disk still hashes to ``freeze.spec_hash``
+          (a post-freeze edit is therefore detectable),
+      (c) ``pre_registration_ref`` is present and its file exists,
+      (d) ``eval_records`` is present and resolves to a file,
+      (e) that eval JSON carries the minimum gate evidence keys
+          (``GATE_EVIDENCE_KEYS``) as a metrics mapping.
+    """
+    errors = []
+
+    # (a) Freeze block: without it the spec hash cannot be verified at all.
+    if freeze_block is None:
+        errors.append(freeze_error or "freeze block missing")
+        return errors
+
+    # (b) Spec hash binding.
+    current_hash, current_path, hash_error = _current_brief_hash(target_dir, freeze_block)
+    if hash_error:
+        errors.append(hash_error)
+    elif current_hash != freeze_block["spec_hash"]:
+        errors.append(
+            f"brief spec hash mismatch: freeze.spec_hash={freeze_block['spec_hash']} "
+            f"!= current {current_path} sha256={current_hash} "
+            "(post-freeze edit; open a new hunt with parent_hunt linkage)"
+        )
+
+    # (c) Pre-registration doc.
+    prereg_ref = spec.get("pre_registration_ref")
+    if prereg_ref is None:
+        errors.append("Missing pre_registration_ref in spec")
+    elif not isinstance(prereg_ref, (str, os.PathLike)):
+        errors.append(
+            f"pre_registration_ref must be a path, got {type(prereg_ref).__name__}"
+        )
+    elif not os.path.exists(prereg_ref):
+        errors.append(f"Pre-registration doc not found at {prereg_ref}")
+
+    # (d) Eval records file.
+    eval_path = _resolve_eval_path(spec, results_dir)
+    if "eval_records" not in spec:
+        errors.append("Missing eval_records in spec")
+    elif eval_path is None:
+        errors.append(
+            f"Eval records not found at {spec.get('eval_records')} or in results/"
+        )
+
+    # (e) Eval gate evidence.
+    if eval_path is not None:
+        try:
+            metrics = load_metrics_from_eval(eval_path)
+        except (OSError, ValueError, TypeError) as exc:
+            errors.append(f"Eval records at {eval_path} are unreadable or not JSON ({exc})")
+            metrics = None
+        if metrics is not None:
+            if not isinstance(metrics, dict):
+                errors.append(f"Eval records at {eval_path} have no metrics mapping")
+            else:
+                missing_keys = [key for key in GATE_EVIDENCE_KEYS if key not in metrics]
+                if missing_keys:
+                    errors.append(
+                        f"Eval records at {eval_path} lack gate evidence keys: "
+                        f"{', '.join(missing_keys)}"
+                    )
+    return errors
+
+
+def _reject_candidate(cand_path, cand_file, rejected_dir, reason):
+    """Archive a rejected candidate with its reason file and ledger rows.
+
+    Same contract as the original reject path (move to rejected/, write
+    ``<file>.reason``, append failure + discard rows) but never raises, so one
+    bad candidate can never abort the collect loop. On a name collision in
+    rejected/ a numeric suffix keeps the earlier rejection intact.
+    """
+    dest = os.path.join(rejected_dir, cand_file)
+    try:
+        if os.path.exists(dest):
+            stem, ext = os.path.splitext(cand_file)
+            counter = 1
+            while os.path.exists(os.path.join(rejected_dir, f"{stem}.{counter}{ext}")):
+                counter += 1
+            dest = os.path.join(rejected_dir, f"{stem}.{counter}{ext}")
+        shutil.move(cand_path, dest)
+    except OSError as exc:
+        print(f"[REJECTED] {cand_file} - {reason} (could not archive: {exc})")
+        return
+
+    print(f"[REJECTED] {cand_file} - {reason}")
+
+    try:
+        with open(dest + ".reason", "w", encoding="utf-8") as f:
+            f.write(str(reason))
+    except OSError:
+        pass
+
+    try:
+        append_failure(
+            hunt_id=os.path.splitext(cand_file)[0],
+            spec_sha256=spec_sha256_of(dest),
+            status="FAILED_GATE",
+            failed_gates=[{"gate": "validation", "detail": str(reason)}],
+            failure_stage="collect",
+            failure_reason="mechanical",
+            lessons=f"Validation failed: {reason}",
+            would_retry=False,
+            what_changes="",
+            parent_hunt=None,
+        )
+    except Exception:  # noqa: BLE001, S110 - failure logging is fail-open
+        pass
+    try:
+        append_discard(
+            os.path.splitext(cand_file)[0],
+            spec_sha256_of(dest),
+            "REJECTED",
+            [str(reason)],
+            "hunt:collect:reject",
+        )
+    except Exception:  # noqa: BLE001, S110 - discard logging is fail-open
+        pass
+
+
 def do_collect(args):
     target_dir = args.dir
     candidates_dir = os.path.join(target_dir, "candidates")
@@ -286,6 +594,12 @@ def do_collect(args):
 
     print(f"Collecting {len(candidates)} candidates from {candidates_dir}...")
 
+    # Freeze block is per run, read once; any error rejects every candidate
+    # (fail-closed) with the same explicit reason.
+    freeze_block, freeze_error = _load_freeze_block(
+        os.path.join(target_dir, FREEZE_FILENAME)
+    )
+
     for cand_file in candidates:
         cand_path = os.path.join(candidates_dir, cand_file)
         try:
@@ -294,6 +608,22 @@ def do_collect(args):
                 raise strategy_registry.MalformedSpecError(f"Spec {cand_file} is not a YAML mapping")
             strategy_registry.validate_spec(spec, cand_path)
 
+            # Fail-closed artifact checks: freeze binding, prereg doc, eval
+            # file and the eval's minimum gate evidence. A failing candidate
+            # is archived and the loop continues; it never aborts collect.
+            integrity_errors = _candidate_integrity_errors(
+                spec=spec,
+                target_dir=target_dir,
+                results_dir=results_dir,
+                freeze_block=freeze_block,
+                freeze_error=freeze_error,
+            )
+            if integrity_errors:
+                _reject_candidate(
+                    cand_path, cand_file, rejected_dir, "; ".join(integrity_errors)
+                )
+                continue
+
             _append_hunt_trial_to_ledger(
                 target_dir=target_dir,
                 results_dir=results_dir,
@@ -301,39 +631,21 @@ def do_collect(args):
                 spec=spec,
             )
 
-            # Spec is valid. Check missing requirements for registry entry.
+            # Spec is valid and its artifacts are intact. Check remaining
+            # registry requirements (Gate 7 is evaluated, not assumed).
             missing_items = []
 
-            # Check prereg record and gates
-            if 'pre_registration_ref' not in spec:
-                missing_items.append("Missing pre_registration_ref in spec")
-            elif not os.path.exists(spec['pre_registration_ref']):
-                missing_items.append(f"Pre-registration doc not found at {spec['pre_registration_ref']}")
-
-            if 'eval_records' not in spec:
-                missing_items.append("Missing eval_records in spec")
-            else:
-                eval_file = spec['eval_records']
-                if not os.path.exists(eval_file) and not os.path.exists(os.path.join(results_dir, os.path.basename(eval_file))):
-                     missing_items.append(f"Eval records not found at {eval_file} or in results/")
-
-            # Evaluate 7th gate (Decay-Adjusted Expected Live Sharpe) if eval records exist
-            gate7_result = None
-            if 'eval_records' in spec:
-                eval_file = spec['eval_records']
-                eval_path = eval_file if os.path.exists(eval_file) else os.path.join(results_dir, os.path.basename(eval_file))
-                if os.path.exists(eval_path):
-                    try:
-                        family = spec.get('family', 'unknown')
-                        publication_status = spec.get('publication_status', 'unpublished')
-                        gate7_eval = evaluate_candidate(eval_path, family=family, publication_status=publication_status)
-                        gate7_result = gate7_eval['results']['gates']['G7']
-                        if not gate7_result['passed']:
-                            missing_items.append(f"Gate 7 (Decay-Adjusted Sharpe) FAILED: {gate7_result['value']:.4f} < {gate7_result['threshold']:.4f}")
-                    except Exception as e:
-                        print(f"   WARNING: Gate 7 evaluation failed: {e}")
-                else:
-                    missing_items.append(f"Eval records file not found at {eval_file} or in results/")
+            eval_path = _resolve_eval_path(spec, results_dir)
+            if eval_path is not None:
+                try:
+                    family = spec.get('family', 'unknown')
+                    publication_status = spec.get('publication_status', 'unpublished')
+                    gate7_eval = evaluate_candidate(eval_path, family=family, publication_status=publication_status)
+                    gate7_result = gate7_eval['results']['gates']['G7']
+                    if not gate7_result['passed']:
+                        missing_items.append(f"Gate 7 (Decay-Adjusted Sharpe) FAILED: {gate7_result['value']:.4f} < {gate7_result['threshold']:.4f}")
+                except Exception as e:
+                    print(f"   WARNING: Gate 7 evaluation failed: {e}")
 
             print(f"[OK] Valid Spec: {cand_file}")
             if missing_items:
@@ -343,35 +655,18 @@ def do_collect(args):
             else:
                 print("   Ready for registry merging (human-gated step).")
 
-        except (strategy_registry.MalformedSpecError, yaml.YAMLError, OSError) as e:
-            print(f"[REJECTED] {cand_file} - {e}")
-            shutil.move(cand_path, os.path.join(rejected_dir, cand_file))
-            # Create a rejection reason file
-            with open(os.path.join(rejected_dir, f"{cand_file}.reason"), 'w') as f:
-                f.write(str(e))
-            try: 
-                append_failure(
-                    hunt_id=os.path.splitext(cand_file)[0],
-                    spec_sha256=spec_sha256_of(os.path.join(rejected_dir, cand_file)),
-                    status="FAILED_GATE",
-                    failed_gates=[{"gate": "validation", "detail": f"{type(e).__name__}: {e}"}],
-                    failure_stage="collect",
-                    failure_reason="mechanical",
-                    lessons=f"Validation failed: {type(e).__name__}: {e}",
-                    would_retry=False,
-                    what_changes="",
-                    parent_hunt=None
-                )
-            except Exception: pass  # noqa: BLE001, S110 - failure logging is fail-open
-            try:
-                append_discard(
-                    os.path.splitext(cand_file)[0],
-                    spec_sha256_of(os.path.join(rejected_dir, cand_file)),
-                    "REJECTED",
-                    [f"{type(e).__name__}: {e}"],
-                    "hunt:collect:reject",
-                )
-            except Exception: pass  # noqa: BLE001, S110 - discard logging is fail-open
+        # TypeError/ValueError included on purpose: candidate-controlled paths
+        # and eval JSON must reject this candidate, never abort the whole loop.
+        except (
+            strategy_registry.MalformedSpecError,
+            yaml.YAMLError,
+            OSError,
+            TypeError,
+            ValueError,
+        ) as e:
+            _reject_candidate(
+                cand_path, cand_file, rejected_dir, f"{type(e).__name__}: {e}"
+            )
 
 def do_status(args):
     hunts_dir = "hunts"
