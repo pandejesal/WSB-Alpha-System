@@ -1,12 +1,14 @@
 import json
 import os
+import sys
 
 import numpy as np
 import pandas as pd
 
-from src.backtest.metrics import safe_sharpe
-
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, BASE)
+
+from src.backtest.metrics import safe_sharpe
 
 INSTRUMENTS = [
     "SPY", "QQQ", "IWM", "EFA", "EEM", "TLT", "GLD", "SLV", "HYG", "UUP",

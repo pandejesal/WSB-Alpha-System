@@ -21,6 +21,9 @@ from pathlib import Path
 
 import pandas as pd
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
 from src.backtest.metrics import safe_sharpe
 from src.evolution.agentquant_critic import CriticAgent
 from src.evolution.agentquant_harness import HarnessEvolution

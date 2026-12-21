@@ -32,9 +32,11 @@ import pandas as pd
 from scipy.stats import norm
 from sklearn.ensemble import GradientBoostingRegressor
 
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, BASE)
+
 from src.backtest.metrics import safe_sharpe
 
-BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(BASE, "scripts"))
 sys.path.insert(0, os.path.join(BASE, "src"))
 RNG = np.random.default_rng(7)

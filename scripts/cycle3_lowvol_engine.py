@@ -23,13 +23,16 @@ Outputs:
 """
 import json
 import os
+import sys
 
 import numpy as np
 import pandas as pd
 
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, BASE)
+
 from src.backtest.metrics import safe_sharpe
 
-BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RNG = np.random.default_rng(7)
 
 VOL_WINDOW = 60  # trading days

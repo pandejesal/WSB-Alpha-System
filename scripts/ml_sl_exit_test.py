@@ -20,14 +20,17 @@ Outputs:
 """
 import json
 import os
+import sys
 
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
 
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, BASE)
+
 from src.backtest.metrics import safe_sharpe
 
-BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OHLCV_DIR = os.path.join(BASE, "market_data_2019_2026", "ohlcv")
 SNAP_PATH = os.path.join(BASE, "cache", "cycle3_13f_ticker_map.json")
 OUT_RESULTS = os.path.join(BASE, "docs", "data", "ml_sl_exit_results.json")

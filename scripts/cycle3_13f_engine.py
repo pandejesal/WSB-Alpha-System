@@ -36,9 +36,11 @@ from collections import Counter, defaultdict
 import numpy as np
 import pandas as pd
 
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, BASE)
+
 from src.backtest.metrics import safe_sharpe
 
-BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(BASE, "scripts"))
 from cycle3_13f_map import (  # noqa: E402
     CLASS_TWINS,

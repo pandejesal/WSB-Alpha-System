@@ -17,9 +17,9 @@ import sys
 import numpy as np
 import pandas as pd
 
-from src.backtest.metrics import safe_sharpe
-
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from src.backtest.metrics import safe_sharpe
 
 logging.disable(logging.CRITICAL)
 
