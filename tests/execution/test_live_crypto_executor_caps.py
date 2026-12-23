@@ -15,9 +15,9 @@ def setup_env_and_config(monkeypatch):
     monkeypatch.setattr(live_crypto_executor, "BYBIT_API_KEY", "test_key")
     monkeypatch.setattr(live_crypto_executor, "BYBIT_API_SECRET", "test_secret")
 
-    # We must patch risk_config.LIVE_TRADING_ENABLED because the sandbox might be disabled
-    # or USE_SANDBOX checks it
-    monkeypatch.setattr(risk_config, "LIVE_TRADING_ENABLED", True)
+    # main() resolves the live flag through the call-time accessor, so set the
+    # env var it reads (the module constant is only an import-time snapshot).
+    monkeypatch.setenv("LIVE_TRADING_ENABLED", "1")
     monkeypatch.setattr(live_crypto_executor, "USE_SANDBOX", False)
 
     # CS-01 dual gate must allow trading in cap tests — patch to proceed
@@ -168,3 +168,32 @@ def test_normal_execution(
     live_crypto_executor.main()
 
     mock_execute_order.assert_called_once_with(mock_exchange, 'BTCUSDT', 150.0, 0.0)
+
+
+@pytest.mark.parametrize(
+    "snapshot,env_value,expected",
+    [
+        # Stale snapshot False, flag set after import -> gate must see True.
+        (False, "1", True),
+        # Stale snapshot True, flag unset after import -> fail closed to False.
+        (True, None, False),
+    ],
+)
+def test_main_gate_observes_flag_at_call_time(monkeypatch, snapshot, env_value, expected):
+    """The dual gate receives the call-time accessor value, not the snapshot."""
+    seen = []
+
+    def capture_gate(live_enabled, filepath="config/ops_state.yaml"):
+        seen.append(live_enabled)
+        return False, "captured for test"
+
+    monkeypatch.setattr("src.ops.killswitch.dual_gate_allows_trading", capture_gate)
+    monkeypatch.setattr(risk_config, "LIVE_TRADING_ENABLED", snapshot)
+    if env_value is None:
+        monkeypatch.delenv("LIVE_TRADING_ENABLED", raising=False)
+    else:
+        monkeypatch.setenv("LIVE_TRADING_ENABLED", env_value)
+
+    live_crypto_executor.main()
+
+    assert seen == [expected]

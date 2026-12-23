@@ -30,6 +30,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.backtest.gatespec38_tracks import check_track, recompute_dsr
+from src.ops.strategy_registry import recompute_generation_counts
 
 REG = ROOT / "strategies/registry.json"
 # S5: intra-process guard for the registry rewrite. FileLock excludes across
@@ -598,15 +599,13 @@ def main():
     if not is_wrapper:
         obj = {"strategies": [], "generations": {}}
     obj["strategies"] = survivors  # type: ignore[index]
-    obj.setdefault("generations", {}).update({  # type: ignore[attr-defined]
-        "last_prune": datetime.now(timezone.utc).isoformat(),
-        "alive": len(alive),
-        "retired": len(dead),
-        # R5: dangling-purged rows are quarantined records, counted here so
-        # alive + retired + purged_stub == len(strategies) still holds.
-        "purged_stub": len(stub) + len(dangling_purged),
-        "keep_top": KEEP_TOP,
-    })
+    generations = obj.setdefault("generations", {})  # type: ignore[attr-defined]
+    generations["last_prune"] = datetime.now(timezone.utc).isoformat()
+    generations["keep_top"] = KEEP_TOP
+    # Counters come from the persisted rows (single source of truth), not from
+    # the pre-rewrite lists: alive + retired + purged_stub == len(strategies)
+    # holds no matter what was appended or pruned since the last rewrite.
+    recompute_generation_counts(obj)  # type: ignore[arg-type]
     out_obj = obj
     # S5: INF-09 cross-OS FileLock around tmp+os.replace (mirrors
     # evolve_real.append_registry). Concurrent prune+append must not drop entries.

@@ -532,6 +532,24 @@ def _trial_sharpe(trial: Trial) -> float | None:
     return value if math.isfinite(value) else None
 
 
+# Ledger/ranking Sharpes are annualized (daily returns scaled by sqrt(252)),
+# while deflated_sharpe_ratio() takes a per-observation Sharpe. Passing the
+# annualized value inflates DSR toward 1.0 and lets almost everything pass.
+ANNUALIZATION_FACTOR = 252.0
+
+
+def _per_observation_sharpe(annualized_sharpe: float) -> float:
+    """Convert an annualized Sharpe into the per-observation units DSR expects."""
+    return annualized_sharpe / math.sqrt(ANNUALIZATION_FACTOR)
+
+
+def _annualized_threshold(per_observation_threshold: float) -> float:
+    """Convert a DSR break-even threshold back to annualized Sharpe units."""
+    if not math.isfinite(per_observation_threshold):
+        return per_observation_threshold
+    return per_observation_threshold * math.sqrt(ANNUALIZATION_FACTOR)
+
+
 def _trial_trades(trial: Trial) -> int | None:
     """Usable trade count from the ledger row (>= 2), else None."""
     raw = trial.metrics.get("total_trades")
@@ -588,8 +606,10 @@ def main(argv: list[str] | None = None) -> int:
             return "-", "-", "-", "-", "n/a"
         trades = _trial_trades(trial)
         t_used = trades if trades is not None else args.obs
-        dsr = deflated_sharpe_ratio(t_used, sharpe, n_trials)
-        breakeven = deflated_sharpe_threshold(t_used, n_trials, args.confidence)
+        dsr = deflated_sharpe_ratio(t_used, _per_observation_sharpe(sharpe), n_trials)
+        breakeven = _annualized_threshold(
+            deflated_sharpe_threshold(t_used, n_trials, args.confidence)
+        )
         verdict = "PASS" if sharpe >= breakeven else "FAIL"
         be = f"{breakeven:.4f}" if math.isfinite(breakeven) else "inf"
         return (f"{sharpe:8.4f}", f"{trades:d}" if trades is not None else "-",
@@ -618,16 +638,20 @@ def main(argv: list[str] | None = None) -> int:
         if best_sharpe is None:
             print("  no usable sharpe in metrics; DSR not computed")
         else:
-            dsr = deflated_sharpe_ratio(best_t, best_sharpe, n_trials)
-            breakeven = deflated_sharpe_threshold(best_t, n_trials, args.confidence)
-            print(f"  raw Sharpe : {best_sharpe:8.4f}   (T = {best_t:d})")
+            dsr = deflated_sharpe_ratio(
+                best_t, _per_observation_sharpe(best_sharpe), n_trials
+            )
+            breakeven = _annualized_threshold(
+                deflated_sharpe_threshold(best_t, n_trials, args.confidence)
+            )
+            print(f"  raw Sharpe : {best_sharpe:8.4f}   (T = {best_t:d}, annualized)")
             print(f"  deflated   : {dsr:8.4f}   (DSR, prob true SR > 0 after "
                   f"{n_trials:d}-trial correction)")
             print(f"  break-even : "
                   f"{(breakeven if math.isfinite(breakeven) else float('inf')):8.4f}   "
-                  f"(min Sharpe to survive {n_trials:d} trials at {args.confidence:.2f} confidence)")
+                  f"(min annualized Sharpe to survive {n_trials:d} trials at {args.confidence:.2f} confidence)")
             print("  sensitivity: " + " ; ".join(
-                f"N={n:d} -> {deflated_sharpe_threshold(best_t, n, args.confidence):.4f}"
+                f"N={n:d} -> {_annualized_threshold(deflated_sharpe_threshold(best_t, n, args.confidence)):.4f}"
                 for n in sorted({1, 5, 10, n_trials, 100})
             ))
     return 0

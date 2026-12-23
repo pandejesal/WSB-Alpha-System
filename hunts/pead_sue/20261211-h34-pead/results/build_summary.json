@@ -1,0 +1,14 @@
+{
+  "panel_tickers": 106,
+  "mapped_ciks": 105,
+  "missing_tickers": [
+    "PCRX"
+  ],
+  "filings_first_per_period": 5470,
+  "events_with_sue": 2817,
+  "dropped_discontinuity": 800,
+  "event_table_sha256": "f56c2126b2b08f846bab1dffc00cea9f52c30c1cd2156c2f576fd11b10d1734e",
+  "cik_map_sha256": "6df823c519daae8f30e897aff36cfabe52519e3577f00f7c13065909e8edf13c",
+  "split_handling": "v1 discontinuity-drop (ratio outside [0.4,2.5] vs year-ago EPS drops event); full PIT split-factor table is a documented deviation to resolve before ACCEPT",
+  "quarters": "2009Q1..2026Q3"
+}

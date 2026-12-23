@@ -17,12 +17,13 @@ def test_month_key():
 
 def test_monthly_pnl():
     fills_doc = {
+        "run_id": "t",
         "fills": [
-            {"ts": "2026-07-01T10:00:00Z", "side": "buy", "qty": "2.0", "avg_px": "100.0", "status": "FILLED"},
-            {"ts": "2026-07-15T10:00:00Z", "side": "sell", "qty": "2.0", "avg_px": "110.0", "status": "FILLED"},
-            {"ts": "2026-08-01T10:00:00Z", "side": "buy", "qty": "1.0", "avg_px": "50.0", "status": "FILLED"},
-            {"ts": "2026-08-15T10:00:00Z", "side": "sell", "qty": "1.0", "avg_px": "45.0", "status": "FILLED"},
-            {"ts": "2026-09-01T10:00:00Z", "side": "buy", "qty": "1.0", "avg_px": "50.0", "status": "SUBMITTED"}
+            {"client_order_id": "a1", "sleeve_id": "eq", "ts": "2026-07-01T10:00:00Z", "side": "buy", "qty": 2.0, "avg_px": 100.0, "status": "FILLED"},
+            {"client_order_id": "a2", "sleeve_id": "eq", "ts": "2026-07-15T10:00:00Z", "side": "sell", "qty": 2.0, "avg_px": 110.0, "status": "FILLED"},
+            {"client_order_id": "a3", "sleeve_id": "eq", "ts": "2026-08-01T10:00:00Z", "side": "buy", "qty": 1.0, "avg_px": 50.0, "status": "FILLED"},
+            {"client_order_id": "a4", "sleeve_id": "eq", "ts": "2026-08-15T10:00:00Z", "side": "sell", "qty": 1.0, "avg_px": 45.0, "status": "FILLED"},
+            {"client_order_id": "a5", "sleeve_id": "eq", "ts": "2026-09-01T10:00:00Z", "side": "buy", "qty": 1.0, "avg_px": 50.0, "status": "SUBMITTED"}
         ]
     }
 
@@ -61,11 +62,12 @@ def test_script_idempotency_and_precharter(tmp_path):
     bpm.CHARTER_MONTH = "2026-08"
 
     fills_doc = {
+        "run_id": "t",
         "fills": [
-            {"ts": "2026-07-01T10:00:00Z", "side": "buy", "qty": "100.0", "avg_px": "100.0", "status": "FILLED"},
-            {"ts": "2026-07-15T10:00:00Z", "side": "sell", "qty": "100.0", "avg_px": "101.0", "status": "FILLED"},
-            {"ts": "2026-08-01T10:00:00Z", "side": "buy", "qty": "100.0", "avg_px": "100.0", "status": "FILLED"},
-            {"ts": "2026-08-15T10:00:00Z", "side": "sell", "qty": "100.0", "avg_px": "90.0", "status": "FILLED"}
+            {"client_order_id": "b1", "sleeve_id": "eq", "ts": "2026-07-01T10:00:00Z", "side": "buy", "qty": 100.0, "avg_px": 100.0, "status": "FILLED"},
+            {"client_order_id": "b2", "sleeve_id": "eq", "ts": "2026-07-15T10:00:00Z", "side": "sell", "qty": 100.0, "avg_px": 101.0, "status": "FILLED"},
+            {"client_order_id": "b3", "sleeve_id": "eq", "ts": "2026-08-01T10:00:00Z", "side": "buy", "qty": 100.0, "avg_px": 100.0, "status": "FILLED"},
+            {"client_order_id": "b4", "sleeve_id": "eq", "ts": "2026-08-15T10:00:00Z", "side": "sell", "qty": 100.0, "avg_px": 90.0, "status": "FILLED"}
         ]
     }
     os.makedirs(bpm.OPS_DIR, exist_ok=True)
@@ -111,7 +113,7 @@ def test_script_idempotency_and_precharter(tmp_path):
         assert lines == lines2
 
         # Make strategy negative in July to test absolute_green logic updates
-        fills_doc["fills"][1]["avg_px"] = "99.0"
+        fills_doc["fills"][1]["avg_px"] = 99.0
         with open(bpm.FILLS_PATH, "w") as f:
             json.dump(fills_doc, f)
 

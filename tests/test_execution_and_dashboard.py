@@ -1,4 +1,3 @@
-import json
 import os
 import sys
 import unittest
@@ -12,19 +11,24 @@ from src.risk.circuit_breakers import CircuitBreaker, TradingHaltedException
 class TestPhase5(unittest.TestCase):
 
     def test_alpaca_short_sell_integer_qty(self):
+        # Fractional short selling is disallowed: place_order must truncate
+        # fractional qty to int before submission (no notional API exists).
         broker = AlpacaBroker()
+        captured = {}
 
-        # Test short sell logic handles notional strictly via current price
-        # The place_order uses self._get_latest_price(symbol), which returns dummy 100.0 if not fully authed
-        # A notional of 250 with price 100 should yield int(250/100) = 2 shares
+        class _FakeOrder:
+            id = "fake-order-1"
+            status = "accepted"
 
-        try:
-            res = broker.place_order(symbol="AAPL", qty=None, side="sell", notional=250.0)
-            self.assertEqual(res["status"], "success")
-        except ConnectionError:
-            pass # Expected since we mock/have no API keys
-        except Exception:
-            pass # Or ValueError if auth fails in Alpaca
+        class _FakeClient:
+            def submit_order(self, req):
+                captured["req"] = req
+                return _FakeOrder()
+
+        broker.client = _FakeClient()
+        res = broker.place_order(symbol="AAPL", qty=2.7, side="sell")
+        self.assertEqual(res["status"], "success")
+        self.assertEqual(int(captured["req"].qty), 2)
 
     def test_circuit_breaker_fails_closed(self):
         cb = CircuitBreaker(daily_limit=0.05, weekly_limit=0.10, total_limit=0.15)

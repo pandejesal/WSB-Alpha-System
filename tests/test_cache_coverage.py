@@ -1,12 +1,13 @@
 """F11 (audit) — cache coverage validation, freshness, refusal-to-serve, and
 parameterized SQL.
 
-The cache must detect internal gaps (not just boundary dates), distinguish
-delisted instruments from stale/failed refreshes, expose freshness, and
-never build SQL by string interpolation of ticker/date values.
+The cache must detect internal gaps (not just boundary dates), treat
+delisted-likely as a warning rather than an implicit exemption from refresh
+or completeness, expose freshness, and never build SQL by string
+interpolation of ticker/date values.
 """
+import logging
 import os
-from datetime import date
 
 import pandas as pd
 import pytest
@@ -77,26 +78,61 @@ def test_fully_covered_data_is_complete_and_not_refreshed(cache):
     cache.ensure_complete(["MSFT"], str(dates[0]), str(dates[-1]))
 
 
-def test_delisted_not_mistaken_for_stale_and_excluded_for_backtest(cache):
-    # History ends June 2025; requested through 2026-02-01 -> delisted-likely.
-    old_dates = [business_day_offset("2025-06-02", i) for i in range(50)]
-    cache.store_ohlcv(_ohlcv_frame("DEAD", old_dates))
+def _stale_series(cache, ticker, end=None):
+    """Store ~40 business days of history ending >30 calendar days before end."""
+    end = end or pd.Timestamp.today().date()
+    start = business_day_offset(end, -80)
+    dates = [business_day_offset(start, i) for i in range(40)]
+    cache.store_ohlcv(_ohlcv_frame(ticker, dates))
+    return str(start), str(end)
 
-    report = cache.coverage_report(["DEAD"], "2025-06-02", "2026-02-01")["DEAD"]
+
+def test_stale_live_ticker_is_refreshed_and_incomplete_by_default(cache):
+    # A live ticker whose provider failed for a month looks exactly like a
+    # delisted one: history ends long before the requested end.
+    start, end = _stale_series(cache, "LIVE")
+    report = cache.coverage_report(["LIVE"], start, end)["LIVE"]
+    assert report["delisted_likely"] is True  # informational warning only
+    assert report["complete"] is False
+
+    # Default: staleness is not proof of delisting -> refresh requested
+    assert "LIVE" in cache.determine_missing_ranges(["LIVE"], start, end)
+    # Default: the freshness gate still flags it as a problem
+    assert "LIVE" in cache.incomplete_problems(["LIVE"], start, end)
+    with pytest.raises(DataCoverageError):
+        cache.ensure_complete(["LIVE"], start, end)
+
+
+def test_delisted_exemption_is_explicit_opt_in(cache):
+    start, end = _stale_series(cache, "DEAD")
+    assert cache.determine_missing_ranges(["DEAD"], start, end) != {}
+
+    # Only the explicit opt-in restores the old skip
+    assert cache.determine_missing_ranges(
+        ["DEAD"], start, end, allow_delisted_exemption=True
+    ) == {}
+    assert cache.incomplete_problems(
+        ["DEAD"], start, end, allow_delisted_exemption=True
+    ) == {}
+    assert cache.ensure_complete(
+        ["DEAD"], start, end, allow_delisted_exemption=True
+    ) == {}
+
+
+def test_delisted_like_ticker_is_warned_not_silently_accepted(cache, caplog):
+    start, end = _stale_series(cache, "OLD")
+    report = cache.coverage_report(["OLD"], start, end)["OLD"]
     assert report["delisted_likely"] is True
     assert report["complete"] is False
 
-    missing = cache.determine_missing_ranges(["DEAD"], "2025-06-02", "2026-02-01")
-    assert "DEAD" not in missing, "delisted history must not trigger endless refresh"
+    with caplog.at_level(logging.WARNING, logger="src.data.cache_engine"):
+        missing = cache.determine_missing_ranges(["OLD"], start, end)
+    assert "OLD" in missing
+    assert "delisted-likely" in caplog.text
 
-    # Freshness is exposed either way
-    assert report["freshest_date"].startswith("2025-0")
-
-    # Refusal honours the delisted exemption for backtest inputs
-    problems = cache.incomplete_problems(["DEAD"], "2025-06-02", "2026-02-01", allow_delisted=True)
-    assert problems == {}
-    problems_strict = cache.incomplete_problems(["DEAD"], "2025-06-02", "2026-02-01", allow_delisted=False)
-    assert "DEAD" in problems_strict
+    # The freshness gate must not silently accept it by default
+    with pytest.raises(DataCoverageError):
+        cache.ensure_complete(["OLD"], start, end)
 
 
 def test_absent_ticker_requires_full_range_refresh(cache):
@@ -173,5 +209,21 @@ def test_chain_refuses_incomplete_when_required(tmp_path):
         report = chain.coverage_report(["GOOD", "GAPPED"], str(dates[0]), str(dates[-1]))
         assert report["GOOD"]["complete"] is True
         assert report["GAPPED"]["complete"] is False
+    finally:
+        engine.conn.close()
+
+
+def test_chain_require_complete_refuses_delisted_like_by_default(tmp_path):
+    engine = CacheEngine(db_path=str(tmp_path / "chain_delisted.duckdb"))
+    try:
+        start, end = _stale_series(engine, "DEAD")
+
+        from src.data.providers.chain import DataProviderChain
+        chain = DataProviderChain(cache_engine=engine)
+        chain.providers = []  # offline: no provider refresh in this test
+
+        # A stale halt must not be treated as a fresh, complete series.
+        with pytest.raises(DataCoverageError):
+            chain.fetch_ohlcv(["DEAD"], start, end, require_complete=True)
     finally:
         engine.conn.close()

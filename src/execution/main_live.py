@@ -8,6 +8,12 @@ import requests
 import yfinance as yf
 from dotenv import load_dotenv
 
+# Load environment variables (API keys, webhook URLs, LIVE_TRADING_ENABLED)
+# BEFORE importing risk config: position_sizing keeps an import-time snapshot
+# of the live flag for backward compatibility. Gates resolve it again at call
+# time through live_trading_enabled().
+load_dotenv()
+
 from src.alpha.fade_strategy import FadeStrategy
 from src.alpha.indicators import compute_indicators
 from src.alpha.macro_regime import MacroRegimeFilter
@@ -17,9 +23,9 @@ from src.alpha.wsb_sentiment_alpha import OUTPUT_CSV, run_sentiment_pipeline
 from src.execution.execution_adapter import ExecutionAdapter, PaperbrokerClient
 from src.risk.position_sizing import (
     ACCOUNT_BASE_CAPITAL,
-    LIVE_TRADING_ENABLED,
     MAX_CONCURRENT_POSITIONS,
     PositionSizer,
+    live_trading_enabled,
 )
 
 # Configure Logging
@@ -33,15 +39,12 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Load environment variables (API keys, Webhook URLs)
-load_dotenv()
-
 DISCORD_WEBHOOK_URL = os.getenv("DISCORD_WEBHOOK_URL", "")
 
 # CS-06: if LIVE and webhook missing, require --allow-no-webhook or abort (fail-closed alerting)
 
 def _require_webhook_or_abort() -> None:
-    if LIVE_TRADING_ENABLED and not DISCORD_WEBHOOK_URL:
+    if live_trading_enabled() and not DISCORD_WEBHOOK_URL:
         if "--allow-no-webhook" not in sys.argv:
             logger.critical("LIVE_TRADING_ENABLED but DISCORD_WEBHOOK_URL missing — aborting (require --allow-no-webhook to override).")
             raise SystemExit(1)
@@ -190,10 +193,11 @@ def main():
 
     from src.ops.killswitch import dual_gate_allows_trading
 
-    allowed, reason = dual_gate_allows_trading(LIVE_TRADING_ENABLED)
+    live_enabled = live_trading_enabled()
+    allowed, reason = dual_gate_allows_trading(live_enabled)
     if not allowed:
         logger.critical(f"Main live orchestrator blocked by dual gate: {reason}")
-        if LIVE_TRADING_ENABLED:
+        if live_enabled:
             logger.critical(f"CRITICAL dual-gate disagreement — aborting: {reason}")
         else:
             logger.warning("LIVE_TRADING_ENABLED is False. Aborting live trading run.")

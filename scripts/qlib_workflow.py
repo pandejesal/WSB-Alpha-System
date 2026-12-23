@@ -11,11 +11,11 @@ import argparse
 import os
 import sys
 
-import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from src.backtest.metrics import safe_sharpe
 from src.backtest.qlib_topk import (
     compute_metrics,
     load_universe,
@@ -116,8 +116,7 @@ def main():
     spy_rets = spy_bh["spy_return"]
     spy_eq = spy_bh["spy_equity"]
 
-    spy_std = spy_rets.std()
-    spy_sharpe = (spy_rets.mean() / spy_std * np.sqrt(252)) if spy_std > 1e-12 else 0.0
+    spy_sharpe = safe_sharpe(spy_rets, periods=252)
     spy_running_max = spy_eq.cummax()
     spy_dd = (spy_eq - spy_running_max) / spy_running_max
     spy_max_dd = float(spy_dd.min())

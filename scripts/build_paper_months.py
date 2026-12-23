@@ -1,11 +1,17 @@
 import json
 import os
 import sys
-from collections import defaultdict
 from tempfile import mkstemp
 
-import yfinance as yf
 import pandas as pd
+import yfinance as yf
+
+# Shared fill analytics (Phase 4 C5) — month_key is re-exported so existing
+# importers of scripts.build_paper_months.month_key keep working.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from src.ops.paper_analytics import month_key, monthly_pnl
+
+__all__ = ["month_key", "monthly_pnl", "get_spy_returns", "main"]
 
 # Constants
 OPS_DIR = "docs/data/ops"
@@ -22,34 +28,6 @@ def load_json(path):
             return json.load(f)
     except Exception:
         return None
-
-def month_key(ts):
-    try:
-        return ts[:7]
-    except (TypeError, IndexError):
-        return None
-
-def monthly_pnl(fills_doc):
-    if not isinstance(fills_doc, dict):
-        return {}
-    monthly = defaultdict(float)
-    has_any = False
-    for fill in fills_doc.get("fills", []):
-        if fill.get("status") != "FILLED":
-            continue
-        mk = month_key(fill.get("ts", ""))
-        if not mk:
-            continue
-        qty = float(fill.get("qty") or 0.0)
-        px = float(fill.get("avg_px") or 0.0)
-        if fill.get("side") == "sell":
-            monthly[mk] += qty * px
-            has_any = True
-        elif fill.get("side") == "buy":
-            monthly[mk] -= qty * px
-    if not has_any:
-        return {}
-    return {k: round(v, 2) for k, v in sorted(monthly.items())}
 
 def get_spy_returns(months):
     """

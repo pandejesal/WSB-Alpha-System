@@ -21,7 +21,9 @@ def _fills(rows):
 
 
 def _fill(ts, side, qty, px, status="FILLED", sleeve="eq", ticker="SPY"):
-    return {"ts": ts, "side": side, "qty": qty, "avg_px": px, "status": status, "sleeve": sleeve, "ticker": ticker}
+    # Canonical ops-artifact schema (src/ops/artifacts.py): identity, sleeve
+    # attribution, status, numeric qty/avg_px.
+    return {"client_order_id": f"oid-{ts}-{side}", "sleeve_id": sleeve, "ts": ts, "side": side, "qty": qty, "avg_px": px, "status": status, "ticker": ticker}
 
 
 def test_sleeve_summary_aggregates_buy_sell(mod):

@@ -371,12 +371,13 @@ def _generate_signals(
 # ---------------------------------------------------------------------------
 
 def _compute_sharpe(returns: pd.Series, rf: float = 0.0, annualize: bool = True) -> float:
-    """Annualized Sharpe ratio."""
-    if returns.empty or returns.std() == 0:
+    """Annualized Sharpe ratio (canonical metrics; rf-adjusted excess)."""
+    from src.backtest.metrics import safe_sharpe
+
+    if returns.empty:
         return 0.0
     excess = returns - rf / 252
-    sharpe = excess.mean() / excess.std()
-    return float(sharpe * np.sqrt(252)) if annualize else float(sharpe)
+    return float(safe_sharpe(excess, periods=252 if annualize else 1))
 
 
 def _compute_sortino(returns: pd.Series, rf: float = 0.0) -> float:

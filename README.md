@@ -26,7 +26,7 @@ Live dashboard: `https://pandejesal.github.io/WSB-Alpha-System/` · Paper tradin
 - [Execution Layer](#execution-layer)
 - [Ops — Daily Check, Gates & Monitoring](#ops--daily-check-gates--monitoring)
 - [Hunt Protocol — Discovering New Families](#hunt-protocol--discovering-new-families)
-- [GitHub Actions — 14 Pipelines](#github-actions--14-pipelines)
+- [GitHub Actions — 13 Pipelines](#github-actions--13-pipelines)
 - [Dashboard (GitHub Pages)](#dashboard-github-pages)
 - [Getting Started](#getting-started)
 - [Configuration](#configuration)
@@ -45,12 +45,12 @@ WSB-Alpha-System scrapes retail sentiment (Reddit/PRAW + agentic web research + 
 
 Design mandates:
 
-- **Fail-closed** — missing credentials, stale data, or API failure halts new orders; never silent mock fallbacks (see `src/execution/ccxt_broker.py:67`, `src/backtest/run_historic_backtest.py:8`, `src/ops/gate_evaluator.py:128`).
-- **No lookahead** — decisions on `T-1` close, fills at `T` open, next business day (`src/backtest/run_historic_backtest.py:52-64`, asserted in `tests/test_session4_lookahead.py`).
-- **Honest claims** — pre-registration before any backtest, no cherry-picking (`scripts/preregister.py`, `docs/HUNT_PROTOCOL.md:54`).
+- **Fail-closed** — missing credentials, stale data, or API failure halts new orders; never silent mock fallbacks (see `CCXTBroker.place_order` in `src/execution/ccxt_broker.py`, the `FredMacroProvider` regime fallback in `src/backtest/run_historic_backtest.py`, and `GateEvaluator.evaluate_g4` in `src/ops/gate_evaluator.py`).
+- **No lookahead** — decisions on `T-1` close, fills at `T` open, next business day (`decision_iloc` and `business_day_offset(post_date, 1)` in `src/backtest/run_historic_backtest.py`, asserted in `tests/test_session4_lookahead.py`).
+- **Honest claims** — pre-registration before any backtest, no cherry-picking (`scripts/preregister.py`, `docs/HUNT_PROTOCOL.md` §7).
 - **Zero-cost hosting** — all automation in GitHub Actions; no paid infra required.
 
-Current scale (2026-08-29): **130 Python modules** in `src/`, **15 strategy specs** (`strategies/*.yaml`), **8 ported strategies** in `strategies/registry.json`, **14 workflows**, **~48 test modules**, market data back to **2019** in `market_data_2019_2026/`.
+Current scale (as of 2026-12-21): **188 Python files** in `src/` (**167** modules excluding `__init__.py`), **31 strategy specs** (`strategies/*.yaml`), **72 strategy rows** in `strategies/registry.json`, **13 workflows**, **129 test modules** (`tests/**/test_*.py`), market data back to **2019** in `market_data_2019_2026/`.
 
 ---
 
@@ -136,7 +136,7 @@ graph TD
 
 ```
 WSB-Alpha-System-build/
-├── .github/workflows/        14 pipelines (ci, pages, daily_research, paper_trade, ops_*, ...)
+├── .github/workflows/        13 pipelines (ci, pages, daily_research, paper_trade, ops_*, ...)
 ├── config/
 │   ├── universe.json         Ticker universe (18 equities + BTC/USD, ETH/USD)
 │   ├── settings.yaml         environment: development (trading flags via .env)
@@ -166,7 +166,7 @@ WSB-Alpha-System-build/
 │   ├── alpha/                SMC, WSB sentiment alpha, Man-AHL legacy, indicators (864 lines), order_blocks
 │   ├── backtest/             run_historic_backtest.py, metrics.py (safe_sharpe/sortino),
 │   │                         engines/ (vectorbt, nautilus), defend/ (trial_ledger DSR),
-│   │                         permutation_tester.py, walk_forward_engine.py, validation.py:286
+│   │                         permutation_tester.py, walk_forward_engine.py, validation.py
 │   ├── data/                 providers/chain.py (DataProviderChain), alpaca/tiingo/binance/yfinance,
 │   │                         cache_engine.py (duckdb, hash-keyed, dedup), market_data.py, nautilus_catalog.py
 │   │                         openbb_compat/ (ProviderAdapter + Registry, Step 1/5)
@@ -175,7 +175,7 @@ WSB-Alpha-System-build/
 │   │                         live_alpaca_executor.py, live_crypto_executor.py, paper_executor.py, async_executor.py
 │   ├── gs_compat/            Vendored NYSE GSCalendar + Window (Step 1/5)
 │   ├── monitoring/           telegram_bot.py (False + warning if creds missing), dashboard.py (stub)
-│   ├── ops/                  daily.py (check mode, 100-ticker S&P 100 slice), signals.py (662 lines, 8 families),
+│   ├── ops/                  daily.py (check mode, 100-ticker S&P 100 slice), signals.py (879 lines, 8 families),
 │   │                         gate_evaluator.py (G1-G7), heartbeat.py, killswitch.py, strategy_registry.py, alerts.py
 │   ├── research/             reddit_scraper.py, ticker_extractor.py, nlp_utils.py, debate_engine.py,
 │   │                         strategy_research_agent.py, self_improvement_agent.py, agentic_scraper.py
@@ -209,7 +209,7 @@ Top-level workspace (outside this repo clone) may additionally hold a personal O
 
 ## Strategies & Registry
 
-`strategies/registry.json` is the **single source of truth** the ops pipeline and `src/ops/signals.py:762 generate_signals_from_registry` consume without code changes. *(Local-only working-tree file; untracked in git since `cb73fb2` — last tracked at `cb73fb2^`, absent from public HEAD.)*
+`strategies/registry.json` is the ranked strategy catalog, but it does **not** drive the daily ops pipeline: `src/ops/daily.py` hardcodes its five sleeves (`us_momentum_top5`, `spy_sma200`, `spy_rsi2`, `btc_vol_target_sma100`, `dual_momentum`) plus `flagship_portfolio_v1.yaml`. `generate_signals_from_registry` (`src/ops/signals.py`) is called only by `scripts/evaluate_candidate.py` and the tests; the gate evaluator reads the registry only to build the G2 sleeve roster (`_sleeves_from_registry`). *(Local-only working-tree file; untracked in git since `cb73fb2` — last tracked at `cb73fb2^`, absent from public HEAD.)*
 
 | # | ID | Name | Family | Venue | Gates | Status |
 |---|----|------|--------|-------|-------|--------|
@@ -224,7 +224,7 @@ Top-level workspace (outside this repo clone) may additionally hold a personal O
 
 Portfolio sleeve: `flagship_portfolio_v1` — `inverse_volatility_12m` across the five sleeves, BTC floor 5%, min-notional guards ($1 equity sleeve / $5 BTC).
 
-Specs live in `strategies/*.yaml` and are validated by `src/ops/strategy_registry.py:13 validate_spec` — required fields `id`, `name`, `family`, `universe`, `parameters|params`, plus `signal` or `entry_rules+exit_rules`. Crypto specs get an extra `session: 24/7` freshness check (`validate_crypto_data_freshness`, 1h default).
+Specs live in `strategies/*.yaml` and are validated by `validate_spec` in `src/ops/strategy_registry.py` — required fields `id`, `name`, `family`, `universe`, `parameters|params`, plus `signal` or `entry_rules+exit_rules`. Crypto specs get an extra `session: 24/7` freshness check (`validate_crypto_data_freshness`, 1h default).
 
 Orphan YAMLs without a registry entry emit a `WARNING` at load time — every spec must be wired.
 
@@ -239,7 +239,7 @@ Orphan YAMLs without a registry entry emit a `WARNING` at load time — every sp
 3. `BinancePublicProvider` — public REST, no keys, weight-limited.
 4. `YFinanceProvider` — last-resort fallback.
 
-Plus ops hybrid fetcher (`src/ops/signals.py:589`): **Yahoo v8 chart API → Stooq → yfinance** with shared `requests.Session`, `Retry(429,500,502,503,504)` and jittered backoff (`OPS_FETCH_RETRIES=4`, `OPS_FETCH_BACKOFF_BASE=30s`, `OPS_V8_SPACING=0.75s`).
+Plus ops hybrid fetcher (`_hybrid_download` in `src/ops/signals.py`): **Yahoo v8 chart API → Stooq → yfinance** with shared `requests.Session`, `Retry(429,500,502,503,504)` and jittered backoff (`OPS_FETCH_RETRIES=4`, `OPS_FETCH_BACKOFF_BASE=30s`, `OPS_V8_SPACING=0.75s`).
 
 **CacheEngine** (`src/data/cache_engine.py`): DuckDB-backed, SHA-256 keyed, deduplicates and backfills only missing ranges; 30-day delisting detector to bound survivorship bias. Market-data harvest (`market_data_2019_2026/`) is populated overnight via the `launch/` pack (see `launch/README.md`).
 
@@ -264,17 +264,17 @@ All researcher outputs are pre-registered before backtest to satisfy the honest-
 
 Anti-overfit posture is institutional-grade:
 
-- **T+1, no lookahead** — signal on `decision_iloc = entry_iloc - 1` (last closed bar), fill at next bar's open; rolls via `business_day_offset(post_date, 1)` (`src/backtest/run_historic_backtest.py:52-97`).
-- **Realistic frictions** — ATR(14) slippage `clamped 0.1%–2.5%` per side, `0.05 * ATR` raw, SEC/TAF fees, small-cap spread assumptions. Opt-in stop loss via intraday `High/Low` breach (`stop_loss_pct`, `src/backtest/run_historic_backtest.py:121-136`).
-- **Safe metrics** — `safe_sharpe` / `safe_sortino` in `src/backtest/metrics.py:5` return `0.0` on near-zero std instead of `inf`; `safe_sortino` clips at 0 and divides by `N_total`.
-- **Statistical gates** (`src/backtest/validation.py:286` + `permutation_tester.py` + `walk_forward_engine.py`):
+- **T+1, no lookahead** — signal on `decision_iloc = entry_iloc - 1` (last closed bar), fill at next bar's open; rolls via `business_day_offset(post_date, 1)` (`src/backtest/run_historic_backtest.py`).
+- **Realistic frictions** — ATR(14) slippage `clamped 0.1%–2.5%` per side, `0.05 * ATR` raw, SEC/TAF fees, small-cap spread assumptions. Opt-in stop loss via intraday `High/Low` breach (`stop_loss_pct` handling in `src/backtest/run_historic_backtest.py`).
+- **Safe metrics** — `safe_sharpe` / `safe_sortino` in `src/backtest/metrics.py` return `0.0` on near-zero std instead of `inf`; `safe_sortino` clips at 0 and divides by `N_total`.
+- **Statistical gates** (`run_in_sample_test` in `src/backtest/validation.py` + `permutation_tester.py` + `walk_forward_engine.py`):
   - In-sample permutation p `< 0.01` and walk-forward rolling p `< 0.05` for promotion.
   - Combinatorial Purged Cross-Validation (CPCV) with embargo.
-  - Deflated Sharpe (DSR) via `src/backtest/defend/trial_ledger.py:545` — trial-aware, penalizes multiple testing.
+  - Deflated Sharpe (DSR) via `deflated_sharpe_ratio` / `deflated_sharpe_threshold` in `src/backtest/defend/trial_ledger.py` — trial-aware, penalizes multiple testing.
   - Walk-forward efficiency `OOS Sharpe / IS Sharpe` reported; dashboard marks likely-overfit.
 - **Engines** — `src/backtest/engines/` hosts `vectorbt` and `nautilus_trader` engines; `walk_forward_engine.py` + `whites_reality_check.py` (Hansen's SPA).
 
-Historical note: prior report bugs (near-zero-std Sharpe artifacts, `comprehensive_backtest_report.py:461` indentation) are audited in `ANALYSIS_REPORT.md` and guarded by `AUDIT_REPORT.md`.
+Historical note: prior report bugs (near-zero-std Sharpe artifacts, `open_position` indentation in `comprehensive_backtest_report.py`) are audited in `ANALYSIS_REPORT.md` and guarded by `AUDIT_REPORT.md`.
 
 ---
 
@@ -283,7 +283,7 @@ Historical note: prior report bugs (near-zero-std Sharpe artifacts, `comprehensi
 - `src/risk/fred_macro_provider.py` — regime classification; consumed by `run_backtest_with_params` per-trade (`historical_regimes.get(post_date_str, "NEUTRAL")`).
 - `src/risk/position_sizing.py` + `position_sizer.py` — regime-aware fractional Kelly (0.10–0.25), `1%` equity risk cap, `$100` notional umbrella (no margin), volatility scaling via `Garman-Klass vol` shield (`gk_vol_limit`); zero-size below confidence threshold.
 - `src/risk/portfolio_manager.py` + `portfolio_optimization.py` — inverse-vol weighting, Riskfolio bounds fix (`port.w_up/w_lo`), drift-band rebalance (5% drift gate for low-vol sleeve).
-- `src/risk/circuit_breakers.py` + `src/ops/killswitch.py` + `src/ops/risk.py` — daily/weekly drawdown halts, **never auto-flat** (`gate_evaluator.py:128 enforce_halt` only halts new orders), `kill_switch_rehearsal.py` proves tier-2/3 → restore path.
+- `src/risk/circuit_breakers.py` + `src/ops/killswitch.py` + `src/ops/risk.py` — daily/weekly drawdown halts, **never auto-flat** (`GateEvaluator.enforce_halt` in `src/ops/gate_evaluator.py` only halts new orders), `kill_switch_rehearsal.py` proves tier-2/3 → restore path.
 
 ---
 
@@ -298,7 +298,7 @@ Historical note: prior report bugs (near-zero-std Sharpe artifacts, `comprehensi
 Brokers (`src/execution/`):
 
 - `base_broker.py` — abstract `BaseBroker` + `get_capabilities()` (market/stop-limit/paper/auth/balance/order/cancel); conformance tests in `tests/brokers/`.
-- `alpaca_broker.py` / `ccxt_broker.py` / `universal_broker.py` — unified interface; `ccxt_broker.py:67` wraps `create_order` in try/except, `live_crypto_executor.py:70` enforces `enableRateLimit: True` + `reduceOnly` on exits.
+- `alpaca_broker.py` / `ccxt_broker.py` / `universal_broker.py` — unified interface; `CCXTBroker.place_order` in `ccxt_broker.py` wraps `create_order` in try/except and sets `reduceOnly`, `init_bybit_exchange` in `live_crypto_executor.py` enforces `enableRateLimit: True`.
 - `execution_wrapper.py` / `execution_bridge.py` / `execution_adapter.py` / `async_executor.py` / `paper_executor.py` — capability-gated, retry with exponential backoff + jitter, fails-closed on credential miss (no dummy credentials, `ValueError`/`ImportError`).
 
 Position sizing: `floor_to_increment(min(available_cash // price, target_qty), broker_min_increment)`; ATR stops hard-capped to collateral risk.
@@ -320,7 +320,7 @@ Position sizing: `floor_to_increment(min(available_cash // price, target_qty), b
 | **G1** | `≥50` paper fills (`fills.json`) | auto-halt new orders |
 | **G2** | `≥10` trades per active sleeve (`spy_sma200` exempt) | auto-halt |
 | **G3** | Sharpe 90% CI lower bound `> 0` (`paper/sharpe.json`) | auto-halt |
-| **G4** | Full 200-permutation run (`permutation_study.json` `p ≥ 0.05`) | informational |
+| **G4** | Permutation evidence `p < 0.01` (`permutation_study.json` `p_value`) | informational |
 | **G5** | `≥7` consecutive trading-day heartbeats (`heartbeat.json`) | informational |
 | **G6** | Kill-switch rehearsal `restored == True` | informational |
 | **G7** | Reconciliation `status == clean` (`reconciliation.json`) | informational |
@@ -335,7 +335,7 @@ Ops artifacts are idempotent and committed by workflows; `docs/data/ops/*.json` 
 
 ## Hunt Protocol — Discovering New Families
 
-Hunts discover **new** strategy families; the weekly `self_improvement_agent` only tunes **active** ones — distinct lanes per `HUNT_PROTOCOL.md:97`.
+Hunts discover **new** strategy families; the weekly `self_improvement_agent` only tunes **active** ones — distinct lanes per `HUNT_PROTOCOL.md` §10.
 
 **Families on record** (in `hunts/`): `ta-rules`, `sentiment-overlay`, `xgboost-exits`, `multi-factor`, plus wave cycles (`wave1_h1`–`wave3_h4`, cycles 1–9, `cta_trend_ensemble`, `quality_low_vol`, etc.). Current pipeline state: `0 / 20+` preregistered candidates PASS across wave-3 (see `docs/PIPELINE_GATE.md`; gate table as last rendered at `7e2895a` — the current file head also carries evolve-loop log lines appended since `ec6b941`).
 
@@ -355,7 +355,7 @@ python scripts/hunt_runner.py collect --dir hunts/<family>/<run_id> --registry s
 python scripts/hunt_runner.py status
 ```
 
-**Edge gate** before `registry.json` (`HUNT_PROTOCOL.md:52`):
+**Edge gate** before `registry.json` (`HUNT_PROTOCOL.md` §5):
 
 1. `preregister.py freeze` → `docs/data/cycle*_prereg_<family>.md` (frozen hypothesis + search space).
 2. `run_full_backtest.py` + `comprehensive_backtest_report.py` + `generate_strategy_data.py` (T+1, ATR slippage, GK shield).
@@ -366,7 +366,7 @@ Specs added to `strategies/<family>.yaml` must pass `strategy_registry.validate_
 
 ---
 
-## GitHub Actions — 14 Pipelines
+## GitHub Actions — 13 Pipelines
 
 | Workflow | Trigger | What it does |
 |----------|---------|--------------|
@@ -377,11 +377,10 @@ Specs added to `strategies/<family>.yaml` must pass `strategy_registry.validate_
 | `sandbox.yml` | `20:55 UTC` Mon–Fri | 5-day paper sandbox (`paper_trading_sandbox.py --day N`) |
 | `self_improvement.yml` | `12:00 UTC` Sat | LLM proposes one param change; commits if gate passes |
 | `ops_daily.yml` | `21:00 UTC` Mon–Fri | `heartbeat.py --job ops_daily` + `src/ops/daily.py --mode check` → `docs/data/ops/` |
-| `ops_gate.yml` | on `docs/data/ops/**` or dispatch | Evaluates G1–G7 (`gate_evaluator.py`) + CRITICAL alert + auto-halt |
+| `ops_gate.yml` | `17:00 UTC` Friday (weekly) + dispatch | Evaluates G1–G7 (`gate_evaluator.py`) + CRITICAL alert + auto-halt |
 | `ops_reconcile.yml` | schedule + dispatch | Fill/order reconciliation (`reconcile.py` → `reconciliation.json`) |
 | `ops_reports.yml` | schedule | Builds `ops/reports/` portfolio & risk reports |
 | `ops_watch.yml` | hourly | API health watch → `docs/data/apiHealth.json` |
-| `api_health_check.yml` | hourly | Pings Alpaca/Tiingo/Binance/yfinance + FRED |
 | `pages.yml` | push `docs/**` | Deploys `docs/` to GitHub Pages |
 | `live_gate_flip.yml` | manual dispatch | Gated flip of `LIVE_TRADING_ENABLED` (never auto) |
 
@@ -498,7 +497,7 @@ See `launch/README.md` — paste `launch/run_forever.md` into a **new** opencode
 | `bandit.toml` | Security | `[bandit] skips, exclude_dirs` |
 | `.opencode/` | Workspace (in repo) | Swarm config (`opencode-swarm.json`); model/MCP defaults live in workspace-local `opencode.json(c)` (not in repo) |
 
-Universe today: 18 equities (`AAPL, MSFT, GOOGL, AMZN, NVDA, META, TSLA, BRK.A, JPM, V, JNJ, WMT, MA, PG, UNH, XOM, HD, DIS`) + `BTC/USD, ETH/USD` (see `config/universe.json:1`); ops daily expands to `~104` (adds `SPY, QQQ, AGG` + 100 S&P-100 names in `src/ops/daily.py:21`).
+Universe today: 18 equities (`AAPL, MSFT, GOOGL, AMZN, NVDA, META, TSLA, BRK.A, JPM, V, JNJ, WMT, MA, PG, UNH, XOM, HD, DIS`) + `BTC/USD, ETH/USD` (see `config/universe.json`); ops daily expands to `~104` (adds `SPY, QQQ, AGG` + 100 S&P-100 names from `MOMENTUM_UNIVERSE` in `src/ops/daily.py`).
 
 ---
 
@@ -575,9 +574,9 @@ Web research corpus: `web-research/*.md`.
 - **Backtest ≠ live.** Published numbers are from `docs/data/backtest_report.json` + `strategies.json` + Pages — the README makes no hardcoded return claims. Walk-forward permutation `p` is the viability metric (`REAL_LIFE_VIABILITY.md`).
 - **Survivorship bias:** current liquid universe; delisted names excluded (mitigated by 30-day delisting detector in `cache_engine.py`).
 - **Daily bars only** (no intraday); slippage/spread modeled (`ATR 0.1%–2.5%`), not measured. Stop loss opt-in via `High/Low` breach.
-- **Prior metric bugs** (near-zero-std Sharpe → `inf`) now guarded by `safe_sharpe`/`safe_sortino` + permutation gates (`ANALYSIS_REPORT.md:10` for the 16-issue audit, including the `comprehensive_backtest_report.py:461` indentation fix).
+- **Prior metric bugs** (near-zero-std Sharpe → `inf`) now guarded by `safe_sharpe`/`safe_sortino` + permutation gates (`ANALYSIS_REPORT.md` §4.1 for the 16-issue audit, including the `open_position` indentation fix in `comprehensive_backtest_report.py`).
 - **Hunt win rate is honestly low** — `0 / 20+` waves ported through wave-3 (see `PIPELINE_GATE.md`); candidates that fail the gate are `ABANDON`ed, never silently retried.
-- **Fails-closed everywhere:** no dummy creds, no mock-price silent fallback, no auto-flat (only halt-new-orders) — see `ANALYSIS_REPORT.md:2` (silent-mock bug) for why.
+- **Fails-closed everywhere:** no dummy creds, no mock-price silent fallback, no auto-flat (only halt-new-orders) — see `ANALYSIS_REPORT.md` Finding 2 (silent-mock bug) for why.
 - **Data freshness:** ops daily fails to `STALE_DATA` if `SPY` close `>3 days` old; crypto freshness is `1h`.
 
 ---
@@ -608,4 +607,4 @@ MIT — see the repo's default license (no separate `LICENSE` file in tree). Tra
 
 ---
 
-*Last refreshed: 2026-08-29 — rebuilt from current repo state (130 `src/*.py`, 15 `strategies/*.yaml`, 14 workflows, 133 `docs/data` artifacts). Prior 183-line README (How-it-works diagram + provider table + evolution notes) fully replaced. See `docs/BLUEPRINT.md:62` for the next quant milestone.*
+*Last refreshed: 2026-12-21 — counts refreshed from current repo state (193 `src/**/*.py` files / 172 non-`__init__` modules, 31 `strategies/*.yaml`, 13 workflows, 129 `tests/**/test_*.py`). Prior 183-line README (How-it-works diagram + provider table + evolution notes) fully replaced. See `docs/BLUEPRINT.md` for the next quant milestone.*

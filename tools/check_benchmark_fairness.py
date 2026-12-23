@@ -12,6 +12,7 @@ import pandas as pd
 
 sys.path.insert(0, ".")
 from src.backtest.india_costs import IndianCostModel, Segment, Side  # noqa: E402
+from src.backtest.metrics import safe_sharpe
 from tools.run_india_hunt import _load_panels  # noqa: E402
 
 print("loading panels...")
@@ -71,7 +72,7 @@ print(f"  mean daily: {bench.mean():.6f}")
 print(f"  annualised: {bench.mean()*252*100:.2f}%")
 print(f"  annualised vol: {bench.std()*np.sqrt(252)*100:.2f}%")
 print(f"  annualised Sharpe (rf=0): "
-      f"{bench.mean()/bench.std()*np.sqrt(252):.3f}")
+      f"{safe_sharpe(bench, periods=252):.3f}")
 
 # Compare against the actual Nifty 50 price index over the same window.
 import yfinance as yf

@@ -42,8 +42,13 @@ class VectorBTEngine(BaseBacktestEngine):
         slow_ma = vbt.MA.run(close, window=slow_window)
 
         # Signal generated on day T
-        entries = fast_ma.ma_crossed_above(slow_ma)
-        exits = fast_ma.ma_crossed_below(slow_ma)
+        # NOTE: vbt 1.1.0 MA.ma_crossed_above returns all-False for this
+        # index in every input form (verified 2026-12-11); compute the
+        # crosses directly on the .ma series instead.
+        entries = (fast_ma.ma > slow_ma.ma) & (fast_ma.ma.shift(1) <= slow_ma.ma.shift(1))
+        exits = (fast_ma.ma < slow_ma.ma) & (fast_ma.ma.shift(1) >= slow_ma.ma.shift(1))
+        entries = entries.fillna(False)
+        exits = exits.fillna(False)
 
 # 3b. Add volume-weighted slippage and ADV filter
         if 'Volume' in df.columns:

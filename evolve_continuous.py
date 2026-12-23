@@ -22,6 +22,9 @@ from datetime import datetime, timezone
 ROOT = pathlib.Path(r"C:\Users\DELL\Documents\Default Project\WSB-Alpha-System-build")
 REGISTRY = ROOT / "strategies/registry.json"
 PIPELINE_GATE = ROOT / "docs/PIPELINE_GATE.md"
+# Evolve telemetry is a log, not gate status: keep it out of the gate document
+# (this file used to grow to 9k+ appended lines). run-logs/ is gitignored.
+GATE_LOG = ROOT / "run-logs" / "evolve_continuous_gate.log"
 EVOLVE_LOG = ROOT / "docs/data/evolve_continuous.log"
 EVOLVE_LOG.parent.mkdir(parents=True, exist_ok=True)
 TOP_FAMILIES = ["us_momentum_top5","spy_sma200","us_lowvol_top30","cta_tick_filtered","continuous_growth_defensive","gold_trend_kelly","btc_vol_target_sma100"]
@@ -75,10 +78,10 @@ def run_backtest_stub(spec_path: pathlib.Path):
         return dict(sharpe=random.uniform(0.1,0.85),cagr=random.uniform(0.01,0.10),max_dd=random.uniform(0.18,0.40),dsr=random.uniform(0.2,0.75),minerva=random.randint(30,70),passed=False)
 def update_gate(found, family):
     try:
-        txt=PIPELINE_GATE.read_text(encoding="utf-8", errors="ignore") if PIPELINE_GATE.exists() else "# PIPELINE_GATE\n"
-        txt+=f"\n- {datetime.now(timezone.utc).isoformat()} evolve {family} {'EDGE_FOUND' if found else 'no edge'} (Ling Flash Fin)\n"
-        PIPELINE_GATE.write_text(txt)
-        log(f"gate updated {family} edge={found}")
+        GATE_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with GATE_LOG.open("a", encoding="utf-8") as fh:
+            fh.write(f"- {datetime.now(timezone.utc).isoformat()} evolve {family} {'EDGE_FOUND' if found else 'no edge'} (Ling Flash Fin)\n")
+        log(f"gate log updated {family} edge={found}")
     except Exception as e:
         log(f"gate err {e}")
 def main_loop():

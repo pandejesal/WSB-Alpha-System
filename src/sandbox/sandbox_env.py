@@ -1,9 +1,41 @@
 import ast
 import json
+import math
 import os
 import subprocess
 import sys
 import tempfile
+
+# Default wall-clock budget for sandboxed execution. A cold `import pandas`
+# measures ~16s on Windows/Anaconda, so the former 10s default was too tight.
+DEFAULT_TIMEOUT_SECONDS = 60.0
+TIMEOUT_ENV_VAR = "SANDBOX_TIMEOUT_SECONDS"
+TIMEOUT_BUFFER_SECONDS = 2.0
+
+
+def _parse_timeout(raw: str) -> float | None:
+    """Return a positive finite timeout in seconds, or None if unusable."""
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(value) or value <= 0:
+        return None
+    return value
+
+
+def resolve_timeout_seconds() -> float:
+    """Resolve the sandbox timeout from SANDBOX_TIMEOUT_SECONDS, fail-closed.
+
+    A missing or malformed override (non-numeric, NaN, inf, zero or negative)
+    falls back to DEFAULT_TIMEOUT_SECONDS: the timeout is a safety boundary, so
+    garbage must never disable it or shrink it unexpectedly.
+    """
+    raw = os.environ.get(TIMEOUT_ENV_VAR)
+    if raw is None:
+        return DEFAULT_TIMEOUT_SECONDS
+    parsed = _parse_timeout(raw.strip())
+    return DEFAULT_TIMEOUT_SECONDS if parsed is None else parsed
 
 
 class SandboxError(Exception):
@@ -34,8 +66,16 @@ class ASTValidator(ast.NodeVisitor):
         self.generic_visit(node)
 
 class PythonSandbox:
-    def __init__(self, timeout: int = 10, max_memory_mb: int = 512):
-        self.timeout = timeout
+    def __init__(self, timeout: float | None = None, max_memory_mb: int = 512):
+        if timeout is None:
+            self.timeout = resolve_timeout_seconds()
+        else:
+            parsed = _parse_timeout(str(timeout))
+            if parsed is None:
+                raise ValueError(
+                    f"timeout must be a positive finite number, got {timeout!r}"
+                )
+            self.timeout = parsed
         self.max_memory_mb = max_memory_mb
         self.allowed_modules = ['math', 'datetime', 'typing', 'pandas', 'numpy', 'scipy', 'statsmodels', 'json']
 
@@ -52,6 +92,9 @@ class PythonSandbox:
 
     def _get_runner_script(self, code_path: str, result_path: str) -> str:
         # We run the code in a subprocess. We apply resource limits if on Unix.
+        # RLIMIT_CPU takes whole seconds, so round the (possibly fractional)
+        # wall-clock budget up and never pass 0, which would mean "no CPU time".
+        cpu_limit_seconds = max(1, math.ceil(self.timeout))
         script = f"""
 import sys
 import json
@@ -65,7 +108,7 @@ def apply_limits():
             mem_limit = {self.max_memory_mb} * 1024 * 1024
             resource.setrlimit(resource.RLIMIT_AS, (mem_limit, mem_limit))
             # Limit CPU time (seconds)
-            resource.setrlimit(resource.RLIMIT_CPU, ({self.timeout}, {self.timeout}))
+            resource.setrlimit(resource.RLIMIT_CPU, ({cpu_limit_seconds}, {cpu_limit_seconds}))
         except ValueError:
             pass
 
@@ -115,7 +158,7 @@ with open({result_path!r}, 'w') as f:
                     [sys.executable, runner_path],
                     capture_output=True,
                     text=True,
-                    timeout=self.timeout + 2  # Buffer for OS
+                    timeout=self.timeout + TIMEOUT_BUFFER_SECONDS  # Buffer for OS
                 )
 
                 if os.path.exists(result_path):
@@ -128,6 +171,6 @@ with open({result_path!r}, 'w') as f:
                 return False, "Result file not generated."
 
             except subprocess.TimeoutExpired:
-                return False, f"Execution timed out after {self.timeout} seconds."
+                return False, f"Execution timed out after {self.timeout:g} seconds."
             except Exception as e:  # noqa: BLE001 - Catching Exception to fail gracefully
                 return False, f"Sandbox error: {e!s}"
